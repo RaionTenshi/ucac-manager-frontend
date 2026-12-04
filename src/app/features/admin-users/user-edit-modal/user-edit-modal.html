@@ -1,0 +1,677 @@
+<div class="modal-backdrop" (click)="close()">
+  <section class="edit-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+    <header class="modal-header">
+      <div>
+        <h2>{{ title() }}</h2>
+        <p>
+          {{
+            mode() === 'create'
+              ? 'Coche les profils à créer puis remplis leurs champs.'
+              : 'Tout est modifiable ici, sauf la suppression des lignes et des liens existants.'
+          }}
+        </p>
+      </div>
+      <button class="close-btn" type="button" aria-label="Fermer" (click)="close()">×</button>
+    </header>
+
+    <div class="modal-body">
+      <!-- Choix du profil (création, un seul) -->
+      @if (mode() === 'create') {
+        <section class="form-section">
+          <h3>Profil à créer *</h3>
+          <div class="check-list">
+            <label>
+              <input
+                type="radio"
+                name="profile-choice"
+                [checked]="profileChoice() === 'etudiant'"
+                (change)="profileChoice.set('etudiant')"
+              />
+              Étudiant
+            </label>
+            <label>
+              <input
+                type="radio"
+                name="profile-choice"
+                [checked]="profileChoice() === 'permanent'"
+                (change)="profileChoice.set('permanent')"
+              />
+              Permanent
+            </label>
+            <label>
+              <input
+                type="radio"
+                name="profile-choice"
+                [checked]="profileChoice() === 'vacataire'"
+                (change)="profileChoice.set('vacataire')"
+              />
+              Vacataire
+            </label>
+          </div>
+          <p class="muted">
+            Un seul profil à la création. Les parents s’ajoutent dans le formulaire étudiant.
+          </p>
+        </section>
+      }
+
+      <!-- Compte -->
+      <section class="form-section">
+        <h3>Compte</h3>
+        <div class="form-grid">
+          <label>
+            Nom *
+            <input type="text" [value]="nom()" (input)="nom.set($any($event.target).value)" />
+          </label>
+          <label>
+            Prénom
+            <input type="text" [value]="prenom()" (input)="prenom.set($any($event.target).value)" />
+          </label>
+          <label>
+            Email principal *
+            <input type="email" [value]="email()" (input)="email.set($any($event.target).value)" />
+          </label>
+          <label>
+            Email secondaire
+            <input
+              type="email"
+              [value]="email2()"
+              (input)="email2.set($any($event.target).value)"
+            />
+          </label>
+          <label>
+            Téléphone 1 *
+            <input
+              type="text"
+              [value]="telephone1()"
+              (input)="telephone1.set($any($event.target).value)"
+            />
+          </label>
+          <label>
+            Téléphone 2
+            <input
+              type="text"
+              [value]="telephone2()"
+              (input)="telephone2.set($any($event.target).value)"
+            />
+          </label>
+          <label class="check-field">
+            <input
+              type="checkbox"
+              [checked]="actif()"
+              (change)="actif.set($any($event.target).checked)"
+            />
+            Compte actif
+          </label>
+        </div>
+      </section>
+
+      <!-- Profil étudiant -->
+      @if (showEtudiant()) {
+        <section class="form-section">
+          <h3>Profil étudiant</h3>
+          <div class="form-grid">
+            <label>
+              Sexe
+              <select
+                [value]="sexe()"
+                (change)="sexe.set($any($event.target).value === 'F' ? 'F' : 'M')"
+              >
+                <option value="M">Masculin</option>
+                <option value="F">Féminin</option>
+              </select>
+            </label>
+            <label>
+              Date de naissance *
+              <input
+                type="date"
+                [value]="dateNaissance()"
+                (input)="dateNaissance.set($any($event.target).value)"
+              />
+            </label>
+            <label>
+              Lieu de naissance *
+              <input
+                type="text"
+                [value]="lieuNaissance()"
+                (input)="lieuNaissance.set($any($event.target).value)"
+              />
+            </label>
+            <label>
+              Nationalité *
+              <select [value]="nationalite()" (change)="nationalite.set($any($event.target).value)">
+                <option value="">Choisir</option>
+                @for (option of nationaliteOptions; track option) {
+                  <option [value]="option">{{ option }}</option>
+                }
+              </select>
+            </label>
+            <label>
+              Site *
+              <select [value]="site()" (change)="site.set($any($event.target).value)">
+                <option value="">Choisir</option>
+                @for (option of siteOptions; track option) {
+                  <option [value]="option">{{ option }}</option>
+                }
+              </select>
+            </label>
+            <label>
+              Matricule *
+              <input
+                type="text"
+                [value]="matricule()"
+                (input)="matricule.set($any($event.target).value)"
+              />
+            </label>
+          </div>
+
+          @if (mode() === 'create') {
+            <h4>Première progression *</h4>
+            <div class="form-grid">
+              <label>
+                Année académique *
+                <select
+                  [value]="progAnnee()"
+                  (change)="onProgAnneeChange($any($event.target).value)"
+                >
+                  <option value="">Choisir</option>
+                  @for (year of yearOptions(); track year.id) {
+                    <option [value]="year.id">{{ year.id }}</option>
+                  }
+                </select>
+              </label>
+              <label>
+                Promotion · classe *
+                <select
+                  [value]="progAnneePromoId()"
+                  (change)="progAnneePromoId.set($any($event.target).value)"
+                >
+                  <option value="">Choisir</option>
+                  @for (option of progOptions(); track option.id) {
+                    <option [value]="option.id">{{ option.label }}</option>
+                  }
+                </select>
+              </label>
+            </div>
+          }
+        </section>
+      }
+
+      <!-- Parents et tuteurs (création étudiant) -->
+      @if (mode() === 'create' && profileChoice() === 'etudiant') {
+        <section class="form-section">
+          <div class="section-title-row">
+            <h3>Parents et tuteurs</h3>
+            @if (!createParentFormOpen()) {
+              <button class="text-btn" type="button" (click)="openCreateParentForm()">
+                + Ajouter
+              </button>
+            }
+          </div>
+
+          @if (parentRows().length) {
+            <ul class="link-list">
+              @for (row of parentRows(); track $index) {
+                <li>
+                  <strong>{{ parentRowLabel(row) }}</strong> · {{ row.typeParent }}
+                  @if (row.mode === 'new') {
+                    <small class="muted">(nouveau compte)</small>
+                  }
+                  <button class="link-btn danger" type="button" (click)="removeParentRow($index)">
+                    Retirer
+                  </button>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="muted">Aucun parent ajouté pour l’instant (facultatif).</p>
+          }
+
+          @if (createParentFormOpen()) {
+            <div class="inline-form">
+              <div class="check-list">
+                <label>
+                  <input
+                    type="radio"
+                    name="create-parent-mode"
+                    [checked]="cpMode() === 'existing'"
+                    (change)="cpMode.set('existing')"
+                  />
+                  Compte existant
+                </label>
+                <label>
+                  <input
+                    type="radio"
+                    name="create-parent-mode"
+                    [checked]="cpMode() === 'new'"
+                    (change)="cpMode.set('new')"
+                  />
+                  Nouveau compte
+                </label>
+              </div>
+
+              @if (cpMode() === 'existing') {
+                <label>
+                  Compte
+                  <select
+                    [value]="cpParentId()"
+                    (change)="cpParentId.set(+$any($event.target).value)"
+                  >
+                    @for (candidate of parentCandidates(); track candidate.id) {
+                      <option [value]="candidate.id">{{ service.displayName(candidate) }}</option>
+                    }
+                  </select>
+                </label>
+              } @else {
+                <div class="form-grid">
+                  <label>
+                    Nom
+                    <input
+                      type="text"
+                      [value]="cpNom()"
+                      (input)="cpNom.set($any($event.target).value)"
+                    />
+                  </label>
+                  <label>
+                    Prénom
+                    <input
+                      type="text"
+                      [value]="cpPrenom()"
+                      (input)="cpPrenom.set($any($event.target).value)"
+                    />
+                  </label>
+                  <label>
+                    Email
+                    <input
+                      type="email"
+                      [value]="cpEmail()"
+                      (input)="cpEmail.set($any($event.target).value)"
+                    />
+                  </label>
+                  <label>
+                    Téléphone
+                    <input
+                      type="text"
+                      [value]="cpTelephone()"
+                      (input)="cpTelephone.set($any($event.target).value)"
+                    />
+                  </label>
+                </div>
+              }
+
+              <label>
+                Lien
+                <select [value]="cpType()" (change)="cpType.set($any($event.target).value)">
+                  @for (type of typeParentOptions; track type) {
+                    <option [value]="type">{{ type }}</option>
+                  }
+                </select>
+              </label>
+
+              @if (cpError()) {
+                <p class="error">{{ cpError() }}</p>
+              }
+
+              <div class="inline-actions">
+                <button class="primary-btn" type="button" (click)="addParentRow()">Ajouter</button>
+                <button class="text-btn" type="button" (click)="createParentFormOpen.set(false)">
+                  Annuler
+                </button>
+              </div>
+            </div>
+          }
+        </section>
+      }
+
+      <!-- Progression (édition) -->
+      @if (mode() === 'edit' && user()?.etudiant) {
+        <section class="form-section">
+          <h3>Progression</h3>
+          @if (existingProgressions().length) {
+            <table class="simple-table">
+              <thead>
+                <tr>
+                  <th>Année</th>
+                  <th>Promotion</th>
+                  <th>Classe</th>
+                  <th>Statut</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (progression of existingProgressions(); track progression.annee) {
+                  <tr>
+                    <td>{{ progression.annee }}</td>
+                    <td>{{ promotionOf(progression.anneePromoId) }}</td>
+                    <td>{{ classeOf(progression.anneePromoId) }}</td>
+                    <td>{{ progression.statut }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          } @else {
+            <p class="muted">Aucune ligne de progression.</p>
+          }
+
+          @if (canAddProgression()) {
+            <div class="inline-add">
+              <label>
+                Année
+                <select
+                  [value]="progAnnee()"
+                  (change)="onProgAnneeChange($any($event.target).value)"
+                >
+                  <option value="">Choisir</option>
+                  @for (year of yearOptions(); track year.id) {
+                    <option [value]="year.id">{{ year.id }}</option>
+                  }
+                </select>
+              </label>
+              <label>
+                Promotion · classe
+                <select
+                  [value]="progAnneePromoId()"
+                  (change)="progAnneePromoId.set($any($event.target).value)"
+                >
+                  <option value="">Choisir</option>
+                  @for (option of progOptions(); track option.id) {
+                    <option [value]="option.id">{{ option.label }}</option>
+                  }
+                </select>
+              </label>
+              <label>
+                Statut
+                <select [value]="progStatut()" (change)="progStatut.set($any($event.target).value)">
+                  @for (statut of statutOptions; track statut) {
+                    <option [value]="statut">{{ statut }}</option>
+                  }
+                </select>
+              </label>
+              <button
+                class="text-btn"
+                type="button"
+                [disabled]="!progAnnee() || !progAnneePromoId()"
+                (click)="addProgressionLine()"
+              >
+                + Ajouter la ligne
+              </button>
+            </div>
+          } @else {
+            <p class="muted">
+              Impossible d’ajouter une ligne (sortie ou toutes les années utilisées).
+            </p>
+          }
+        </section>
+      }
+
+      <!-- Profil permanent -->
+      @if (showPermanent()) {
+        <section class="form-section">
+          <h3>Profil permanent</h3>
+          <div class="form-grid">
+            <label>
+              Date d’embauche *
+              <input
+                type="date"
+                [value]="dateEmbauche()"
+                (input)="dateEmbauche.set($any($event.target).value)"
+              />
+            </label>
+            <label class="check-field">
+              <input
+                type="checkbox"
+                [checked]="isTuteur()"
+                (change)="isTuteur.set($any($event.target).checked)"
+              />
+              Est tuteur
+            </label>
+            @if (isTuteur()) {
+              <label>
+                Fin du tutorat (vide = en cours)
+                <input
+                  type="date"
+                  [value]="tuteurDateFin()"
+                  (input)="tuteurDateFin.set($any($event.target).value)"
+                />
+              </label>
+            }
+            <label>
+              Début de responsabilité
+              <input
+                type="date"
+                [value]="responsableDateDebut()"
+                (input)="responsableDateDebut.set($any($event.target).value)"
+              />
+            </label>
+          </div>
+          <div class="check-list" style="margin-top: 10px">
+            @for (departement of departementOptions; track departement) {
+              <label>
+                <input
+                  type="checkbox"
+                  [checked]="responsableDepartements().includes(departement)"
+                  (change)="toggleDepartement(departement)"
+                />
+                {{ departement }}
+              </label>
+            }
+          </div>
+        </section>
+      }
+
+      <!-- Profil vacataire -->
+      @if (showVacataire()) {
+        <section class="form-section">
+          <h3>Profil vacataire</h3>
+          <div class="form-grid">
+            <label>
+              Qualification *
+              <input
+                type="text"
+                [value]="qualification()"
+                (input)="qualification.set($any($event.target).value)"
+              />
+            </label>
+            <label>
+              Fonction actuelle
+              <input
+                type="text"
+                [value]="fonctionActuelle()"
+                (input)="fonctionActuelle.set($any($event.target).value)"
+              />
+            </label>
+            <label>
+              Première intervention *
+              <input
+                type="date"
+                [value]="premiereIntervention()"
+                (input)="premiereIntervention.set($any($event.target).value)"
+              />
+            </label>
+            <label>
+              Grade
+              <input type="text" [value]="grade()" (input)="grade.set($any($event.target).value)" />
+            </label>
+          </div>
+        </section>
+      }
+
+      <!-- Parents et tuteurs (édition, étudiant) -->
+      @if (mode() === 'edit' && user()?.etudiant) {
+        <section class="form-section">
+          <div class="section-title-row">
+            <h3>Parents et tuteurs</h3>
+            @if (!parentFormOpen()) {
+              <button class="text-btn" type="button" (click)="openParentForm()">+ Ajouter</button>
+            }
+          </div>
+
+          @if (parents().length) {
+            <ul class="link-list">
+              @for (item of parents(); track item.parent.id) {
+                <li>
+                  <strong>{{ service.displayName(item.parent) }}</strong> ·
+                  {{ item.link.typeParent }}
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="muted">Aucun parent ou tuteur lié.</p>
+          }
+
+          @if (parentFormOpen()) {
+            <div class="inline-form">
+              <div class="check-list">
+                <label>
+                  <input
+                    type="radio"
+                    name="edit-parent-mode"
+                    [checked]="parentMode() === 'existing'"
+                    (change)="parentMode.set('existing')"
+                  />
+                  Compte existant
+                </label>
+                <label>
+                  <input
+                    type="radio"
+                    name="edit-parent-mode"
+                    [checked]="parentMode() === 'new'"
+                    (change)="parentMode.set('new')"
+                  />
+                  Nouveau compte
+                </label>
+              </div>
+
+              @if (parentMode() === 'existing') {
+                <label>
+                  Compte
+                  <select [value]="parentId()" (change)="parentId.set(+$any($event.target).value)">
+                    @for (candidate of parentCandidates(); track candidate.id) {
+                      <option [value]="candidate.id">{{ service.displayName(candidate) }}</option>
+                    }
+                  </select>
+                </label>
+              } @else {
+                <div class="form-grid">
+                  <label>
+                    Nom
+                    <input
+                      type="text"
+                      [value]="newParentNom()"
+                      (input)="newParentNom.set($any($event.target).value)"
+                    />
+                  </label>
+                  <label>
+                    Prénom
+                    <input
+                      type="text"
+                      [value]="newParentPrenom()"
+                      (input)="newParentPrenom.set($any($event.target).value)"
+                    />
+                  </label>
+                  <label>
+                    Email
+                    <input
+                      type="email"
+                      [value]="newParentEmail()"
+                      (input)="newParentEmail.set($any($event.target).value)"
+                    />
+                  </label>
+                  <label>
+                    Téléphone
+                    <input
+                      type="text"
+                      [value]="newParentTelephone()"
+                      (input)="newParentTelephone.set($any($event.target).value)"
+                    />
+                  </label>
+                </div>
+              }
+
+              <label>
+                Lien
+                <select [value]="parentType()" (change)="parentType.set($any($event.target).value)">
+                  @for (type of typeParentOptions; track type) {
+                    <option [value]="type">{{ type }}</option>
+                  }
+                </select>
+              </label>
+
+              @if (parentError()) {
+                <p class="error">{{ parentError() }}</p>
+              }
+
+              <div class="inline-actions">
+                <button class="primary-btn" type="button" (click)="addParentLink()">Ajouter</button>
+                <button class="text-btn" type="button" (click)="parentFormOpen.set(false)">
+                  Annuler
+                </button>
+              </div>
+            </div>
+          }
+        </section>
+      }
+
+      <!-- Enfants (édition) -->
+      @if (mode() === 'edit') {
+        <section class="form-section">
+          <h3>Enfants liés</h3>
+          @if (children().length) {
+            <ul class="link-list">
+              @for (item of children(); track item.student.id) {
+                <li>
+                  <strong>{{ service.displayName(item.student) }}</strong> ·
+                  {{ item.link.typeParent }}
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="muted">Aucun enfant lié à ce compte.</p>
+          }
+
+          <div class="inline-add">
+            <label>
+              Étudiant
+              <select
+                [value]="childStudentId()"
+                (change)="childStudentId.set(+$any($event.target).value)"
+              >
+                <option [value]="0">Choisir…</option>
+                @for (student of studentOptions(); track student.id) {
+                  <option [value]="student.id">{{ service.displayName(student) }}</option>
+                }
+              </select>
+            </label>
+            <label>
+              Lien
+              <select [value]="childType()" (change)="childType.set($any($event.target).value)">
+                @for (type of typeParentOptions; track type) {
+                  <option [value]="type">{{ type }}</option>
+                }
+              </select>
+            </label>
+            <button class="text-btn" type="button" (click)="addChildLink()">
+              + Ajouter le lien
+            </button>
+          </div>
+          @if (childError()) {
+            <p class="error">{{ childError() }}</p>
+          }
+        </section>
+      }
+
+      @if (errors().length) {
+        <section class="errors" aria-live="polite">
+          @for (error of errors(); track error) {
+            <p>{{ error }}</p>
+          }
+        </section>
+      }
+    </div>
+
+    <footer class="modal-footer">
+      <button class="ghost-btn" type="button" (click)="close()">Annuler</button>
+      <button class="primary-btn" type="button" [disabled]="!isValid()" (click)="save()">
+        {{ mode() === 'create' ? 'Créer le compte' : 'Enregistrer' }}
+      </button>
+    </footer>
+  </section>
+</div>

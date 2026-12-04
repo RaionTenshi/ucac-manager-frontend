@@ -1,0 +1,304 @@
+<section class="users-page">
+  <header class="page-header">
+    <div>
+      <h1>Utilisateurs</h1>
+      <p>Consultez les étudiants, parents, permanents et vacataires.</p>
+    </div>
+    <button
+      class="primary-btn"
+      type="button"
+      (click)="openCreate()"
+      *appHasPermission="{ module: 'utilisateurs', action: 'create' }"
+    >
+      + Ajouter un utilisateur
+    </button>
+  </header>
+
+  <nav class="tabs" aria-label="Types d’utilisateurs">
+    @for (tab of tabOptions; track tab.id) {
+      <button type="button" [class.active]="activeTab() === tab.id" (click)="setTab(tab.id)">
+        {{ tab.label }} <span>{{ tabCounts()[tab.id] }}</span>
+      </button>
+    }
+  </nav>
+
+  <div class="filters">
+    <label class="search-field">
+      Rechercher
+      <input
+        type="search"
+        [value]="query()"
+        (input)="query.set($any($event.target).value)"
+        placeholder="Nom, email, téléphone, matricule, rôle..."
+      />
+    </label>
+
+    <div class="status-filter">
+      <app-select-field label="Statut" [options]="statusOptions" [(value)]="statusFilter" />
+    </div>
+
+    @if (activeTab() === 'students') {
+      <label>
+        Situation
+        <select
+          [value]="situationFilter()"
+          (change)="situationFilter.set($any($event.target).value)"
+        >
+          @for (option of situationOptions; track option) {
+            <option [value]="option">{{ option }}</option>
+          }
+        </select>
+      </label>
+      <label>
+        Site
+        <select [value]="siteFilter()" (change)="siteFilter.set($any($event.target).value)">
+          <option value="">Tous les sites</option>
+          @for (site of siteOptions(); track site) {
+            <option [value]="site">{{ site }}</option>
+          }
+        </select>
+      </label>
+      <label>
+        Année d’inscription
+        <select
+          [value]="entryYearFilter()"
+          (change)="entryYearFilter.set($any($event.target).value)"
+        >
+          <option value="">Toutes les années</option>
+          @for (year of entryYearOptions(); track year) {
+            <option [value]="year">{{ year }}</option>
+          }
+        </select>
+      </label>
+    }
+
+    @if (activeTab() === 'permanents') {
+      <label>
+        Tutorat
+        <select
+          [value]="permanentFilter()"
+          (change)="permanentFilter.set($any($event.target).value)"
+        >
+          @for (option of permanentFilterOptions; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </select>
+      </label>
+    }
+  </div>
+
+  <div class="table-box">
+    <table>
+      <thead>
+        @if (activeTab() === 'students') {
+          <tr>
+            <th>Matricule</th>
+            <th class="left">Étudiant</th>
+            <th>Promotion • Classe</th>
+            <th>Inscrit en</th>
+            <th>Site</th>
+            <th>Statut</th>
+            <th>Rôle</th>
+            <th>Actions</th>
+          </tr>
+        }
+        @if (activeTab() === 'parents') {
+          <tr>
+            <th class="left">Parent</th>
+            <th>Téléphone</th>
+            <th class="left">Enfants</th>
+            <th>Autres profils</th>
+            <th>Statut</th>
+            <th>Actions</th>
+          </tr>
+        }
+        @if (activeTab() === 'permanents') {
+          <tr>
+            <th class="left">Permanent</th>
+            <th>Téléphone</th>
+            <th>Embauché le</th>
+            <th>Tutorat</th>
+            <th>Départements</th>
+            <th>Rôles attribués</th>
+            <th>Statut</th>
+            <th>Actions</th>
+          </tr>
+        }
+        @if (activeTab() === 'vacataires') {
+          <tr>
+            <th class="left">Vacataire</th>
+            <th>Téléphone</th>
+            <th>Qualification</th>
+            <th>Fonction actuelle</th>
+            <th>Première intervention</th>
+            <th>Grade</th>
+            <th>Statut</th>
+            <th>Actions</th>
+          </tr>
+        }
+      </thead>
+      <tbody>
+        @for (user of filteredUsers(); track user.id) {
+          <tr>
+            @if (activeTab() === 'students') {
+              <td>{{ user.etudiant?.matricule ?? '—' }}</td>
+              <td class="left">
+                <strong>{{ displayName(user) }}</strong>
+                <small>{{ user.email || 'Pas d’email' }}</small>
+              </td>
+              <td>{{ service.currentPromotionOf(user) || '—' }}</td>
+              <td>{{ service.entryYearOf(user) || '—' }}</td>
+              <td>{{ user.etudiant?.site ?? '—' }}</td>
+              <td>
+                <span class="status" [class.inactive]="!user.status">
+                  {{ user.status ? 'Actif' : 'Inactif' }}
+                </span>
+              </td>
+              <td>
+                <div class="profile-list">
+                  @for (role of user.rolesAttribues; track role) {
+                    <span class="profile assigned">{{ role }}</span>
+                  } @empty {
+                    —
+                  }
+                </div>
+              </td>
+            }
+            @if (activeTab() === 'parents') {
+              <td class="left">
+                <strong>{{ displayName(user) }}</strong>
+                <small>{{ user.email || 'Pas d’email' }}</small>
+              </td>
+              <td>{{ phonesLabel(user) }}</td>
+              <td class="left">
+                @for (item of childrenOf(user); track item.student.id) {
+                  <div>
+                    {{ displayName(item.student) }}
+                    <small>
+                      ({{ item.link.typeParent }} · {{ item.student.etudiant?.matricule ?? '—' }})
+                    </small>
+                  </div>
+                }
+              </td>
+              <td>
+                <div class="profile-list">
+                  @for (profile of autresProfils(user); track profile) {
+                    <span class="profile">{{ profile }}</span>
+                  } @empty {
+                    —
+                  }
+                </div>
+              </td>
+              <td>
+                <span class="status" [class.inactive]="!user.status">
+                  {{ user.status ? 'Actif' : 'Inactif' }}
+                </span>
+              </td>
+            }
+            @if (activeTab() === 'permanents') {
+              <td class="left">
+                <strong>{{ displayName(user) }}</strong>
+                <small>{{ user.email || 'Pas d’email' }}</small>
+              </td>
+              <td>{{ phonesLabel(user) }}</td>
+              <td>{{ user.permanent?.dateEmbauche ?? '—' }}</td>
+              <td>{{ tutoratLabel(user) }}</td>
+              <td>{{ service.departmentsOf(user).join(', ') || '—' }}</td>
+              <td>
+                <div class="profile-list">
+                  @for (role of user.rolesAttribues; track role) {
+                    <span class="profile assigned">{{ role }}</span>
+                  } @empty {
+                    —
+                  }
+                </div>
+              </td>
+              <td>
+                <span class="status" [class.inactive]="!user.status">
+                  {{ user.status ? 'Actif' : 'Inactif' }}
+                </span>
+              </td>
+            }
+            @if (activeTab() === 'vacataires') {
+              <td class="left">
+                <strong>{{ displayName(user) }}</strong>
+                <small>{{ user.email || 'Pas d’email' }}</small>
+              </td>
+              <td>{{ phonesLabel(user) }}</td>
+              <td>{{ user.vacataire?.qualification ?? '—' }}</td>
+              <td>{{ user.vacataire?.fonctionActuelle || '—' }}</td>
+              <td>{{ user.vacataire?.premiereIntervention ?? '—' }}</td>
+              <td>{{ user.vacataire?.grade || '—' }}</td>
+              <td>
+                <span class="status" [class.inactive]="!user.status">
+                  {{ user.status ? 'Actif' : 'Inactif' }}
+                </span>
+              </td>
+            }
+            <td>
+              <div class="actions">
+                <button
+                  class="icon-btn"
+                  type="button"
+                  title="Voir la fiche"
+                  aria-label="Voir la fiche"
+                  (click)="openUser(user)"
+                >
+                  <span class="material-symbols-outlined">visibility</span>
+                </button>
+                <button
+                  class="icon-btn edit"
+                  type="button"
+                  title="Modifier"
+                  aria-label="Modifier"
+                  (click)="openEdit(user)"
+                  *appHasPermission="{ module: 'utilisateurs', action: 'update' }"
+                >
+                  <span class="material-symbols-outlined">edit</span>
+                </button>
+                <button
+                  class="icon-btn"
+                  type="button"
+                  [title]="user.status ? 'Désactiver' : 'Activer'"
+                  [attr.aria-label]="user.status ? 'Désactiver' : 'Activer'"
+                  (click)="toggleStatus(user)"
+                  *appHasPermission="{ module: 'utilisateurs', action: 'update' }"
+                >
+                  <span class="material-symbols-outlined">
+                    {{ user.status ? 'toggle_on' : 'toggle_off' }}
+                  </span>
+                </button>
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td class="empty" colspan="8">Aucun compte ne correspond à ces filtres.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>
+
+@if (editingUser(); as userToEdit) {
+  <app-user-edit-modal
+    [user]="userToEdit"
+    mode="edit"
+    (closed)="closeEdit()"
+    (saved)="saveEdit($event)"
+  />
+}
+
+@if (createOpen()) {
+  <app-user-edit-modal mode="create" (closed)="closeCreate()" (saved)="saveCreate($event)" />
+}
+
+@if (detailUser(); as userToView) {
+  <app-user-detail-modal
+    [user]="userToView"
+    (closed)="closeDetail()"
+    (userRequested)="selectUser($event)"
+    (rolesSaved)="saveRoles($event)"
+  />
+}

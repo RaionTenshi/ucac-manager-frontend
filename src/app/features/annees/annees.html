@@ -1,0 +1,144 @@
+<section class="annees-page">
+  <header class="page-header">
+    <div>
+      <h1>Années scolaires</h1>
+      <p>
+        Création des années académiques — les classes de chaque promotion sont générées
+        automatiquement.
+      </p>
+    </div>
+    <button
+      class="primary-btn"
+      type="button"
+      (click)="openForm()"
+      *appHasPermission="{ module: 'annees', action: 'create' }"
+    >
+      + Nouvelle année
+    </button>
+  </header>
+
+  @if (formOpen()) {
+    <div class="inline-form">
+      <label>
+        Année *
+        <input
+          type="text"
+          [value]="formId()"
+          (input)="formId.set($any($event.target).value)"
+          placeholder="2027-2028"
+        />
+      </label>
+      <label>
+        Début
+        <input
+          type="date"
+          [value]="formDebut()"
+          (input)="formDebut.set($any($event.target).value)"
+        />
+      </label>
+      <label>
+        Fin
+        <input type="date" [value]="formFin()" (input)="formFin.set($any($event.target).value)" />
+      </label>
+      <label class="checkbox-label">
+        <input
+          type="checkbox"
+          [checked]="formEnCours()"
+          (change)="formEnCours.set($any($event.target).checked)"
+        />
+        Année en cours
+      </label>
+      <div class="inline-actions">
+        <button class="primary-btn" type="button" (click)="submitForm()">Créer</button>
+        <button class="text-btn" type="button" (click)="closeForm()">Annuler</button>
+      </div>
+      @if (formError()) {
+        <p class="error">{{ formError() }}</p>
+      }
+    </div>
+  }
+
+  <div class="table-box">
+    <table>
+      <thead>
+        <tr>
+          <th class="left">Année</th>
+          <th>Début</th>
+          <th>Fin</th>
+          <th>Statut</th>
+          <th>Classes</th>
+          <th class="right">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (annee of annees(); track annee.id) {
+          <tr [class.expanded]="expandedYear() === annee.id">
+            <td class="left">
+              <button class="link-btn" type="button" (click)="toggleExpand(annee.id)">
+                <strong>{{ annee.id }}</strong>
+              </button>
+            </td>
+            <td>{{ annee.debut }}</td>
+            <td>{{ annee.fin }}</td>
+            <td>
+              @if (annee.enCours) {
+                <span class="pill active">En cours</span>
+              } @else {
+                <span class="pill">Terminée ou à venir</span>
+              }
+            </td>
+            <td>{{ classCount(annee.id) }}</td>
+            <td class="right">
+              <div class="actions">
+                @if (!annee.enCours) {
+                  <button
+                    class="icon-btn"
+                    type="button"
+                    title="Définir comme année en cours"
+                    aria-label="Définir comme année en cours"
+                    (click)="setCurrent(annee.id)"
+                    *appHasPermission="{ module: 'annees', action: 'update' }"
+                  >
+                    <span class="material-symbols-outlined">check_circle</span>
+                  </button>
+                }
+                <button
+                  class="icon-btn"
+                  type="button"
+                  title="Voir les classes"
+                  aria-label="Voir les classes"
+                  (click)="toggleExpand(annee.id)"
+                >
+                  <span class="material-symbols-outlined">
+                    {{ expandedYear() === annee.id ? 'expand_less' : 'expand_more' }}
+                  </span>
+                </button>
+              </div>
+            </td>
+          </tr>
+          @if (expandedYear() === annee.id) {
+            <tr class="detail-row">
+              <td colspan="6">
+                @if (classesOf(annee.id).length) {
+                  <div class="classes-grid">
+                    @for (classe of classesOf(annee.id); track classe.id) {
+                      <span class="classe-chip">{{ classe.promotion }} · {{ classe.classe }}</span>
+                    }
+                  </div>
+                } @else {
+                  <span class="muted">Aucune classe pour cette année.</span>
+                }
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <p class="note">
+    À la création, chaque promotion monte d'un niveau (X2029 en X3 devient X2029 en X4, les X5
+    finissent leur cycle) et une nouvelle promotion entre en X1. Une seule année peut être « en
+    cours » : en marquer une désactive l'ancienne.
+  </p>
+</section>

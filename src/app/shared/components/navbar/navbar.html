@@ -10,7 +10,7 @@
   </div>
 
   <div class="text">
-    <h1>Student</h1>
+    <h1>Admin</h1>
   </div>
 
   <div class="direction">
@@ -18,8 +18,37 @@
       <span class="material-symbols-outlined">notifications</span>
     </button>
 
-    <div class="user">
-      <span class="avatar">U</span>
+    <div class="user user-menu">
+      <button
+        class="avatar"
+        type="button"
+        [title]="user()?.name"
+        aria-label="Menu utilisateur"
+        (click)="toggleMenu($event)"
+      >
+        {{ initiale() }}
+      </button>
+
+      @if (menuOpen()) {
+        <div class="dropdown" (click)="$event.stopPropagation()">
+          <div class="dropdown-header">
+            <strong>{{ user()?.name }}</strong>
+            <small>{{ user()?.email }}</small>
+          </div>
+          <a class="dropdown-item" routerLink="/parametres" (click)="closeMenu()">
+            <span class="material-symbols-outlined">settings</span>
+            Paramètres
+          </a>
+          <button class="dropdown-item" type="button" (click)="closeMenu()">
+            <span class="material-symbols-outlined">person</span>
+            Mon profil
+          </button>
+          <button class="dropdown-item dropdown-danger" type="button" (click)="closeMenu()">
+            <span class="material-symbols-outlined">logout</span>
+            Déconnexion
+          </button>
+        </div>
+      }
     </div>
   </div>
 </header>

@@ -1,0 +1,25 @@
+<main class="login-page">
+  <section class="login-card" aria-labelledby="login-title">
+    <div class="brand">
+      <span class="brand-mark">UI</span>
+      <div>
+        <h1 id="login-title">Ucac-Icam</h1>
+        <p>Accédez à votre espace de gestion</p>
+      </div>
+    </div>
+
+    <form (submit)="submit($event)">
+      <label>
+        Adresse e-mail
+        <input type="email" name="email" autocomplete="username" required />
+      </label>
+
+      <label>
+        Mot de passe
+        <input type="password" name="password" autocomplete="current-password" required />
+      </label>
+
+      <button type="submit">Se connecter</button>
+    </form>
+  </section>
+</main>

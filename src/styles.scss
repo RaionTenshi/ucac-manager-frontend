@@ -10,6 +10,10 @@
   --font-regular: 'Crimson Text', serif;
 }
 
+html {
+  font-size: 14px;
+}
+
 html,
 body {
   background-color: var(--color-background);
@@ -20,7 +24,7 @@ body {
 
 h1 {
   font-family: var(--font-title);
-  font-size: 2rem;
+  font-size: 1.6rem;
 }
 
 p {

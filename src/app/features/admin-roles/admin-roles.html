@@ -1,0 +1,195 @@
+@if (view() === 'list') {
+  <section class="roles-page">
+    <header class="page-header">
+      <div>
+        <h1>Rôles</h1>
+        <p>Rôles de l'application et permissions associées.</p>
+      </div>
+      <button
+        class="primary-btn"
+        type="button"
+        (click)="openCreate()"
+        *appHasPermission="{ module: 'roles', action: 'create' }"
+      >
+        + Ajouter un rôle
+      </button>
+    </header>
+
+    <div class="table-box">
+      <table>
+        <thead>
+          <tr>
+            <th class="left">Rôle</th>
+            <th class="left">Description</th>
+            <th>Permissions</th>
+            <th>Utilisateurs</th>
+            <th class="right">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (role of roles(); track role.id) {
+            <tr [class.selected]="selectedRoleId() === role.id">
+              <td class="left role-cell">
+                <div>
+                  <button class="link-btn" type="button" (click)="selectRole(role)">
+                    <strong>{{ role.libelle }}</strong>
+                  </button>
+                  <span class="code">{{ role.code }}</span>
+                </div>
+              </td>
+              <td class="left description">{{ role.description }}</td>
+              <td class="count">{{ role.permissions.length }}</td>
+              <td class="count">{{ userCount(role) }}</td>
+              <td class="right">
+                <div class="actions">
+                  <button
+                    class="icon-btn edit"
+                    type="button"
+                    title="Modifier les permissions"
+                    aria-label="Modifier les permissions"
+                    (click)="openPermissions(role)"
+                    *appHasPermission="{ module: 'roles', action: 'update' }"
+                  >
+                    <span class="material-symbols-outlined">edit</span>
+                  </button>
+                  <button
+                    class="icon-btn danger"
+                    type="button"
+                    title="Supprimer"
+                    aria-label="Supprimer"
+                    (click)="deleteRole(role)"
+                    *appHasPermission="{ module: 'roles', action: 'delete' }"
+                  >
+                    <span class="material-symbols-outlined">delete</span>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (selectedRole(); as role) {
+      <section class="users-panel">
+        <h2>Utilisateurs ayant le rôle « {{ role.libelle }} »</h2>
+        @if (usersOfSelectedRole().length) {
+          <ul>
+            @for (name of usersOfSelectedRole(); track name) {
+              <li>{{ name }}</li>
+            }
+          </ul>
+        } @else {
+          <p class="muted">Aucun compte actif ne porte ce rôle.</p>
+        }
+        <p class="note">
+          Les rôles déduits viennent des profils ; l’attribution des rôles manuels se fait dans la
+          fiche de chaque utilisateur.
+        </p>
+      </section>
+    }
+  </section>
+} @else if (editingRole(); as role) {
+  <section class="roles-page">
+    <header class="page-header">
+      <div>
+        <h1>Permissions — {{ role.libelle }}</h1>
+        <p>Attribuez les accès par module et action.</p>
+      </div>
+      <div class="header-actions">
+        <button class="text-btn" type="button" (click)="backToList()">Retour aux rôles</button>
+        <button
+          class="primary-btn"
+          type="button"
+          [disabled]="!canUpdate"
+          (click)="savePermissions()"
+        >
+          ✓ Enregistrer
+        </button>
+      </div>
+    </header>
+
+    @if (permissionsSaved()) {
+      <p class="saved-banner">Permissions enregistrées pour « {{ role.libelle }} ».</p>
+    }
+
+    @for (module of moduleOptions; track module.id) {
+      <section class="module-card">
+        <header>
+          <h2>{{ module.label }}</h2>
+          <label class="check-all">
+            <input
+              type="checkbox"
+              [checked]="moduleFullyChecked(module)"
+              [disabled]="!canUpdate"
+              (change)="toggleModule(module)"
+            />
+            Tout cocher / décocher
+          </label>
+        </header>
+        <div class="perm-grid">
+          @for (action of actionOptions; track action.id) {
+            <label class="perm-card" [class.checked]="draftHas(module.id, action.id)">
+              <input
+                type="checkbox"
+                [checked]="draftHas(module.id, action.id)"
+                [disabled]="!canUpdate"
+                (change)="toggleDraft(module.id, action.id)"
+              />
+              <span class="perm-text">
+                <strong>{{ action.label | uppercase }}</strong>
+                <small>{{ permissionDescription(module, action.id) }}</small>
+              </span>
+            </label>
+          }
+        </div>
+      </section>
+    }
+  </section>
+}
+
+@if (modalOpen()) {
+  <div class="overlay" (click)="closeModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h2>Ajouter un rôle</h2>
+      <p class="modal-sub">Vous choisirez ses permissions juste après.</p>
+
+      <label class="field">
+        Code (ex. RESPONSABLE_X)
+        <input
+          type="text"
+          [value]="formCode()"
+          (input)="formCode.set($any($event.target).value)"
+          placeholder="RESPONSABLE_X"
+        />
+      </label>
+
+      <label class="field">
+        Libellé
+        <input
+          type="text"
+          [value]="formLibelle()"
+          (input)="formLibelle.set($any($event.target).value)"
+        />
+      </label>
+
+      <label class="field">
+        Description
+        <input
+          type="text"
+          [value]="formDescription()"
+          (input)="formDescription.set($any($event.target).value)"
+        />
+      </label>
+
+      @if (formError()) {
+        <p class="error">{{ formError() }}</p>
+      }
+
+      <div class="modal-actions">
+        <button class="text-btn" type="button" (click)="closeModal()">Annuler</button>
+        <button class="primary-btn" type="button" (click)="submitCreate()">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+}

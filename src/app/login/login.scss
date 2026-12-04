@@ -1,0 +1,93 @@
+.login-page {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 24px;
+  background:
+    linear-gradient(135deg, rgba(109, 0, 0, 0.92), rgba(39, 6, 0, 0.96)), var(--color-secondary);
+}
+
+.login-card {
+  width: min(100%, 420px);
+  padding: 40px;
+  border-radius: 12px;
+  background: var(--color-background);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.28);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: var(--color-primary);
+  color: #fff;
+  font-family: var(--font-title);
+  font-size: 1.35rem;
+}
+
+.brand h1 {
+  margin: 0;
+  color: var(--color-secondary);
+  font-size: 2rem;
+}
+
+.brand p {
+  margin: 4px 0 0;
+  color: var(--color-grey);
+}
+
+form {
+  display: grid;
+  gap: 18px;
+}
+
+label {
+  display: grid;
+  gap: 8px;
+  color: var(--color-secondary);
+  font-family: var(--font-regular);
+}
+
+input {
+  height: 46px;
+  padding: 0 14px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font: inherit;
+}
+
+input:focus {
+  border-color: var(--color-primary);
+  outline: 2px solid rgba(109, 0, 0, 0.12);
+}
+
+button {
+  height: 46px;
+  margin-top: 8px;
+  border: none;
+  border-radius: 6px;
+  background: var(--color-primary);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--color-tertiary);
+}
+
+@media (max-width: 480px) {
+  .login-card {
+    padding: 28px 22px;
+  }
+}

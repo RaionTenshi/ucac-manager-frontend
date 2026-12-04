@@ -1,0 +1,292 @@
+<div class="modal-backdrop" (click)="close()">
+  <section class="detail-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+    <header class="modal-header">
+      <h2>{{ name() }}</h2>
+      <button class="close-btn" type="button" aria-label="Fermer" (click)="close()">×</button>
+    </header>
+
+    <div class="modal-body">
+      <div class="badge-list">
+        @for (profile of profiles(); track profile) {
+          <span class="badge">{{ profile }}</span>
+        } @empty {
+          <span class="badge">Aucun profil</span>
+        }
+      </div>
+
+      <!-- Compte -->
+      <section class="detail-section">
+        <h3>Compte</h3>
+        <dl>
+          <div>
+            <dt>Email principal</dt>
+            <dd>{{ user().email || '—' }}</dd>
+          </div>
+          <div>
+            <dt>Email secondaire</dt>
+            <dd>{{ user().email2 || '—' }}</dd>
+          </div>
+          <div>
+            <dt>Téléphones</dt>
+            <dd>{{ phonesLabel() }}</dd>
+          </div>
+          <div>
+            <dt>Statut du compte</dt>
+            <dd>
+              <span
+                class="pill"
+                [class.pill-green]="user().status"
+                [class.pill-gray]="!user().status"
+              >
+                {{ user().status ? 'Actif' : 'Inactif' }}
+              </span>
+            </dd>
+          </div>
+          <div>
+            <dt>Rôles effectifs</dt>
+            <dd>
+              @if (effectiveRoles().length) {
+                <span class="badge-list">
+                  @for (role of effectiveRoles(); track role) {
+                    <span class="badge role">{{ role }}</span>
+                  }
+                </span>
+              } @else {
+                —
+              }
+            </dd>
+          </div>
+        </dl>
+        <p class="note">
+          Les rôles de profil sont déduits et en lecture seule. Les rôles attribués se modifient
+          plus bas dans cette fiche.
+        </p>
+      </section>
+
+      <!-- Profil étudiant -->
+      @if (user().etudiant; as etudiant) {
+        <section class="detail-section">
+          <h3>Profil étudiant</h3>
+          <dl>
+            <div>
+              <dt>Matricule</dt>
+              <dd>{{ etudiant.matricule }}</dd>
+            </div>
+            <div>
+              <dt>Sexe</dt>
+              <dd>{{ sexeLabel() }}</dd>
+            </div>
+            <div>
+              <dt>Né(e) le</dt>
+              <dd>{{ birthLabel() }}</dd>
+            </div>
+            <div>
+              <dt>Nationalité</dt>
+              <dd>{{ etudiant.nationalite }}</dd>
+            </div>
+            <div>
+              <dt>Site</dt>
+              <dd>{{ etudiant.site }}</dd>
+            </div>
+            <div>
+              <dt>Inscrit en</dt>
+              <dd>{{ entryYear() || '—' }}</dd>
+            </div>
+            <div>
+              <dt>Promotion actuelle</dt>
+              <dd>{{ promotionActuelle() }}</dd>
+            </div>
+            <div>
+              <dt>Situation</dt>
+              <dd>
+                <span
+                  class="pill"
+                  [class.pill-green]="situation() === 'En formation'"
+                  [class.pill-blue]="situation() === 'Diplômé'"
+                  [class.pill-red]="situation() === 'Démissionnaire'"
+                  [class.pill-gray]="situation() === 'Sans progression'"
+                >
+                  {{ situation() }}
+                </span>
+              </dd>
+            </div>
+          </dl>
+        </section>
+
+        <!-- Progression -->
+        <section class="detail-section">
+          <h3>Progression</h3>
+
+          @if (progressionsDesc().length) {
+            <table class="simple-table">
+              <thead>
+                <tr>
+                  <th>Année</th>
+                  <th>Promotion</th>
+                  <th>Classe</th>
+                  <th>Statut</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (progression of progressionsDesc(); track progression.annee) {
+                  <tr>
+                    <td>{{ progression.annee }}</td>
+                    <td>{{ promotionOf(progression.anneePromoId) }}</td>
+                    <td>{{ classeOf(progression.anneePromoId) }}</td>
+                    <td>{{ progression.statut }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          } @else {
+            <p class="muted">Aucune ligne de progression.</p>
+          }
+        </section>
+
+        <!-- Parents et tuteurs -->
+        <section class="detail-section">
+          <h3>Parents et tuteurs</h3>
+
+          @if (parents().length) {
+            <div class="link-cards">
+              @for (item of parents(); track item.parent.id) {
+                <div class="link-card">
+                  <div class="link-card-info">
+                    <strong>{{ service.displayName(item.parent) }}</strong>
+                    <span class="link-type">· {{ item.link.typeParent }}</span>
+                    <p class="muted">{{ contactLabel(item.parent) }}</p>
+                  </div>
+                  <div class="link-card-actions">
+                    <button
+                      class="link-btn"
+                      type="button"
+                      (click)="userRequested.emit(item.parent.id)"
+                    >
+                      Voir le compte
+                    </button>
+                    <button
+                      class="link-btn danger"
+                      type="button"
+                      (click)="removeLink(item.parent.id)"
+                    >
+                      Retirer le lien
+                    </button>
+                  </div>
+                </div>
+              }
+            </div>
+          } @else {
+            <p class="muted">Aucun parent ou tuteur lié.</p>
+          }
+        </section>
+      }
+
+      <!-- Profil permanent -->
+      @if (user().permanent; as permanent) {
+        <section class="detail-section">
+          <h3>Profil permanent</h3>
+          <dl>
+            <div>
+              <dt>Embauché le</dt>
+              <dd>{{ formatDate(permanent.dateEmbauche) }}</dd>
+            </div>
+            <div>
+              <dt>Tuteur</dt>
+              <dd>
+                {{ permanent.tuteur ? 'Oui' : 'Non' }}
+                @if (permanent.tuteur?.dateFin) {
+                  · terminé le {{ permanent.tuteur?.dateFin }}
+                }
+              </dd>
+            </div>
+            <div>
+              <dt>Départements</dt>
+              <dd>{{ departments().join(', ') || '—' }}</dd>
+            </div>
+          </dl>
+        </section>
+      }
+
+      <!-- Profil vacataire -->
+      @if (user().vacataire; as vacataire) {
+        <section class="detail-section">
+          <h3>Profil vacataire</h3>
+          <dl>
+            <div>
+              <dt>Qualification</dt>
+              <dd>{{ vacataire.qualification }}</dd>
+            </div>
+            <div>
+              <dt>Fonction actuelle</dt>
+              <dd>{{ vacataire.fonctionActuelle || '—' }}</dd>
+            </div>
+            <div>
+              <dt>Première intervention</dt>
+              <dd>{{ formatDate(vacataire.premiereIntervention) }}</dd>
+            </div>
+            <div>
+              <dt>Grade</dt>
+              <dd>{{ vacataire.grade || '—' }}</dd>
+            </div>
+          </dl>
+        </section>
+      }
+
+      <!-- Enfants -->
+      @if (children().length) {
+        <section class="detail-section">
+          <h3>Enfants</h3>
+          <div class="link-cards">
+            @for (item of children(); track item.student.id) {
+              <div class="link-card">
+                <div class="link-card-info">
+                  <strong>{{ service.displayName(item.student) }}</strong>
+                  <span class="link-type">· {{ item.link.typeParent }}</span>
+                </div>
+                <div class="link-card-actions">
+                  <button
+                    class="link-btn"
+                    type="button"
+                    (click)="userRequested.emit(item.student.id)"
+                  >
+                    Voir le compte
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+        </section>
+      }
+
+      <!-- Rôles attribués -->
+      <section class="detail-section">
+        <h3>Rôles attribués</h3>
+        @if (!user().status) {
+          <p class="muted">Compte inactif : aucun rôle n’est effectif.</p>
+        }
+        <div class="check-list">
+          @for (role of assignableRoleOptions(); track role) {
+            <label>
+              <input type="checkbox" [checked]="isSelected(role)" (change)="toggle(role)" />
+              {{ role }}
+            </label>
+          }
+        </div>
+        @if (unknownAssignedRoles().length) {
+          <p class="muted">
+            Rôles attribués non reconnus (seront retirés) :
+            {{ unknownAssignedRoles().join(', ') }}
+          </p>
+        }
+        <div class="roles-actions">
+          <button class="primary-btn" type="button" (click)="saveRoles()">
+            Enregistrer les rôles
+          </button>
+          @if (saved()) {
+            <span class="saved">Enregistré.</span>
+          }
+        </div>
+      </section>
+    </div>
+  </section>
+</div>

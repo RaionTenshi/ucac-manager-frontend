@@ -9,14 +9,13 @@
   [class.open]="layout.sidebarOpen()"
 >
   <h1 class="brand">
+    <img class="logo" src="/ucac-logo.png" alt="Logo UCAC" />
     @if (layout.sidebarOpen() || layout.isMobile()) {
-      Ucac-Icam
-    } @else {
-      UI
+      <span class="brand-name">Ucac Manager</span>
     }
   </h1>
   <nav>
-    @for (item of menu; track item.label) {
+    @for (item of visibleMenu(); track item.label) {
       @if (item.children) {
         <button
           class="item"

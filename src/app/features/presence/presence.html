@@ -1,0 +1,460 @@
+<div class="presence-page">
+  <header class="page-header">
+    <h1>Présence</h1>
+    <p>Gérez les sessions et le marquage des présences.</p>
+  </header>
+  <div class="tabs">
+    <button class="tab" [class.active]="tab() === 'sessions'" (click)="tab.set('sessions')">
+      Sessions
+    </button>
+    <button class="tab" [class.active]="tab() === 'registre'" (click)="tab.set('registre')">
+      Présences
+    </button>
+  </div>
+
+  <!-- ============ ONGLET SESSIONS ============ -->
+  @if (tab() === 'sessions') {
+    <div class="toolbar">
+      <div class="search-box">
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input
+          class="search"
+          type="search"
+          placeholder="Rechercher une session ou un cours…"
+          [value]="sessionSearch()"
+          (input)="sessionSearch.set($any($event.target).value)"
+        />
+      </div>
+      <button
+        *appHasPermission="{ module: 'attendance', action: 'create' }"
+        class="btn-primary"
+        (click)="openCreate()"
+      >
+        + Créer une session
+      </button>
+    </div>
+
+    <div class="chips">
+      @for (filter of ['all', 'open', 'scheduled', 'closed']; track filter) {
+        <button
+          class="chip"
+          [class.active]="sessionFilter() === filter"
+          (click)="sessionFilter.set($any(filter))"
+        >
+          {{ sessionFilterLabels[$any(filter)] }} ({{ sessionCount($any(filter)) }})
+        </button>
+      }
+    </div>
+
+    @for (groupe of ['open', 'scheduled', 'closed']; track groupe) {
+      @if (sessionsOfStatut($any(groupe)).length) {
+        <h3 class="group-title">
+          {{ statutLabels[$any(groupe)] }} · {{ sessionsOfStatut($any(groupe)).length }}
+        </h3>
+        <div class="cards">
+          @for (session of sessionsOfStatut($any(groupe)); track session.id) {
+            <div class="card">
+              <div class="card-head">
+                <span class="badges">
+                  <span class="badge badge-{{ session.statut }}">{{
+                    statutLabels[session.statut]
+                  }}</span>
+                  @if (session.type === 'aecr') {
+                    <span class="badge badge-aecr">Campus</span>
+                  }
+                </span>
+                <span class="classe">{{ classeLabel(session) }}</span>
+              </div>
+              <h4 class="cours">{{ session.cours }}</h4>
+              <p class="date">{{ formatDate(session) }}</p>
+              <div class="card-body">
+                <div class="ring" [style.background]="ringStyle(session)">
+                  <span class="ring-value">{{ attendanceRate(session) }}%</span>
+                </div>
+                <div class="ring-text">
+                  <strong
+                    >{{ service.attendanceCount(session).presents }} /
+                    {{ service.attendanceCount(session).total }}</strong
+                  >
+                  étudiants présents
+                </div>
+                <div class="code-box">
+                  <small>code</small>
+                  <strong>{{ session.code }}</strong>
+                </div>
+              </div>
+              <div class="card-actions">
+                <button class="btn-primary btn-large" (click)="viewAttendance(session)">
+                  Voir les présences
+                </button>
+                <button
+                  *appHasPermission="{ module: 'attendance', action: 'update' }"
+                  class="icon-btn"
+                  type="button"
+                  [title]="cycleAction(session).label"
+                  (click)="applyCycle(session)"
+                >
+                  <span class="material-symbols-outlined">{{ cycleAction(session).icon }}</span>
+                </button>
+                <button
+                  *appHasPermission="{ module: 'attendance', action: 'update' }"
+                  class="icon-btn"
+                  type="button"
+                  title="Modifier"
+                  (click)="openEdit(session)"
+                >
+                  <span class="material-symbols-outlined">edit</span>
+                </button>
+                <button
+                  *appHasPermission="{ module: 'attendance', action: 'delete' }"
+                  class="icon-btn icon-btn-danger"
+                  type="button"
+                  title="Supprimer"
+                  (click)="confirmDelete.set(session)"
+                >
+                  <span class="material-symbols-outlined">delete</span>
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    }
+    @if (!filteredSessions().length) {
+      <p class="empty">Aucune session ne correspond à la recherche.</p>
+    }
+  }
+
+  <!-- ============ ONGLET PRÉSENCES ============ -->
+  @if (tab() === 'registre') {
+    <div class="toolbar toolbar-wrap">
+      <input
+        class="search"
+        type="search"
+        placeholder="Rechercher un étudiant…"
+        [value]="registerSearch()"
+        (input)="registerSearch.set($any($event.target).value)"
+      />
+      <select
+        class="filter-select"
+        [value]="filterPromotion()"
+        (change)="filterPromotion.set($any($event.target).value)"
+      >
+        <option value="all">Toutes les promotions</option>
+        @for (promotion of promotions(); track promotion) {
+          <option [value]="promotion">{{ promotion }}</option>
+        }
+      </select>
+      <select
+        class="filter-select"
+        [value]="filterAnnee()"
+        (change)="filterAnnee.set($any($event.target).value)"
+      >
+        <option value="all">Toutes les années</option>
+        @for (annee of annees(); track annee) {
+          <option [value]="annee">{{ annee }}</option>
+        }
+      </select>
+      <select
+        class="filter-select"
+        [value]="filterSessionId()"
+        (change)="
+          filterSessionId.set(
+            $any($event.target).value === 'all' ? 'all' : +$any($event.target).value
+          )
+        "
+      >
+        <option value="all">Toutes les sessions</option>
+        @for (session of sessionOptions(); track session.id) {
+          <option [value]="session.id">{{ session.cours }} — {{ session.date }}</option>
+        }
+      </select>
+    </div>
+    <div class="toolbar toolbar-dates">
+      <label>
+        Du
+        <input
+          type="date"
+          [value]="filterDateFrom()"
+          (change)="filterDateFrom.set($any($event.target).value)"
+        />
+      </label>
+      <label>
+        Au
+        <input
+          type="date"
+          [value]="filterDateTo()"
+          (change)="filterDateTo.set($any($event.target).value)"
+        />
+      </label>
+      <button class="btn-outline export" (click)="exportCsv()">Exporter CSV</button>
+    </div>
+
+    <div class="chips">
+      @for (filter of ['all', 'Present', 'Late', 'Absent', 'unmarked']; track filter) {
+        <button
+          class="chip"
+          [class.active]="presenceFilter() === filter"
+          (click)="presenceFilter.set($any(filter))"
+        >
+          {{ presenceFilterLabels[$any(filter)] }} ({{ presenceCount($any(filter)) }})
+        </button>
+      }
+    </div>
+
+    <table class="register-table">
+      <thead>
+        <tr>
+          <th>Étudiant</th>
+          <th>Session</th>
+          <th>Date</th>
+          <th>Marqué à</th>
+          <th>Statut</th>
+          <th *appHasPermission="{ module: 'attendance', action: 'update' }">Marquer comme</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of filteredRegister(); track row.session.id + '-' + row.etudiantId) {
+          <tr>
+            <td>{{ row.etudiantPrenom }} {{ row.etudiantNom }}</td>
+            <td>{{ row.session.cours }}</td>
+            <td>{{ row.session.date }}</td>
+            <td>{{ row.markedAt ?? '-' }}</td>
+            <td>
+              <span class="pill pill-{{ row.statut ?? 'unmarked' }}">
+                {{
+                  row.statut === null
+                    ? 'Non marqué'
+                    : row.statut === 'Present'
+                      ? 'Présent'
+                      : row.statut === 'Late'
+                        ? 'Retard'
+                        : 'Absent'
+                }}
+              </span>
+            </td>
+            <td *appHasPermission="{ module: 'attendance', action: 'update' }">
+              <select
+                class="mark-select"
+                [value]="row.statut ?? ''"
+                (change)="markAs(row, $any($event.target).value)"
+              >
+                <option value="">Effacer</option>
+                <option value="Present">Présent</option>
+                <option value="Late">Retard</option>
+                <option value="Absent">Absent</option>
+              </select>
+            </td>
+          </tr>
+        }
+        @if (!filteredRegister().length) {
+          <tr>
+            <td colspan="6" class="empty">Aucune ligne ne correspond aux filtres.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+
+  <!-- ============ MODALE CRÉATION / ÉDITION ============ -->
+  @if (modalOpen()) {
+    <div class="modal-backdrop" (click)="closeModal()">
+      <div class="modal" (click)="$event.stopPropagation()">
+        <h3>{{ editingSession() ? 'Modifier la session' : 'Créer une session' }}</h3>
+        <div class="type-choice">
+          <label class="type-card" [class.selected]="draft().type === 'normale'">
+            <input
+              type="radio"
+              name="session-type"
+              [checked]="draft().type === 'normale'"
+              (change)="setType('normale')"
+            />
+            <strong>Normale</strong>
+            <small>Session de cours classique</small>
+          </label>
+          <label class="type-card" [class.selected]="draft().type === 'aecr'">
+            <input
+              type="radio"
+              name="session-type"
+              [checked]="draft().type === 'aecr'"
+              (change)="setType('aecr')"
+            />
+            <strong>AECR</strong>
+            <small>Les étudiants n'ont pas cours mais doivent être en classe ou au campus</small>
+          </label>
+        </div>
+        @if (draft().type === 'normale') {
+          <label class="field">
+            Cours
+            <select
+              [value]="draft().cours"
+              (change)="updateDraft('cours', $any($event.target).value)"
+            >
+              <option value="" disabled>Choisir un cours…</option>
+              @for (cours of coursOptions; track cours) {
+                <option [value]="cours">{{ cours }}</option>
+              }
+            </select>
+          </label>
+        } @else {
+          <p class="aecr-note">
+            La session s'affichera sous le nom « AECR » — les étudiants doivent simplement être
+            présents en classe ou au campus.
+          </p>
+        }
+        <label class="field">
+          Promotion
+          <select [value]="selectedPromotion()" (change)="setPromotion($any($event.target).value)">
+            <option value="" disabled>Choisir une promotion…</option>
+            @for (promotion of promotions(); track promotion) {
+              <option [value]="promotion">{{ promotion }}</option>
+            }
+          </select>
+        </label>
+        <label class="field">
+          Classe
+          <select
+            [value]="draft().anneePromoId"
+            [disabled]="!selectedPromotion()"
+            (change)="updateDraft('anneePromoId', $any($event.target).value)"
+          >
+            <option value="" disabled>
+              {{ selectedPromotion() ? 'Choisir une classe…' : "Choisissez d'abord une promotion" }}
+            </option>
+            @for (option of classesOfPromotion(); track option.id) {
+              <option [value]="option.id">{{ option.label }}</option>
+            }
+          </select>
+        </label>
+        <label class="field">
+          Code de la session
+          <input
+            type="text"
+            inputmode="numeric"
+            maxlength="5"
+            placeholder="5 chiffres"
+            [value]="draft().code ?? ''"
+            (input)="updateDraft('code', $any($event.target).value)"
+          />
+        </label>
+        <label class="field">
+          Date
+          <input
+            type="date"
+            [value]="draft().date"
+            (input)="updateDraft('date', $any($event.target).value)"
+          />
+        </label>
+        <div class="field-row">
+          <label class="field">
+            Début
+            <input
+              type="time"
+              [value]="draft().heureDebut"
+              (input)="updateDraft('heureDebut', $any($event.target).value)"
+            />
+          </label>
+          <label class="field">
+            Fin
+            <input
+              type="time"
+              [value]="draft().heureFin"
+              (input)="updateDraft('heureFin', $any($event.target).value)"
+            />
+          </label>
+        </div>
+        @if (!editingSession() && draft().type === 'aecr') {
+          <label class="field">
+            Nombre d'occurrences
+            <select
+              [value]="occurrences().length + 1"
+              (change)="setOccurrenceCount(+$any($event.target).value)"
+            >
+              @for (n of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; track n) {
+                <option [value]="n">
+                  {{ n === 1 ? '1 (pas de répétition)' : n + ' occurrences' }}
+                </option>
+              }
+            </select>
+          </label>
+          @if (occurrences().length) {
+            <p class="occurrences-note">
+              Les étudiants devront marquer leur présence à chaque occurrence — chacune aura son
+              propre code.
+            </p>
+            @for (occurrence of occurrences(); track $index) {
+              <div class="occurrence-row">
+                <span class="occurrence-label">Occurrence {{ $index + 2 }}</span>
+                <input
+                  type="date"
+                  [value]="occurrence.date"
+                  (input)="updateOccurrence($index, 'date', $any($event.target).value)"
+                />
+                <input
+                  type="time"
+                  [value]="occurrence.heureDebut"
+                  (input)="updateOccurrence($index, 'heureDebut', $any($event.target).value)"
+                />
+                <input
+                  type="time"
+                  [value]="occurrence.heureFin"
+                  (input)="updateOccurrence($index, 'heureFin', $any($event.target).value)"
+                />
+              </div>
+            }
+          }
+        }
+        @if (modalError()) {
+          <p class="error">{{ modalError() }}</p>
+        }
+        <div class="modal-actions">
+          <button class="btn-outline" (click)="closeModal()">Annuler</button>
+          <button class="btn-primary" (click)="saveSession()">Enregistrer</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ============ CONFIRMATION CRÉATION ============ -->
+  @if (confirmation(); as sessions) {
+    <div class="modal-backdrop" (click)="confirmation.set(null)">
+      <div class="modal" (click)="$event.stopPropagation()">
+        <h3>
+          {{ sessions.length === 1 ? 'Session créée' : sessions.length + ' sessions créées' }}
+        </h3>
+        <p class="confirmation-intro">
+          Communiquez {{ sessions.length === 1 ? 'ce code' : 'ces codes' }} aux étudiants — chaque
+          occurrence se marque séparément.
+        </p>
+        <div class="code-list">
+          @for (session of sessions; track session.id) {
+            <div class="code-line">
+              <span class="code-date">{{ formatDate(session) }}</span>
+              <span class="code-value">{{ session.code }}</span>
+            </div>
+          }
+        </div>
+        <div class="modal-actions">
+          <button class="btn-primary" (click)="confirmation.set(null)">Fermer</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ============ CONFIRMATION SUPPRESSION ============ -->
+  @if (confirmDelete(); as session) {
+    <div class="modal-backdrop" (click)="confirmDelete.set(null)">
+      <div class="modal" (click)="$event.stopPropagation()">
+        <h3>Supprimer la session</h3>
+        <p>
+          Supprimer la session « {{ session.cours }} » du {{ session.date }} ? Les marquages
+          associés seront également supprimés.
+        </p>
+        <div class="modal-actions">
+          <button class="btn-outline" (click)="confirmDelete.set(null)">Annuler</button>
+          <button class="btn-primary btn-danger-fill" (click)="deleteSession()">Supprimer</button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

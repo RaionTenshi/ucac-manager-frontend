@@ -1,0 +1,42 @@
+<div class="parametres-page">
+  <header class="page-header">
+    <h1>Paramètres</h1>
+    <p>Votre compte et vos préférences.</p>
+  </header>
+
+  <div class="cards">
+    <section class="card">
+      <h2>
+        <span class="material-symbols-outlined">person</span>
+        Compte
+      </h2>
+      <div class="row">
+        <span class="label">Nom</span>
+        <span class="value">{{ user()?.name }}</span>
+      </div>
+      <div class="row">
+        <span class="label">Email</span>
+        <span class="value">{{ user()?.email }}</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>
+        <span class="material-symbols-outlined">tune</span>
+        Préférences
+      </h2>
+      <div class="row">
+        <span class="label">Langue</span>
+        <span class="value">Français</span>
+      </div>
+      <div class="row">
+        <span class="label">Thème</span>
+        <span class="value">Clair</span>
+      </div>
+      <div class="row">
+        <span class="label">Notifications</span>
+        <span class="value">Activées</span>
+      </div>
+    </section>
+  </div>
+</div>

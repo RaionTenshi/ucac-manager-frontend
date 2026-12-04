@@ -29,38 +29,65 @@
 
 .sidebar.collapsed .item {
   justify-content: center;
-  padding: 14px 0;
+  padding: 10px 0;
 }
 
 .brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
   font-weight: 400;
-  text-align: center;
-  padding: 0 0 16px;
+  padding: 14px 12px 12px;
   margin: 0;
   color: var(--color-background);
+}
+
+.brand .logo {
+  width: 52px;
+  height: auto;
+  display: block;
+  flex-shrink: 0;
+}
+
+.sidebar.collapsed .brand {
+  padding: 14px 0 12px;
+}
+
+.sidebar.collapsed .brand .logo {
+  width: 44px;
+}
+
+.brand .brand-name {
+  font-size: 1.3rem;
+  white-space: nowrap;
 }
 
 nav {
   display: flex;
   flex-direction: column;
-  padding-top: 40px;
+  padding-top: 24px;
 }
 
 .item {
   display: flex;
   align-items: center;
   white-space: nowrap;
-  gap: 15px;
+  gap: 10px;
   width: 100%;
-  padding: 14px 20px;
+  padding: 10px 16px;
   background: none;
   border: none;
   color: var(--color-background);
   font: var(--font-title);
-  font-size: 1.15rem;
+  font-size: 0.95rem;
   text-decoration: none;
   cursor: pointer;
   text-align: left;
+}
+
+.item .material-symbols-outlined {
+  font-size: 20px;
 }
 
 .item:hover {
@@ -101,8 +128,9 @@ nav {
 .submenu a {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 10px 20px;
+  gap: 10px;
+  padding: 8px 16px;
+  font-size: 0.88rem;
   color: var(--color-background);
   text-decoration: none;
 }

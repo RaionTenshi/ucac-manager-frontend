@@ -1,0 +1,338 @@
+<section class="progression-page">
+  <header class="page-header">
+    <div>
+      <h1>Progression des étudiants</h1>
+      <p>Suivi par classe, conseils de classe, clôture et rentrée.</p>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button type="button" [class.active]="tab() === 'vue'" (click)="setTab('vue')">
+      Vue par classe
+    </button>
+    <button type="button" [class.active]="tab() === 'conseils'" (click)="setTab('conseils')">
+      Conseils de classe
+    </button>
+    <button type="button" [class.active]="tab() === 'cloture'" (click)="setTab('cloture')">
+      Clôture d'année
+    </button>
+    <button type="button" [class.active]="tab() === 'rentree'" (click)="setTab('rentree')">
+      Rentrée
+    </button>
+  </nav>
+
+  <!-- Sélecteurs année + classe, partagés par Vue et Conseils -->
+  @if (tab() === 'vue' || tab() === 'conseils') {
+    <div class="selectors">
+      <label>
+        Année académique
+        <select [value]="selectedAnnee()" (change)="setAnnee($any($event.target).value)">
+          @for (year of academicYears(); track year.id) {
+            <option [value]="year.id" [selected]="year.id === selectedAnnee()">
+              {{ year.id }}{{ year.enCours ? ' (en cours)' : '' }}
+            </option>
+          }
+        </select>
+      </label>
+      <label>
+        Promotion · Classe
+        <select
+          [value]="selectedAnneePromoId()"
+          (change)="setAnneePromo($any($event.target).value)"
+        >
+          @for (option of anneePromoOfYear(); track option.id) {
+            <option [value]="option.id" [selected]="option.id === selectedAnneePromoId()">
+              {{ option.promotion }} · {{ option.classe }}
+            </option>
+          }
+        </select>
+      </label>
+    </div>
+  }
+
+  <!-- ============ Onglet Vue par classe ============ -->
+  @if (tab() === 'vue') {
+    <div class="table-box">
+      <table>
+        <thead>
+          <tr>
+            <th class="left">Étudiant</th>
+            <th>Matricule</th>
+            <th>Statut</th>
+            <th>Dernière décision</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (student of studentsOfClass(); track student.id) {
+            <tr>
+              <td class="left">
+                <strong>{{ student.prenom }} {{ student.nom }}</strong>
+              </td>
+              <td>{{ matriculeOf(student.id) }}</td>
+              <td>
+                <span class="pill" [attr.data-statut]="statutOf(student.id)">
+                  {{ statutOf(student.id) }}
+                </span>
+              </td>
+              <td>{{ decisionLabelOf(student.id) }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="4" class="empty">Aucun étudiant dans cette classe cette année.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <!-- ============ Onglet Conseils de classe ============ -->
+  @if (tab() === 'conseils') {
+    @if (conseilsOfClass().length) {
+      <div class="conseil-picker">
+        @for (conseil of conseilsOfClass(); track conseil.id) {
+          <button
+            type="button"
+            class="conseil-chip"
+            [class.active]="selectedConseilId() === conseil.id"
+            (click)="selectConseil(conseil.id)"
+          >
+            <strong>Conseil {{ conseil.numero }}</strong>
+            <small>{{ conseil.dateConseil }}</small>
+          </button>
+        }
+      </div>
+    } @else {
+      <p class="muted">Aucun conseil n'existe pour cette classe cette année.</p>
+    }
+
+    @if (selectedConseil(); as conseil) {
+      <p class="conseil-info">{{ conseilLabels[conseil.numero] }} — {{ conseil.dateConseil }}</p>
+
+      <div class="table-box">
+        <table>
+          <thead>
+            <tr>
+              <th class="left">Étudiant</th>
+              <th>Décision</th>
+              <th class="left">Observation</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (student of studentsOfClass(); track student.id) {
+              <tr>
+                <td class="left">
+                  <strong>{{ student.prenom }} {{ student.nom }}</strong>
+                </td>
+                <td>
+                  <select
+                    class="decision-select"
+                    [value]="draftOf(student.id).decision"
+                    [disabled]="!canUpdate"
+                    (change)="setDraftDecision(student.id, $any($event.target).value)"
+                  >
+                    <option value="">— non concerné —</option>
+                    @for (decision of decisionsPermises(); track decision) {
+                      <option
+                        [value]="decision"
+                        [selected]="draftOf(student.id).decision === decision"
+                      >
+                        {{ decision }}
+                      </option>
+                    }
+                  </select>
+                </td>
+                <td class="left">
+                  <input
+                    type="text"
+                    class="observation-input"
+                    placeholder="Motif, remarque…"
+                    [value]="draftOf(student.id).observation"
+                    [disabled]="!canUpdate"
+                    (input)="setDraftObservation(student.id, $any($event.target).value)"
+                  />
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="3" class="empty">Aucun étudiant dans cette classe cette année.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="actions-row">
+        <button
+          class="primary-btn"
+          type="button"
+          [disabled]="!canUpdate"
+          (click)="saveConseil()"
+          *appHasPermission="{ module: 'progression', action: 'update' }"
+        >
+          Enregistrer les décisions
+        </button>
+        @if (conseilSaved()) {
+          <span class="saved">Décisions enregistrées.</span>
+        }
+      </div>
+    }
+  }
+
+  <!-- ============ Onglet Clôture ============ -->
+  @if (tab() === 'cloture') {
+    <div class="selectors">
+      <label>
+        Année à clôturer
+        <select
+          [value]="clotureAnnee()"
+          (change)="clotureAnnee.set($any($event.target).value); loadCloture()"
+        >
+          @for (year of academicYears(); track year.id) {
+            <option [value]="year.id" [selected]="year.id === clotureAnnee()">{{ year.id }}</option>
+          }
+        </select>
+      </label>
+      <button class="text-btn" type="button" (click)="loadCloture()">Actualiser</button>
+    </div>
+
+    <p class="muted">
+      Le statut proposé vient de la dernière décision de l'année : Redoublement → Redouble, sinon
+      Promu (Diplômé en X5). Ajustable étudiant par étudiant.
+    </p>
+
+    @if (clotureDone() !== null) {
+      <p class="saved-banner">Clôture appliquée pour {{ clotureDone() }} étudiant(s).</p>
+    }
+
+    <div class="table-box">
+      <table>
+        <thead>
+          <tr>
+            <th class="left">Étudiant</th>
+            <th>Classe</th>
+            <th>Dernière décision</th>
+            <th>Statut final</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (proposal of clotureProposals(); track proposal.etudiantId) {
+            <tr>
+              <td class="left">
+                <strong>{{ proposal.nom }}</strong>
+                <small class="muted">{{ proposal.matricule }}</small>
+              </td>
+              <td>{{ proposal.classeLabel }}</td>
+              <td>{{ proposal.derniereDecision ?? '—' }}</td>
+              <td>
+                <select
+                  class="decision-select"
+                  [value]="choiceOf(proposal.etudiantId)"
+                  [disabled]="!canUpdate"
+                  (change)="setClotureChoice(proposal.etudiantId, $any($event.target).value)"
+                >
+                  @for (statut of statutsCloture; track statut) {
+                    <option [value]="statut" [selected]="choiceOf(proposal.etudiantId) === statut">
+                      {{ statut }}
+                    </option>
+                  }
+                </select>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="4" class="empty">Aucune ligne « En cours » pour cette année.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (clotureProposals().length) {
+      <div class="actions-row">
+        <button
+          class="primary-btn"
+          type="button"
+          [disabled]="!canUpdate"
+          (click)="appliquerCloture()"
+          *appHasPermission="{ module: 'progression', action: 'update' }"
+        >
+          Clôturer l'année
+        </button>
+      </div>
+    }
+  }
+
+  <!-- ============ Onglet Rentrée ============ -->
+  @if (tab() === 'rentree') {
+    <div class="selectors">
+      <label>
+        Année de rentrée
+        <select
+          [value]="rentreeAnnee()"
+          (change)="rentreeAnnee.set($any($event.target).value); loadRentree()"
+        >
+          @for (year of academicYears(); track year.id) {
+            <option [value]="year.id" [selected]="year.id === rentreeAnnee()">{{ year.id }}</option>
+          }
+        </select>
+      </label>
+      <button class="text-btn" type="button" (click)="loadRentree()">Actualiser</button>
+    </div>
+
+    <p class="muted">
+      Les étudiants promus passent au niveau suivant dans leur promotion ; les redoublants restent
+      au même niveau dans la promotion suivante. Les sortis (Démissionnaire, Diplômé) sont exclus.
+    </p>
+
+    @if (rentreeDone() !== null) {
+      <p class="saved-banner">{{ rentreeDone() }} ligne(s) « En cours » créée(s).</p>
+    }
+
+    <div class="table-box">
+      <table>
+        <thead>
+          <tr>
+            <th class="left">Étudiant</th>
+            <th>Depuis</th>
+            <th>Vers</th>
+            <th>Motif</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (proposal of rentreeProposals(); track proposal.etudiantId) {
+            <tr>
+              <td class="left">
+                <strong>{{ proposal.nom }}</strong>
+                <small class="muted">{{ proposal.matricule }}</small>
+              </td>
+              <td>{{ proposal.depuisLabel }}</td>
+              <td>{{ proposal.versLabel }}</td>
+              <td>
+                <span class="pill" [attr.data-statut]="proposal.motif">{{ proposal.motif }}</span>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="4" class="empty">Aucun étudiant à réinscrire pour cette année.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (rentreeProposals().length) {
+      <div class="actions-row">
+        <button
+          class="primary-btn"
+          type="button"
+          [disabled]="!canUpdate"
+          (click)="appliquerRentree()"
+          *appHasPermission="{ module: 'progression', action: 'create' }"
+        >
+          Créer les lignes « En cours »
+        </button>
+      </div>
+    }
+  }
+</section>

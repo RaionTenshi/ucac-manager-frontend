@@ -1,0 +1,11 @@
+.placeholder {
+  display: grid;
+  place-content: center;
+  min-height: 60vh;
+  text-align: center;
+  color: var(--color-secondary);
+}
+
+.placeholder h1 {
+  margin: 0 0 8px;
+}

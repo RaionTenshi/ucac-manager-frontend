@@ -1,0 +1,190 @@
+<app-content-page
+  [title]="'people.newStudent.title' | transloco"
+  [subtitle]="'people.newStudent.question' | transloco"
+>
+  <app-breadcrumb
+    [label]="'navigation.breadcrumb' | transloco"
+    [parents]="[{ label: 'people.directory.title' | transloco, link: '/people' }]"
+    [current]="'people.newStudent.title' | transloco"
+  />
+  <app-step-trail
+    [label]="'people.arrival.steps' | transloco"
+    [steps]="[
+      'people.arrival.person' | transloco,
+      'people.newStudent.details' | transloco,
+      'people.arrival.review' | transloco,
+    ]"
+    [current]="arrival.step()"
+  />
+
+  <div class="mt-8 max-w-2xl">
+    @if (arrival.step() !== personStep) {
+      <div class="mb-6 flex flex-wrap items-center gap-4 rounded-card bg-surface p-4 shadow-card">
+        <app-initials-avatar [name]="personName()" />
+        <div class="min-w-0 grow">
+          <p class="font-title text-xl font-semibold wrap-anywhere">{{ personName() }}</p>
+          <p class="text-content-muted">
+            {{
+              (arrival.choice.isNew() ? 'people.arrival.newPerson' : 'people.arrival.knownPerson')
+                | transloco
+            }}
+          </p>
+        </div>
+        <button
+          appButton
+          variant="outline"
+          [disabled]="arrival.sending.saving()"
+          (click)="arrival.changePerson()"
+        >
+          {{ 'people.arrival.change' | transloco }}
+        </button>
+      </div>
+    }
+    @switch (arrival.step()) {
+      @case (personStep) {
+        @if (arrival.choice.step() === 'create') {
+          <h2 appFocusOnShow class="mb-4 font-title text-2xl font-semibold">
+            {{ 'people.arrival.identity' | transloco }}
+          </h2>
+          <app-identity-form
+            birthDateRequired
+            [initial]="arrival.choice.values()"
+            [nationalities]="nationalityList.items()"
+            [submitLabel]="'people.continue' | transloco"
+            [failure]="nationalityFailure()"
+            (input)="arrival.sending.edited()"
+            (abandon)="arrival.choice.goBack()"
+            (save)="arrival.choice.keepIdentity($event)"
+          />
+        } @else {
+          <h2 class="mb-4 font-title text-2xl font-semibold">
+            {{ 'people.arrival.find' | transloco }}
+          </h2>
+          <app-person-picker
+            [label]="'people.arrival.find' | transloco"
+            [query]="arrival.choice.query()"
+            [found]="arrival.choice.found()"
+            [failure]="arrival.choice.failure()"
+            (find)="arrival.choice.search($event)"
+            (retry)="arrival.choice.retry()"
+            (pick)="arrival.choice.choose($event)"
+            (create)="arrival.choice.startNew()"
+          />
+        }
+      }
+      @case (detailsStep) {
+        <h2 appFocusOnShow class="mb-4 font-title text-2xl font-semibold">
+          {{ 'people.newStudent.details' | transloco }}
+        </h2>
+        @if (structureFailure(); as failure) {
+          <app-error-state
+            [message]="failure.message ?? (failure.fallbackKey | transloco)"
+            [retryLabel]="'common.retry' | transloco"
+            (retry)="reloadStructure()"
+          />
+        } @else if (structureView(); as view) {
+          @if (view.years.length > 0) {
+            <app-enrolment-form
+              [saved]="arrival.details()"
+              [years]="view.years"
+              [departments]="view.departments"
+              [initialDepartmentId]="view.departmentId"
+              [promotions]="promotions()"
+              [sites]="view.sites"
+              [submitLabel]="'people.continue' | transloco"
+              (input)="arrival.sending.edited()"
+              (chooseYear)="yearId.set($event)"
+              (chooseDepartment)="departmentId.set($event)"
+              (abandon)="arrival.changePerson()"
+              (save)="arrival.review($event)"
+            />
+          } @else {
+            <app-empty-state icon="clock" [message]="'people.arrival.noYear' | transloco" />
+          }
+        } @else {
+          <app-skeleton class="h-64" />
+        }
+      }
+      @case (reviewStep) {
+        <h2 appFocusOnShow class="mb-4 font-title text-2xl font-semibold">
+          {{ 'people.arrival.review' | transloco }}
+        </h2>
+        @if (arrival.details(); as details) {
+          <div class="rounded-card bg-surface p-5 shadow-card">
+            <dl class="grid gap-4 sm:grid-cols-2">
+              <div>
+                <dt class="text-content-muted">{{ 'people.fields.matricule' | transloco }}</dt>
+                <dd class="font-semibold wrap-anywhere">{{ details.matricule }}</dd>
+              </div>
+              <div>
+                <dt class="text-content-muted">{{ 'people.fields.year' | transloco }}</dt>
+                <dd class="font-semibold wrap-anywhere">{{ review()?.year }}</dd>
+              </div>
+              <div>
+                <dt class="text-content-muted">{{ 'people.fields.promotion' | transloco }}</dt>
+                <dd class="font-semibold wrap-anywhere">{{ review()?.promotion }}</dd>
+              </div>
+              <div>
+                <dt class="text-content-muted">{{ 'people.fields.site' | transloco }}</dt>
+                <dd class="font-semibold wrap-anywhere">{{ review()?.site }}</dd>
+              </div>
+            </dl>
+            <button
+              appButton
+              variant="outline"
+              class="mt-4"
+              [disabled]="arrival.sending.saving()"
+              (click)="arrival.changeDetails()"
+            >
+              <app-icon name="pencil-simple" size="small" />
+              {{ 'common.edit' | transloco }}
+            </button>
+          </div>
+        }
+        @if (arrival.isDuplicate()) {
+          <app-duplicate-notice
+            class="mt-6"
+            [message]="arrival.sending.failure()?.message ?? ''"
+            [people]="arrival.duplicates.people()"
+            [failure]="arrival.duplicates.failure()"
+            [saving]="arrival.sending.saving()"
+            (use)="arrival.useExisting($event)"
+            (confirmOther)="send(true)"
+          />
+        } @else {
+          @if (arrival.sending.failure(); as failure) {
+            <app-rule-notice
+              class="mt-6"
+              [message]="failure.message ?? (failure.fallbackKey | transloco)"
+              [details]="failure.details"
+            />
+          }
+          @if (offlineReason(); as reason) {
+            <p class="mt-6 text-content-muted">{{ reason }}</p>
+          }
+          <button
+            appButton
+            class="mt-6 w-full sm:w-auto"
+            [loading]="arrival.sending.saving()"
+            [disabled]="offlineReason() !== null"
+            (click)="send(false)"
+          >
+            {{ 'people.newStudent.send' | transloco }}
+          </button>
+        }
+      }
+    }
+  </div>
+</app-content-page>
+
+@if (arrival.leaving.asking()) {
+  <app-confirm-dialog
+    icon="sign-out"
+    [heading]="'forms.discardQuestion' | transloco"
+    [message]="'people.arrival.leave' | transloco"
+    [confirmLabel]="'forms.discard' | transloco"
+    [cancelLabel]="'forms.keep' | transloco"
+    (dismiss)="arrival.leaving.answer(false)"
+    (accept)="arrival.leaving.answer(true)"
+  />
+}

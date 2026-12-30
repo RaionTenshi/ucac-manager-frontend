@@ -1,0 +1,48 @@
+<div class="flex h-4 gap-0.5 overflow-hidden rounded-full bg-track" aria-hidden="true">
+  @for (segment of segments(); track segment.value) {
+    @if (segment.count > 0) {
+      <span
+        class="min-w-1 transition-all motion-reduce:transition-none"
+        [class]="colorOf($index)"
+        [style.flex-grow]="segment.count"
+      ></span>
+    }
+  }
+</div>
+<ul class="mt-3 flex flex-wrap gap-3" [attr.aria-label]="label()">
+  @for (segment of segments(); track segment.value) {
+    <li>
+      <ng-template #content>
+        <span
+          class="size-3 shrink-0 rounded-full"
+          aria-hidden="true"
+          [class]="colorOf($index)"
+        ></span>
+        <span class="font-title text-2xl font-bold tabular-nums">{{ segment.countText }}</span>
+        <span>{{ segment.label }}</span>
+      </ng-template>
+      @if (segment.selectable) {
+        <button
+          type="button"
+          class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-control border px-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          [class]="
+            segment.value === selected()
+              ? 'border-primary bg-surface text-primary shadow-card'
+              : 'border-outline bg-surface text-content'
+          "
+          [attr.aria-pressed]="segment.value === selected()"
+          (click)="choose.emit(segment.value === selected() ? null : segment.value)"
+        >
+          <ng-container [ngTemplateOutlet]="content" />
+          @if (segment.value === selected()) {
+            <app-icon name="check-circle" size="small" />
+          }
+        </button>
+      } @else {
+        <span class="inline-flex min-h-11 items-center gap-2 px-3">
+          <ng-container [ngTemplateOutlet]="content" />
+        </span>
+      }
+    </li>
+  }
+</ul>

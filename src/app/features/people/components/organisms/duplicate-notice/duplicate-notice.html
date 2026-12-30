@@ -1,0 +1,40 @@
+<div class="flex items-start gap-3">
+  <app-icon class="text-warning" name="warning-circle" />
+  <div class="min-w-0 grow">
+    <p class="font-title text-xl font-semibold">{{ 'people.duplicate.title' | transloco }}</p>
+    <p>{{ message() }}</p>
+  </div>
+</div>
+@if (failure(); as problem) {
+  <p class="mt-3 text-danger">{{ problem.message ?? (problem.fallbackKey | transloco) }}</p>
+}
+<ul class="mt-4 flex flex-col gap-3">
+  @for (person of people(); track person.id) {
+    <li class="rounded-control border border-outline p-4">
+      <p class="font-semibold wrap-anywhere">{{ person | fullName }}</p>
+      <p class="wrap-anywhere text-content-muted">
+        @for (situation of person.situations; track situation) {
+          {{ situationKeys[situation] | transloco }}
+        }
+        @if (person.birthDate) {
+          · {{ person.birthDate | localDate }}
+        }
+        @if (person.primaryEmail) {
+          · {{ person.primaryEmail }}
+        }
+      </p>
+      <button
+        appButton
+        variant="outline"
+        class="mt-3"
+        [disabled]="saving()"
+        (click)="use.emit(person)"
+      >
+        {{ 'people.duplicate.use' | transloco }}
+      </button>
+    </li>
+  }
+</ul>
+<button appButton variant="outline" class="mt-4" [loading]="saving()" (click)="confirmOther.emit()">
+  {{ 'people.duplicate.other' | transloco }}
+</button>

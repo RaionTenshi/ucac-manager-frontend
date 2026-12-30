@@ -1,6 +1,6 @@
 import { AcademicYear } from '@core/academic-years/models/academic-year';
-import { Placement } from '../models/placement';
-import { SchoolClass } from '../models/school-class';
+import { Placement } from '@core/school-structure/models/placement';
+import { SchoolClass } from '@core/school-structure/models/school-class';
 import { occupantsOf, unplacedAmong } from './class-occupants';
 import { expectedLevel, placementChoices, PlacementSituation } from './placement-rules';
 

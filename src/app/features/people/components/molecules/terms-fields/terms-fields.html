@@ -1,0 +1,28 @@
+<app-form-field
+  required
+  [label]="'people.fields.category' | transloco"
+  [error]="fields().categoryId() | fieldError"
+>
+  <select appSelectInput [formField]="fields().categoryId">
+    <option value="">{{ (categories() ? 'people.choose' : 'common.loading') | transloco }}</option>
+    @for (category of categories() ?? []; track category.id) {
+      <option [value]="category.id">{{ category.label }}</option>
+    }
+  </select>
+</app-form-field>
+<app-form-field
+  required
+  [label]="'people.fields.outsidePosition' | transloco"
+  [hint]="'people.hints.outsidePosition' | transloco"
+  [error]="fields().outsidePosition() | fieldError"
+>
+  <input appTextInput autocomplete="off" [formField]="fields().outsidePosition" />
+</app-form-field>
+<app-form-field
+  required
+  [label]="'people.fields.hourlyRate' | transloco"
+  [hint]="'people.hints.hourlyRate' | transloco"
+  [error]="fields().hourlyRate() | fieldError: rateRefusal()"
+>
+  <input appTextInput type="number" inputmode="numeric" [formField]="fields().hourlyRate" />
+</app-form-field>

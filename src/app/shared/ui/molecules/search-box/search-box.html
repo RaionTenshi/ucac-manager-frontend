@@ -1,0 +1,17 @@
+<label class="sr-only" [attr.for]="inputId">{{ label() }}</label>
+<app-icon
+  class="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-primary"
+  name="magnifying-glass"
+/>
+<!-- « search » donne sur téléphone un clavier avec une touche « rechercher ». -->
+<input
+  type="search"
+  autocomplete="off"
+  class="block min-h-14 w-full rounded-card border border-outline bg-surface pr-4 pl-13 font-regular text-lg text-content shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+  [id]="inputId"
+  [placeholder]="placeholder()"
+  [value]="value()"
+  (input)="type(input.value)"
+  (keydown.enter)="$event.preventDefault()"
+  #input
+/>

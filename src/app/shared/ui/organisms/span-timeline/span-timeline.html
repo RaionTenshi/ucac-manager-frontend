@@ -1,0 +1,32 @@
+<div class="relative" aria-hidden="true">
+  <ul class="flex flex-col gap-3 pb-2">
+    @for (span of placed().spans; track span.id) {
+      <li>
+        <p class="mb-1">{{ span.label }}</p>
+        <div class="relative h-4 rounded-full bg-track">
+          <span
+            class="absolute inset-y-0 bg-chart-1"
+            [class.rounded-l-full]="!span.openStart"
+            [class.rounded-r-full]="!span.openEnd"
+            [class.mask-l-from-60%]="span.openStart"
+            [class.mask-r-from-60%]="span.openEnd"
+            [style.left.%]="span.left"
+            [style.width.%]="span.width"
+          ></span>
+        </div>
+      </li>
+    }
+  </ul>
+  <span
+    class="absolute inset-y-0 border-l-2 border-tertiary"
+    [style.left.%]="placed().today"
+  ></span>
+</div>
+<div class="relative h-6 border-t border-track text-content-muted" aria-hidden="true">
+  @for (year of placed().years; track year.name) {
+    <span class="absolute top-0 pl-1 tabular-nums" [style.left.%]="year.left">{{ year.name }}</span>
+  }
+</div>
+<p class="mt-1 flex items-center gap-2 text-content-muted" aria-hidden="true">
+  <span class="h-4 border-l-2 border-tertiary"></span>{{ todayLabel() }}
+</p>

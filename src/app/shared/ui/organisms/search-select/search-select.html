@@ -1,0 +1,60 @@
+@if (chosen().length > 0) {
+  <ul class="mb-2 flex flex-wrap gap-2">
+    @for (option of chosen(); track option.id) {
+      <li>
+        <button
+          type="button"
+          class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-control border border-primary bg-surface px-3 text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          (click)="remove(option.id)"
+        >
+          {{ option.label }}
+          <app-icon name="x" size="small" />
+          <span class="sr-only">{{ removeLabel() }}</span>
+        </button>
+      </li>
+    }
+  </ul>
+}
+<input
+  appTextInput
+  ngCombobox
+  autocomplete="off"
+  [placeholder]="placeholder()"
+  [disabled]="options() === null"
+  [(value)]="query"
+  [(expanded)]="expanded"
+  (blur)="touch.emit()"
+  #combobox="ngCombobox"
+/>
+<ng-template ngComboboxPopup [combobox]="combobox">
+  <ul
+    ngComboboxWidget
+    ngListbox
+    multi
+    focusMode="activedescendant"
+    selectionMode="explicit"
+    class="absolute inset-x-0 top-full z-10 mt-1 max-h-60 overflow-y-auto rounded-control border border-outline bg-surface p-1 shadow-raised"
+    [attr.aria-label]="listLabel()"
+    [value]="chosenAmongShown()"
+    [activeDescendant]="listbox.activeDescendant()"
+    (valueChange)="choose($event)"
+    (mousedown)="$event.preventDefault()"
+    #listbox="ngListbox"
+  >
+    @for (option of shown(); track option.id) {
+      <li
+        ngOption
+        class="flex min-h-11 cursor-pointer items-center gap-2 rounded-control px-3 aria-selected:text-primary data-[active=true]:outline-2 data-[active=true]:-outline-offset-2 data-[active=true]:outline-primary"
+        [value]="option.id"
+        [label]="option.label"
+      >
+        <span class="grow">{{ option.label }}</span>
+        @if (value().includes(option.id)) {
+          <app-icon name="check-circle" size="small" />
+        }
+      </li>
+    } @empty {
+      <li class="px-3 py-2 text-content-muted" role="presentation">{{ emptyLabel() }}</li>
+    }
+  </ul>
+</ng-template>

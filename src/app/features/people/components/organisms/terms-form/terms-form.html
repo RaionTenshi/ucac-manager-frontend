@@ -1,0 +1,16 @@
+<form novalidate class="flex flex-col gap-4" (submit)="send($event)">
+  <app-terms-fields [fields]="fields" [categories]="categories()" [rateRefusal]="rateRefusal()" />
+  @if (refusal(); as refusal) {
+    <app-rule-notice
+      [message]="refusal.message ?? (refusal.fallbackKey | transloco)"
+      [details]="refusal.details"
+    />
+  }
+  <app-form-footer
+    [submitLabel]="'common.save' | transloco"
+    [cancelLabel]="'common.cancel' | transloco"
+    [saving]="saving()"
+    [blockedReason]="blockedReason()"
+    (abandon)="abandon.emit()"
+  />
+</form>

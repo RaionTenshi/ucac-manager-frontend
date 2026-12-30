@@ -32,7 +32,7 @@
         [disabled]="blockedReason() !== null"
         (click)="accept.emit()"
       >
-        <app-icon name="trash" size="small" />
+        <app-icon size="small" [name]="icon()" />
         {{ confirmLabel() }}
       </button>
     </div>

@@ -1,0 +1,18 @@
+@if (pageCount() > 1) {
+  <nav class="flex flex-wrap items-center justify-between gap-3" [attr.aria-label]="label()">
+    <button appButton variant="outline" [disabled]="page() === 0" (click)="move.emit(page() - 1)">
+      <app-icon name="caret-left" size="small" />
+      {{ previousLabel() }}
+    </button>
+    <p class="tabular-nums" aria-live="polite">{{ positionText() }}</p>
+    <button
+      appButton
+      variant="outline"
+      [disabled]="page() >= pageCount() - 1"
+      (click)="move.emit(page() + 1)"
+    >
+      {{ nextLabel() }}
+      <app-icon name="caret-right" size="small" />
+    </button>
+  </nav>
+}

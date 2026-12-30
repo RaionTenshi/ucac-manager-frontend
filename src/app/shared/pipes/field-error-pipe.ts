@@ -10,6 +10,10 @@ const ERROR_KEYS: Readonly<Record<string, string>> = {
   min: 'forms.min',
   max: 'forms.max',
   integer: 'forms.integer',
+  email: 'forms.email',
+  past: 'forms.past',
+  dateOrder: 'forms.dateOrder',
+  beforePlannedEnd: 'forms.beforePlannedEnd',
 };
 
 /**

@@ -1,0 +1,94 @@
+<form novalidate class="flex flex-col gap-4" (submit)="send($event)">
+  <app-form-field
+    required
+    [label]="'people.fields.lastName' | transloco"
+    [error]="fields.lastName() | fieldError"
+  >
+    <input appTextInput autocomplete="off" [formField]="fields.lastName" />
+  </app-form-field>
+  <app-form-field
+    required
+    [label]="'people.fields.firstName' | transloco"
+    [error]="fields.firstName() | fieldError"
+  >
+    <input appTextInput autocomplete="off" [formField]="fields.firstName" />
+  </app-form-field>
+  <app-form-field
+    required
+    [label]="'people.fields.sex' | transloco"
+    [error]="fields.sex() | fieldError"
+  >
+    <select appSelectInput [formField]="fields.sex">
+      <option value="">{{ 'people.choose' | transloco }}</option>
+      @for (sex of sexes; track sex) {
+        <option [value]="sex">{{ sexKeys[sex] | transloco }}</option>
+      }
+    </select>
+  </app-form-field>
+  <app-form-field
+    [required]="birthDateNeeded()"
+    [label]="'people.fields.birthDate' | transloco"
+    [hint]="birthDateNeeded() ? null : ('people.hints.birthDate' | transloco)"
+    [error]="fields.birthDate() | fieldError: birthDateRefusal()"
+  >
+    <input appTextInput type="date" [attr.max]="yesterday" [formField]="fields.birthDate" />
+  </app-form-field>
+  <app-form-field
+    [label]="'people.fields.birthPlace' | transloco"
+    [error]="fields.birthPlace() | fieldError"
+  >
+    <input appTextInput autocomplete="off" [formField]="fields.birthPlace" />
+  </app-form-field>
+  <app-form-field
+    [label]="'people.fields.nationalities' | transloco"
+    [hint]="'people.hints.nationalities' | transloco"
+    [error]="fields.nationalityIds() | fieldError"
+  >
+    <app-search-select
+      [formField]="fields.nationalityIds"
+      [options]="nationalities()"
+      [listLabel]="'people.fields.nationalities' | transloco"
+      [placeholder]="(nationalities() ? 'people.searchNationality' : 'common.loading') | transloco"
+      [removeLabel]="'people.remove' | transloco"
+      [emptyLabel]="'people.nothingFound' | transloco"
+    />
+  </app-form-field>
+  <app-form-field
+    [label]="'people.fields.primaryEmail' | transloco"
+    [hint]="'people.hints.primaryEmail' | transloco"
+    [error]="fields.primaryEmail() | fieldError: emailRefusal()"
+  >
+    <input appTextInput type="email" autocomplete="off" [formField]="fields.primaryEmail" />
+  </app-form-field>
+  <app-form-field
+    [label]="'people.fields.secondaryEmail' | transloco"
+    [error]="fields.secondaryEmail() | fieldError"
+  >
+    <input appTextInput type="email" autocomplete="off" [formField]="fields.secondaryEmail" />
+  </app-form-field>
+  <app-form-field
+    [label]="'people.fields.phone1' | transloco"
+    [error]="fields.phone1() | fieldError"
+  >
+    <input appTextInput type="tel" autocomplete="off" [formField]="fields.phone1" />
+  </app-form-field>
+  <app-form-field
+    [label]="'people.fields.phone2' | transloco"
+    [error]="fields.phone2() | fieldError"
+  >
+    <input appTextInput type="tel" autocomplete="off" [formField]="fields.phone2" />
+  </app-form-field>
+  @if (refusal(); as refusal) {
+    <app-rule-notice
+      [message]="refusal.message ?? (refusal.fallbackKey | transloco)"
+      [details]="refusal.details"
+    />
+  }
+  <app-form-footer
+    [submitLabel]="submitLabel()"
+    [cancelLabel]="'common.cancel' | transloco"
+    [saving]="saving()"
+    [blockedReason]="blockedReason()"
+    (abandon)="abandon.emit()"
+  />
+</form>

@@ -1,0 +1,33 @@
+<form novalidate class="flex flex-col gap-4" (submit)="send($event)">
+  <app-form-field
+    required
+    [label]="'people.fields.startDate' | transloco"
+    [hint]="contract().startDate ? ('people.hints.dateLocked' | transloco) : null"
+    [error]="fields.startDate() | fieldError"
+  >
+    <input appTextInput type="date" [formField]="fields.startDate" />
+  </app-form-field>
+  @if (vacataire()) {
+    <app-form-field
+      required
+      [label]="'people.fields.endDate' | transloco"
+      [hint]="(contract().endDate ? 'people.hints.dateLocked' : 'people.hints.endDate') | transloco"
+      [error]="fields.endDate() | fieldError"
+    >
+      <input appTextInput type="date" [formField]="fields.endDate" />
+    </app-form-field>
+  }
+  @if (failure(); as refusal) {
+    <app-rule-notice
+      [message]="refusal.message ?? (refusal.fallbackKey | transloco)"
+      [details]="refusal.details"
+    />
+  }
+  <app-form-footer
+    [submitLabel]="'common.save' | transloco"
+    [cancelLabel]="'common.cancel' | transloco"
+    [saving]="saving()"
+    [blockedReason]="blockedReason()"
+    (abandon)="abandon.emit()"
+  />
+</form>

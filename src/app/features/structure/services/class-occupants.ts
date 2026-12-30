@@ -1,6 +1,6 @@
-import { Placement } from '../models/placement';
-import { Promotion } from '../models/promotion';
-import { SchoolClass } from '../models/school-class';
+import { Placement } from '@core/school-structure/models/placement';
+import { Promotion } from '@core/school-structure/models/promotion';
+import { SchoolClass } from '@core/school-structure/models/school-class';
 
 export interface ClassOccupant {
   readonly schoolClass: SchoolClass;

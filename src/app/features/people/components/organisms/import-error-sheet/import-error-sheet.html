@@ -1,0 +1,45 @@
+<app-rule-notice
+  [message]="'people.import.nothingSaved' | transloco: { count: sheet().errorCount }"
+/>
+<div class="mt-4 overflow-x-auto rounded-card bg-surface shadow-card">
+  <table class="w-full text-left">
+    <caption class="sr-only">
+      {{
+        'people.import.sheet' | transloco
+      }}
+    </caption>
+    <thead>
+      <tr class="border-b border-outline">
+        <th class="px-4 py-3 font-title font-semibold text-primary" scope="col">
+          {{ 'people.import.line' | transloco }}
+        </th>
+        @for (column of sheet().columns; track column) {
+          <th
+            class="border-l border-outline px-4 py-3 font-title font-semibold text-primary"
+            scope="col"
+          >
+            {{ (column ? columnKeys[column] : 'people.import.wholeLine') | transloco }}
+          </th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of sheet().rows; track row.line) {
+        <tr class="border-b border-outline last:border-b-0">
+          <th class="px-4 py-3 text-right font-title font-bold tabular-nums" scope="row">
+            {{ row.line }}
+          </th>
+          @for (column of sheet().columns; track column) {
+            <td class="min-w-40 border-l border-outline px-4 py-3 align-top">
+              @for (cause of row.causes.get(column) ?? []; track cause) {
+                <p class="flex items-start gap-1 text-danger">
+                  <app-icon name="warning-circle" size="small" />{{ cause }}
+                </p>
+              }
+            </td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

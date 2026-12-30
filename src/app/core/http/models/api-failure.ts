@@ -1,6 +1,8 @@
 /** Une précision dans un refus : le champ en faute, ou ce qui bloque l'action. */
 export interface ApiFailureDetail {
   readonly field: string | null;
+  /** La ligne en faute, quand on envoie un fichier. */
+  readonly line: number | null;
   readonly message: string;
 }
 

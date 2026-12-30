@@ -12,7 +12,7 @@ import { FormFooter } from '@shared/ui/molecules/form-footer/form-footer';
 import { RuleNotice } from '@shared/ui/molecules/rule-notice/rule-notice';
 import { Checkbox } from '@shared/ui/atoms/checkbox/checkbox';
 import { SelectInput } from '@shared/ui/atoms/select-input/select-input';
-import { SchoolClassValues } from '../../../models/school-class';
+import { SchoolClassValues } from '@core/school-structure/models/school-class';
 
 const LONGEST_NAME = 50;
 const HIGHEST_LEVEL = 32_767;

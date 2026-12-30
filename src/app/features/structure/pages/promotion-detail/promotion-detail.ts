@@ -9,6 +9,7 @@ import { PanelState } from '@core/forms/services/panel-state';
 import { ApiFailure } from '@core/http/models/api-failure';
 import { firstFailureOf, reloadAll, valueOf } from '@core/http/services/resource-reading';
 import { NetworkStatus } from '@core/pwa/services/network-status';
+import { SchoolStructure } from '@core/school-structure/services/school-structure';
 import { Button } from '@shared/ui/atoms/button/button';
 import { Icon } from '@shared/ui/atoms/icon/icon';
 import { Skeleton } from '@shared/ui/atoms/skeleton/skeleton';
@@ -28,7 +29,7 @@ import {
   PlacementForm,
   PlacementValues,
 } from '../../components/organisms/placement-form/placement-form';
-import { Promotion } from '../../models/promotion';
+import { Promotion } from '@core/school-structure/models/promotion';
 import { DepartmentApi } from '../../services/department-api';
 import { PlacementApi } from '../../services/placement-api';
 import { expectedLevel, placementChoices } from '../../services/placement-rules';
@@ -63,6 +64,7 @@ type PromotionPanel =
   templateUrl: './promotion-detail.html',
 })
 export class PromotionDetail {
+  private readonly structure = inject(SchoolStructure);
   private readonly api = inject(DepartmentApi);
   private readonly placementApi = inject(PlacementApi);
   private readonly account = inject(CurrentAccount);
@@ -89,18 +91,18 @@ export class PromotionDetail {
 
   private readonly department = this.api.departmentResource(this.departmentId);
   private readonly promotion = this.api.promotionResource(this.departmentId, this.promotionId);
-  private readonly classes = this.api.classesResource(this.departmentId);
+  private readonly classes = this.structure.classesResource(this.departmentId);
   /** Une classe quittée a pu être supprimée depuis. Leur liste demande le droit de supprimer. */
   private readonly deletedClasses = this.api.deletedClassesResource(() =>
     this.canDelete() ? this.departmentId() : undefined,
   );
-  private readonly years = this.placementApi.yearsResource();
+  private readonly years = this.structure.yearsResource();
   private readonly placements = this.placementApi.promotionPlacementsResource(this.promotionId);
 
   /** L'année choisie dans le formulaire. Ses données ne sont lues que s'il est ouvert. */
   private readonly formYearId = signal<number | undefined>(undefined);
-  private readonly formPlacements = this.placementApi.yearPlacementsResource(this.formYearId);
-  private readonly promotions = this.api.promotionsResource(() =>
+  private readonly formPlacements = this.structure.yearPlacementsResource(this.formYearId);
+  private readonly promotions = this.structure.promotionsResource(() =>
     this.formYearId() === undefined ? undefined : this.departmentId(),
   );
 

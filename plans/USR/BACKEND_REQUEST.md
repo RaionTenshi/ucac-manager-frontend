@@ -2,21 +2,24 @@
 
 30 décembre 2026. Écrit à partir de `docs/api/openapi.json` et du code du backend, commit `8100dac`.
 
+**Vérifié le 30 décembre, commit `1445e55` : les demandes B1 à B7 sont faites.** B8 est nouvelle et facultative. Le texte ci-dessous est gardé pour mémoire.
+
 ## En bref
 
 | N° | Demande | Exigences | Bloque le frontend ? | État |
 |---|---|---|---|---|
-| B1 | Lire les enfants d'un parent | USR-12, USR-01 | Oui, pour la fiche d'un parent | **À faire** |
-| B2 | Créer un membre du personnel et son premier contrat en un seul appel | USR-06 | Non, mais laisse un risque | **À faire** |
-| B3 | Décrire les séances qui empêchent la fin d'un contrat, et vérifier le cas des séances annulées | USR-09 | Non | **À faire** |
-| B4 | Ajouter la promotion et la classe à la liste des étudiants | USR-04 | Non | **À faire** |
-| B5 | Ajouter le type et la fin du contrat à la liste du personnel | USR-06 | Non | **À faire** |
-| B6 | Ajouter les situations à la liste des personnes | USR-03 | Non | **À faire** |
-| B7 | Dire quels champs des réponses sont toujours présents | QLT-06 | Non | **À faire** |
+| B1 | Lire les enfants d'un parent | USR-12, USR-01 | Oui, pour la fiche d'un parent | **Fait** |
+| B2 | Créer un membre du personnel et son premier contrat en un seul appel | USR-06 | Non, mais laisse un risque | **Fait** |
+| B3 | Décrire les séances qui empêchent la fin d'un contrat, et vérifier le cas des séances annulées | USR-09 | Non | **Fait** |
+| B4 | Ajouter la promotion et la classe à la liste des étudiants | USR-04 | Non | **Fait** |
+| B5 | Ajouter le type et la fin du contrat à la liste du personnel | USR-06 | Non | **Fait** |
+| B6 | Ajouter les situations à la liste des personnes | USR-03 | Non | **Fait** |
+| B7 | Dire quels champs des réponses sont toujours présents | QLT-06 | Non | **Fait** |
+| B8 | Lister seulement les anciens étudiants | Confort, aucune règle | Non, facultatif | À faire |
 
 Les noms d'adresses et de champs sont des **propositions**. Le frontend suivra ceux de `openapi.json`.
 
-La demande B5 du module STR (dire « supprimé » et non « archivé ») reste ouverte.
+La demande B5 du module STR (dire « supprimé » et non « archivé ») est faite aussi.
 
 ---
 
@@ -49,6 +52,8 @@ La demande B5 du module STR (dire « supprimé » et non « archivé ») reste o
 
 **Question.** D'après `BlockingSessionRepository`, une séance **annulée** bloque aussi la fin du contrat. Peut-on encore changer l'intervenant d'une séance annulée ? Sinon, un contrat pourrait ne jamais pouvoir se terminer. Si c'est le cas, une séance annulée ne devrait pas bloquer.
 
+**Réponse du backend** : une séance annulée ou non tenue ne bloque plus.
+
 ## B4. La liste des étudiants
 
 **Problème.** `StudentSummaryResponse` contient `personId`, `firstName`, `lastName`, `matricule`. Deux étudiants au nom proche ne se distinguent pas, et afficher la promotion demanderait un appel par ligne.
@@ -70,3 +75,9 @@ La demande B5 du module STR (dire « supprimé » et non « archivé ») reste o
 **Demande.** Ajouter `required`, et le type `null` quand la valeur peut manquer, pour : `PersonResponse`, `PersonSummaryResponse`, `StudentResponse`, `StudentSummaryResponse`, `StudentToCompleteResponse`, `StudentImportResponse`, `ProgressionResponse` et ses objets, `StaffMemberResponse`, `ContractResponse`, `VacataireTermsResponse`, `EndingContractResponse`, `BlockingSessionResponse`, `ContractToCompleteResponse`, `ParentLinkResponse`, `QualificationResponse`, `PersonExpertiseResponse`, `ExpertiseAreaResponse`, `NationalityResponse`, `VacataireCategoryResponse`.
 
 Champs qui peuvent être `null`, d'après les données actuelles : `birthDate`, `primaryEmail`, `matricule`, `startDate`, `endDate`, `categoryId`, `outsidePosition`, `hourlyRate`.
+
+## B8. Lister seulement les anciens étudiants (facultatif)
+
+**Problème.** `GET /students?current=true` donne les étudiants actuels, et sans `current`, tous. Rien ne donne seulement les anciens. L'annuaire montre donc leur nombre, mais on ne peut pas appuyer dessus pour voir la liste.
+
+**Demande.** Un filtre `former=true`, qui ne donne que les étudiants sans place dans l'année ouverte. (`current=false` ne peut pas servir : c'est déjà la valeur par défaut, qui donne tout le monde.) Rien n'est bloqué en attendant.

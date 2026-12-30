@@ -9,6 +9,7 @@ import { PanelState } from '@core/forms/services/panel-state';
 import { firstFailureOf, reloadAll, valueOf } from '@core/http/services/resource-reading';
 import { NetworkStatus } from '@core/pwa/services/network-status';
 import { toRouteId } from '@core/routing/route-id';
+import { SchoolStructure } from '@core/school-structure/services/school-structure';
 import { Button } from '@shared/ui/atoms/button/button';
 import { Icon } from '@shared/ui/atoms/icon/icon';
 import { Skeleton } from '@shared/ui/atoms/skeleton/skeleton';
@@ -18,10 +19,9 @@ import { ContentPage } from '@shared/ui/templates/content-page/content-page';
 import { NameForm } from '../../components/organisms/name-form/name-form';
 import { SchoolTree } from '../../components/organisms/school-tree/school-tree';
 import { SiteForm } from '../../components/organisms/site-form/site-form';
-import { SiteValues } from '../../models/site';
+import { SiteValues } from '@core/school-structure/models/site';
 import { occupantsOf } from '../../services/class-occupants';
 import { DepartmentApi } from '../../services/department-api';
-import { PlacementApi } from '../../services/placement-api';
 import { SiteApi } from '../../services/site-api';
 
 const LONGEST_DEPARTMENT_NAME = 100;
@@ -44,9 +44,9 @@ const LONGEST_DEPARTMENT_NAME = 100;
   templateUrl: './overview.html',
 })
 export class Overview {
+  private readonly structure = inject(SchoolStructure);
   private readonly siteApi = inject(SiteApi);
   private readonly departmentApi = inject(DepartmentApi);
-  private readonly placementApi = inject(PlacementApi);
   private readonly account = inject(CurrentAccount);
   private readonly confirmation = inject(Confirmation);
   private readonly router = inject(Router);
@@ -55,9 +55,9 @@ export class Overview {
   readonly department = input(undefined, { transform: toRouteId });
   readonly site = input(undefined, { transform: toRouteId });
 
-  private readonly sites = this.siteApi.sitesResource();
-  private readonly departments = this.departmentApi.departmentsResource();
-  private readonly years = this.placementApi.yearsResource();
+  private readonly sites = this.structure.sitesResource();
+  private readonly departments = this.structure.departmentsResource();
+  private readonly years = this.structure.yearsResource();
 
   /** La branche demandée, ou la première. */
   protected readonly openDepartmentId = computed(() =>
@@ -68,10 +68,10 @@ export class Overview {
   );
   private readonly year = computed(() => currentYearOf(valueOf(this.years) ?? []));
 
-  private readonly classes = this.departmentApi.classesResource(this.openDepartmentId);
-  private readonly promotions = this.departmentApi.promotionsResource(this.openDepartmentId);
+  private readonly classes = this.structure.classesResource(this.openDepartmentId);
+  private readonly promotions = this.structure.promotionsResource(this.openDepartmentId);
   private readonly buildings = this.siteApi.buildingsResource(this.openSiteId);
-  private readonly placements = this.placementApi.yearPlacementsResource(() => this.year()?.id);
+  private readonly placements = this.structure.yearPlacementsResource(() => this.year()?.id);
 
   private readonly resources = [
     this.sites,

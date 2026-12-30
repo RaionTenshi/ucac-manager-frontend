@@ -41,7 +41,11 @@
     "invalid": "Cette valeur n'est pas valable.",
     "discardQuestion": "Abandonner les changements non enregistrés ?",
     "discard": "Abandonner",
-    "keep": "Continuer la saisie"
+    "keep": "Continuer la saisie",
+    "email": "Écrivez une adresse email valable, comme nom@exemple.com.",
+    "past": "Cette date doit être passée.",
+    "dateOrder": "La fin ne peut pas être avant le début.",
+    "beforePlannedEnd": "Choisissez un jour avant la fin prévue. Pour prolonger, renouvelez le contrat."
   },
   "home": {
     "greeting": "Bonjour, {{name}}",
@@ -52,7 +56,8 @@
     "dates": "Du {{start}} au {{end}}",
     "noOpenYear": "Aucune année n'est ouverte pour le moment.",
     "shortcuts": "Raccourcis",
-    "structure": "Sites, départements, classes et promotions"
+    "structure": "Sites, départements, classes et promotions",
+    "people": "Étudiants, personnel, contrats et parents"
   },
   "language": {
     "label": "Langue",
@@ -68,7 +73,9 @@
     "profile": "Mon profil",
     "skip": "Aller au contenu",
     "breadcrumb": "Fil d'Ariane",
-    "backHome": "Retour à l'accueil"
+    "backHome": "Retour à l'accueil",
+    "people": "Personnes",
+    "ownRecord": "Ma fiche"
   },
   "notFound": {
     "title": "Page introuvable",
@@ -205,5 +212,292 @@
     "pageTitle": "Bienvenue",
     "title": "Bienvenue à UCAC-ICAM",
     "message": "L'application de gestion de l'école. Connectez-vous avec le compte donné par l'administration."
+  },
+  "people": {
+    "nameMissing": "Nom à compléter",
+    "toComplete": "À compléter",
+    "choose": "Choisissez…",
+    "continue": "Continuer",
+    "remove": "Retirer",
+    "nothingFound": "Rien ne correspond.",
+    "former": "Ancien",
+    "searchPlaceholder": "Un nom ou un prénom",
+    "searchStudent": "Un nom ou un matricule",
+    "searchNationality": "Tapez les premières lettres",
+    "sex": {
+      "male": "Masculin",
+      "female": "Féminin"
+    },
+    "situation": {
+      "student": "Étudiant",
+      "staff": "Personnel",
+      "parent": "Parent"
+    },
+    "contractType": {
+      "permanent": "Permanent",
+      "vacataire": "Vacataire"
+    },
+    "contractState": {
+      "active": "En cours",
+      "planned": "À venir",
+      "ended": "Terminé"
+    },
+    "parentKind": {
+      "father": "Père",
+      "mother": "Mère",
+      "guardian": "Tuteur ou tutrice"
+    },
+    "result": {
+      "enrolled": "Inscrit",
+      "promoted": "Admis en classe supérieure",
+      "repeating": "Redouble",
+      "graduated": "Diplômé",
+      "left": "Parti"
+    },
+    "gap": {
+      "matricule": "Étudiants sans matricule",
+      "progression": "Étudiants sans inscription",
+      "startDate": "Contrats sans date de début",
+      "endDate": "Vacataires sans date de fin",
+      "category": "Vacataires sans catégorie",
+      "outsidePosition": "Vacataires sans fonction",
+      "hourlyRate": "Vacataires sans tarif horaire"
+    },
+    "fields": {
+      "name": "Nom complet",
+      "lastName": "Nom",
+      "firstName": "Prénom",
+      "sex": "Sexe",
+      "birthDate": "Date de naissance",
+      "birthPlace": "Lieu de naissance",
+      "nationalities": "Nationalités",
+      "primaryEmail": "Email principal",
+      "secondaryEmail": "Autre email",
+      "phone1": "Téléphone principal",
+      "phone2": "Autre téléphone",
+      "matricule": "Matricule",
+      "year": "Année académique",
+      "department": "Département",
+      "promotion": "Promotion",
+      "class": "Classe",
+      "site": "Site",
+      "situation": "Situation",
+      "state": "État",
+      "contractType": "Type de contrat",
+      "startDate": "Date de début",
+      "endDate": "Date de fin",
+      "category": "Catégorie",
+      "outsidePosition": "Fonction hors de l'école",
+      "hourlyRate": "Tarif horaire (FCFA)",
+      "lastDay": "Dernier jour du contrat",
+      "reason": "Motif",
+      "kind": "Lien avec l'étudiant",
+      "mainContact": "Contact principal",
+      "newMainContact": "Nouveau contact principal",
+      "detail": "Précision pour {{area}}"
+    },
+    "hints": {
+      "birthDate": "Facultative. Sans elle, l'app ne peut pas reconnaître un doublon.",
+      "nationalities": "Tapez quelques lettres, puis choisissez. Plusieurs sont possibles.",
+      "primaryEmail": "C'est l'adresse qui servira pour créer son compte.",
+      "permanent": "Un contrat permanent n'a pas de date de fin.",
+      "vacataire": "Un contrat de vacataire a une fin, une catégorie et un tarif.",
+      "endDate": "Le dernier jour, compris dans le contrat.",
+      "outsidePosition": "Par exemple : ingénieur réseau dans une entreprise.",
+      "hourlyRate": "En francs CFA, sans décimale. Il ne changera plus dès que des heures seront comptées.",
+      "dateLocked": "Cette date est déjà connue : elle ne change plus.",
+      "lastDay": "Ce jour compte encore dans le contrat.",
+      "newMainContact": "Ce parent est le contact principal. Choisissez qui prend sa place.",
+      "firstMainContact": "Le premier parent est toujours le contact principal.",
+      "otherMainContact": "Il y a déjà un contact principal. Vous pourrez le changer après, en modifiant ce lien.",
+      "leaveMainContact": "Pour changer, choisissez un autre parent comme contact principal.",
+      "becomeMainContact": "Cochez pour remplacer le contact principal actuel.",
+      "year": "Seulement l'année ouverte et les années prévues.",
+      "promotion": "Seulement les promotions qui ont une classe cette année-là."
+    },
+    "pages": {
+      "label": "Pages de la liste",
+      "previous": "Précédent",
+      "next": "Suivant",
+      "position": "Page {{page}} sur {{count}}"
+    },
+    "directory": {
+      "title": "Annuaire",
+      "question": "Où est cette personne ?",
+      "search": "Chercher une personne",
+      "who": "Qui chercher",
+      "students": "Étudiants",
+      "staff": "Personnel",
+      "everyone": "Tout le monde",
+      "parts": "Répartition de la liste",
+      "current": "actuels",
+      "former": "anciens",
+      "allPromotions": "Toutes les promotions",
+      "allTypes": "Tous les types",
+      "ending": "Contrats qui finissent bientôt",
+      "endsOn": "Finit le {{date}}",
+      "results": "Résultats",
+      "count": "Résultats : {{total}}",
+      "noMatch": "Personne ne correspond.",
+      "empty": "Il n'y a encore personne ici.",
+      "clear": "Effacer la recherche et les filtres"
+    },
+    "picker": {
+      "help": "Cherchez d'abord : cette personne est peut-être déjà connue de l'école.",
+      "choose": "Choisir",
+      "nobody": "Personne ne correspond.",
+      "partial": "Les {{shown}} premiers sur {{total}}. Précisez le nom pour en voir d'autres.",
+      "create": "Créer une nouvelle personne"
+    },
+    "duplicate": {
+      "title": "Cette personne existe peut-être déjà",
+      "use": "Utiliser cette fiche",
+      "other": "C'est une autre personne"
+    },
+    "record": {
+      "title": "Fiche",
+      "birth": "Naissance",
+      "birthPlace": "à {{place}}",
+      "email": "Email",
+      "phone": "Téléphone",
+      "noContact": "Aucune adresse ni aucun téléphone connus.",
+      "editIdentity": "Modifier l'identité",
+      "story": "Son histoire à l'école",
+      "noStory": "Rien à raconter pour le moment.",
+      "contracts": "Contrats",
+      "parents": "Parents",
+      "children": "Enfants à l'école",
+      "skills": "Compétences",
+      "today": "Aujourd'hui"
+    },
+    "story": {
+      "dateUnknown": "Date à compléter",
+      "enrolment": "{{className}}, promotion {{promotion}}",
+      "departure": "Départ en cours d'année",
+      "return": "Retour",
+      "contractStart": "Début du contrat : {{type}}",
+      "contractPlanned": "Début prévu du contrat : {{type}}",
+      "contractEnd": "Fin du contrat : {{type}}",
+      "contractEndPlanned": "Fin prévue du contrat : {{type}}"
+    },
+    "contract": {
+      "new": "Nouveau contrat",
+      "none": "Aucun contrat pour le moment.",
+      "endUnknown": "À partir du {{start}}, fin à compléter",
+      "noEnd": "Depuis le {{start}}, sans date de fin",
+      "reason": "Motif de fin : {{reason}}",
+      "rate": "{{rate}} FCFA par heure",
+      "endsSoon": "Finit bientôt",
+      "missing": "Il manque encore des informations sur ce contrat.",
+      "completeDates": "Compléter les dates",
+      "editTerms": "Modifier les conditions",
+      "renew": "Renouveler",
+      "terminate": "Terminer le contrat",
+      "fromTo": "Du {{start}} au {{end}}",
+      "untilOnly": "Jusqu'au {{end}}, début à compléter",
+      "noDate": "Début à compléter, sans date de fin",
+      "datesUnknown": "Début et fin à compléter"
+    },
+    "termination": {
+      "checking": "Recherche des séances après ce jour…",
+      "ready": "Aucune séance après ce jour : le contrat peut se terminer.",
+      "blocked": "Séances encore prévues après ce jour : {{count}}",
+      "blockedReason": "Donnez d'abord ces séances à quelqu'un d'autre.",
+      "reassign": "Confier une séance à une autre personne se fera depuis l'emploi du temps, dans un prochain module.",
+      "session": "{{day}}, de {{start}} à {{end}}",
+      "continue": "Continuer",
+      "confirm": "Terminer le contrat de {{name}} ?",
+      "confirmMessage": "Le {{date}} sera son dernier jour. Ensuite, son accès au personnel s'arrête. Un accès de parent ou d'ancien étudiant reste. On ne peut pas revenir en arrière."
+    },
+    "family": {
+      "add": "Ajouter un parent",
+      "search": "Chercher le parent",
+      "correct": "Modifier le lien",
+      "correctNamed": "Modifier le lien avec {{name}}",
+      "end": "Retirer",
+      "endNamed": "Retirer {{name}}",
+      "endWarning": "{{name}} ne verra plus rien de cet étudiant. Le lien restera dans l'historique.",
+      "mainContact": "Contact principal",
+      "ended": "Lien terminé",
+      "showEnded": "Voir les liens terminés ({{count}})",
+      "hideEnded": "Cacher les liens terminés ({{count}})",
+      "noParent": "Aucun parent n'est encore relié à cet étudiant.",
+      "noChild": "Aucun enfant que vous pouvez voir."
+    },
+    "skills": {
+      "qualifications": "Diplômes",
+      "expertise": "Domaines d'expertise",
+      "editQualifications": "Modifier les diplômes",
+      "editExpertise": "Modifier les domaines d'expertise",
+      "noQualification": "Aucun diplôme noté.",
+      "noExpertise": "Aucun domaine noté."
+    },
+    "arrival": {
+      "steps": "Étapes",
+      "person": "La personne",
+      "review": "Résumé",
+      "find": "Cette personne est-elle déjà connue ?",
+      "identity": "Son identité",
+      "newPerson": "Nouvelle personne : elle sera créée à la fin.",
+      "knownPerson": "Déjà connue de l'école : sa fiche sera gardée.",
+      "change": "Changer",
+      "noYear": "Aucune année ouverte ou prévue : il faut d'abord en créer une.",
+      "leave": "Rien n'est encore enregistré. Si vous quittez cette page, tout ce que vous avez rempli sera perdu."
+    },
+    "newStudent": {
+      "title": "Nouvel étudiant",
+      "question": "Qui arrive, et dans quelle promotion ?",
+      "details": "Son inscription",
+      "send": "Inscrire l'étudiant"
+    },
+    "newStaff": {
+      "title": "Nouveau membre du personnel",
+      "question": "Qui arrive, et avec quel contrat ?",
+      "details": "Son contrat",
+      "send": "Enregistrer la personne et son contrat"
+    },
+    "import": {
+      "title": "Import Excel",
+      "question": "Votre fichier d'étudiants est-il prêt ?",
+      "drop": "Déposez votre fichier ici, ou appuyez pour le choisir",
+      "limits": "Un fichier .xlsx sans macro, de 1 Mo et 500 lignes au plus.",
+      "wrongType": "Il faut un fichier Excel .xlsx.",
+      "tooHeavy": "Ce fichier dépasse 1 Mo. Coupez-le en plusieurs fichiers.",
+      "empty": "Ce fichier est vide.",
+      "send": "Vérifier et créer les étudiants",
+      "checking": "Vérification du fichier en cours. Cela peut prendre deux minutes : gardez cette page ouverte.",
+      "model": "Le modèle à remplir",
+      "modelHelp": "Gardez les titres des colonnes et leur ordre. Écrivez un étudiant par ligne.",
+      "download": "Télécharger le modèle",
+      "formats": "Sexe : M ou F. Date : JJ/MM/AAAA. Le lieu de naissance, l'email et le téléphone peuvent rester vides.",
+      "nothingSaved": "Rien n'a été enregistré. Erreurs à corriger dans le fichier : {{count}}",
+      "sheet": "Erreurs du fichier",
+      "line": "Ligne",
+      "wholeLine": "Toute la ligne",
+      "unknown": "On ne sait pas si les étudiants ont été créés. Vérifiez dans l'annuaire avant de recommencer.",
+      "created": "Étudiants créés : {{count}}",
+      "seeDirectory": "Voir l'annuaire",
+      "another": "Importer un autre fichier",
+      "leave": "Le fichier choisi n'est pas encore importé."
+    },
+    "completion": {
+      "title": "Dossiers à compléter",
+      "question": "Que manque-t-il, et à qui ?",
+      "done": "Tous les dossiers sont complets.",
+      "gapDone": "Tout est complet ici.",
+      "progressionHelp": "L'inscription de ces anciens étudiants se fera dans le module des années académiques.",
+      "complete": "Compléter",
+      "completeNamed": "Compléter le contrat de {{name}}"
+    },
+    "done": {
+      "saved": "{{name}} : changements enregistrés",
+      "contractCreated": "Contrat de {{name}} créé",
+      "contractSaved": "Contrat de {{name}} enregistré",
+      "terminated": "Fin du contrat de {{name}} enregistrée",
+      "parentAdded": "{{name}} ajouté aux parents",
+      "parentEnded": "{{name}} retiré des parents",
+      "studentCreated": "{{name}} : inscription enregistrée",
+      "staffCreated": "{{name}} : personne et contrat enregistrés"
+    }
   }
 }

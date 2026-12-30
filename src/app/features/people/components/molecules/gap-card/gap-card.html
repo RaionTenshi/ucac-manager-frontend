@@ -1,0 +1,15 @@
+<button
+  type="button"
+  class="flex h-full w-full cursor-pointer flex-col items-start rounded-card border-2 bg-surface p-4 text-left shadow-card transition-shadow hover:shadow-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none"
+  [class]="selected() ? 'border-primary' : 'border-surface'"
+  [attr.aria-pressed]="selected()"
+  (click)="choose.emit()"
+>
+  @if (count() === 0) {
+    <app-icon class="text-success" size="large" name="check-circle" />
+    <span class="sr-only">0</span>
+  } @else {
+    <span class="font-title text-4xl font-bold text-primary tabular-nums">{{ countText() }}</span>
+  }
+  <span class="mt-1">{{ label() }}</span>
+</button>

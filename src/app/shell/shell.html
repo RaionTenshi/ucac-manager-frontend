@@ -12,8 +12,10 @@
     [label]="'navigation.profile' | transloco"
     [languages]="languages"
     [language]="language()"
+    [recordLabel]="'navigation.ownRecord' | transloco"
     [logoutLabel]="'account.logout' | transloco"
     (chooseLanguage)="chooseLanguage($event)"
+    (openRecord)="openOwnRecord()"
     (logout)="logout()"
   />
   @if (languageProblem(); as problem) {

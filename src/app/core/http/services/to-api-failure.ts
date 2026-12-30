@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ApiFailure, ApiFailureDetail, ApiFailureKey } from '../models/api-failure';
-import { readItem, readList, readOptional, readString } from './response-reader';
+import { readItem, readList, readNumber, readOptional, readString } from './response-reader';
 
 /** Traduit n'importe quelle erreur d'un appel en `ApiFailure`. Le seul endroit de l'app qui le fait. */
 export function toApiFailure(error: unknown): ApiFailure {
@@ -39,5 +39,9 @@ function readErrorResponse(body: unknown): ApiFailure {
 
 function readDetail(value: unknown): ApiFailureDetail {
   const item = readItem(value);
-  return { field: readOptional(item, 'field', readString), message: readString(item, 'message') };
+  return {
+    field: readOptional(item, 'field', readString),
+    line: readOptional(item, 'line', readNumber),
+    message: readString(item, 'message'),
+  };
 }

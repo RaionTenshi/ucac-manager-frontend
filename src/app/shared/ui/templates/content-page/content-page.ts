@@ -7,6 +7,7 @@ import { Component, input } from '@angular/core';
   host: { class: 'mx-auto block w-full max-w-6xl p-4 lg:p-8' },
 })
 export class ContentPage {
-  readonly title = input.required<string>();
+  /** `null` si la page écrit elle-même son grand titre, dans un panneau par exemple. */
+  readonly title = input.required<string | null>();
   readonly subtitle = input<string | null>(null);
 }

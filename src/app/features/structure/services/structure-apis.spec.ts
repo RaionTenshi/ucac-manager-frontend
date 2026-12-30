@@ -1,6 +1,5 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { API_BASE_URL } from '@core/config/api-base-url';
 import { DepartmentApi } from './department-api';
@@ -26,22 +25,6 @@ describe('structure APIs', () => {
   });
 
   afterEach(() => server.verify());
-
-  it('should ask for nothing until the department is known', async () => {
-    const id = signal<number | undefined>(undefined);
-    const classes = TestBed.runInInjectionContext(() =>
-      TestBed.inject(DepartmentApi).classesResource(id),
-    );
-    TestBed.tick();
-    server.expectNone(() => true);
-    id.set(1);
-    TestBed.tick();
-    server
-      .expectOne('/api/departments/1/classes?size=100&archived=false')
-      .flush({ items: [], total: 0 });
-    await new Promise((resolve) => setTimeout(resolve));
-    expect(classes.value()).toEqual({ items: [], total: 0 });
-  });
 
   it('should delete through the archive address, never with DELETE', () => {
     const sites = TestBed.inject(SiteApi);

@@ -56,3 +56,16 @@ export function readOptional<T>(
 ): T | null {
   return item[field] === null || item[field] === undefined ? null : read(item, field);
 }
+
+/** Pour un champ qui n'accepte que quelques mots : `readOneOf(['MALE', 'FEMALE'])(item, 'sex')`. */
+export function readOneOf<T extends string>(
+  allowed: readonly T[],
+): (item: Item, field: string) => T {
+  return (item, field) => {
+    const found = allowed.find((one) => one === item[field]);
+    if (found === undefined) {
+      throw new InvalidResponseError(`Le champ « ${field} » contient un mot inconnu.`);
+    }
+    return found;
+  };
+}

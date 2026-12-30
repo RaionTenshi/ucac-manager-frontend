@@ -1,0 +1,19 @@
+<div class="overflow-x-auto rounded-card bg-surface shadow-card">
+  <table class="w-full text-left">
+    <caption class="sr-only">
+      {{
+        caption()
+      }}
+    </caption>
+    <thead>
+      <tr class="border-b border-outline">
+        @for (column of columns(); track column) {
+          <th class="px-4 py-3 font-title font-semibold text-primary" scope="col">{{ column }}</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      <ng-content />
+    </tbody>
+  </table>
+</div>

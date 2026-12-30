@@ -55,6 +55,23 @@ export class Shell {
         children: [],
       },
     ];
+    const seesPeople =
+      this.account.has(PERMISSIONS.viewStudents) || this.account.has(PERMISSIONS.viewStaff);
+    if (seesPeople) {
+      items.push({
+        label: text('navigation.people'),
+        icon: 'users',
+        link: '/people',
+        exact: false,
+        children: [
+          { label: text('people.directory.title'), link: '/people', exact: true },
+          ...(this.account.has(PERMISSIONS.createStudents)
+            ? [{ label: text('people.import.title'), link: '/people/import', exact: false }]
+            : []),
+          { label: text('people.completion.title'), link: '/people/to-complete', exact: false },
+        ],
+      });
+    }
     if (this.account.has(PERMISSIONS.viewStructure)) {
       items.push({
         label: text('navigation.structure'),
@@ -86,6 +103,11 @@ export class Shell {
 
   protected chooseLanguage(language: (typeof LANGUAGES)[number]): void {
     void this.languageChoice.choose(language);
+  }
+
+  /** Chacun peut lire sa propre fiche. */
+  protected openOwnRecord(): void {
+    void this.router.navigate(['/people', this.account.user()?.personId]);
   }
 
   protected logout(): void {

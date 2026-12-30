@@ -36,15 +36,25 @@
   } @else {
     <app-skeleton class="h-52" />
   }
-  @if (canViewStructure()) {
+  @if (canViewPeople() || canViewStructure()) {
     <h2 class="mt-8 mb-3 font-title text-2xl font-semibold">{{ 'home.shortcuts' | transloco }}</h2>
     <div class="grid gap-4 md:grid-cols-2">
-      <app-shortcut-card
-        icon="tree-structure"
-        link="/structure"
-        [label]="'navigation.structure' | transloco"
-        [description]="'home.structure' | transloco"
-      />
+      @if (canViewPeople()) {
+        <app-shortcut-card
+          icon="users"
+          link="/people"
+          [label]="'navigation.people' | transloco"
+          [description]="'home.people' | transloco"
+        />
+      }
+      @if (canViewStructure()) {
+        <app-shortcut-card
+          icon="tree-structure"
+          link="/structure"
+          [label]="'navigation.structure' | transloco"
+          [description]="'home.structure' | transloco"
+        />
+      }
     </div>
   }
 </app-content-page>

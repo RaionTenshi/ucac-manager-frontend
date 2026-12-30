@@ -11,7 +11,7 @@ import { FormField as LabelledField } from '@shared/ui/molecules/form-field/form
 import { FormFooter } from '@shared/ui/molecules/form-footer/form-footer';
 import { RuleNotice } from '@shared/ui/molecules/rule-notice/rule-notice';
 import { SelectInput } from '@shared/ui/atoms/select-input/select-input';
-import { SiteValues } from '../../../models/site';
+import { SiteValues } from '@core/school-structure/models/site';
 
 const LONGEST_NAME = 50;
 const DEFAULT_TIME_ZONE = 'Africa/Douala';

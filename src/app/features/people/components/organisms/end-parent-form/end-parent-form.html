@@ -1,0 +1,31 @@
+<form novalidate class="flex flex-col gap-4" (submit)="send($event)">
+  <p class="text-lg">{{ 'people.family.endWarning' | transloco: { name: name() } }}</p>
+  @if (replacements().length > 0) {
+    <app-form-field
+      required
+      [label]="'people.fields.newMainContact' | transloco"
+      [hint]="'people.hints.newMainContact' | transloco"
+      [error]="fields.contactId() | fieldError"
+    >
+      <select appSelectInput [formField]="fields.contactId">
+        <option value="">{{ 'people.choose' | transloco }}</option>
+        @for (parent of replacements(); track parent.personId) {
+          <option [value]="parent.personId">{{ parent | fullName }}</option>
+        }
+      </select>
+    </app-form-field>
+  }
+  @if (failure(); as refusal) {
+    <app-rule-notice
+      [message]="refusal.message ?? (refusal.fallbackKey | transloco)"
+      [details]="refusal.details"
+    />
+  }
+  <app-form-footer
+    [submitLabel]="'people.family.end' | transloco"
+    [cancelLabel]="'common.cancel' | transloco"
+    [saving]="saving()"
+    [blockedReason]="blockedReason()"
+    (abandon)="abandon.emit()"
+  />
+</form>

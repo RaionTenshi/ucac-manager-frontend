@@ -1,0 +1,25 @@
+<label
+  class="flex cursor-pointer flex-col items-center gap-3 rounded-card border-2 border-dashed bg-surface p-6 text-center has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary"
+  [class]="over() ? 'border-primary shadow-raised' : 'border-outline'"
+  (dragover)="hover($event)"
+  (dragleave)="over.set(false)"
+  (drop)="dropFile($event)"
+>
+  <app-icon
+    class="text-primary"
+    size="drawing"
+    [name]="fileName() ? 'file-xls' : 'upload-simple'"
+  />
+  <span class="font-title text-xl font-semibold text-primary wrap-anywhere">{{
+    fileName() ?? label()
+  }}</span>
+  <span class="text-content-muted">{{ hint() }}</span>
+  <input
+    type="file"
+    class="sr-only"
+    [accept]="accept()"
+    [disabled]="disabled()"
+    (change)="chooseFile(input)"
+    #input
+  />
+</label>

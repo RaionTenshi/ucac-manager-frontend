@@ -1,6 +1,6 @@
 import { AcademicYear } from '@core/academic-years/models/academic-year';
-import { Placement } from '../models/placement';
-import { SchoolClass } from '../models/school-class';
+import { Placement } from '@core/school-structure/models/placement';
+import { SchoolClass } from '@core/school-structure/models/school-class';
 
 /** Pourquoi une classe ne peut pas être choisie. */
 export type PlacementObstacle = 'level' | 'occupied';

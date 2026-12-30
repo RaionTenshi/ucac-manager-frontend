@@ -1,7 +1,7 @@
 import { Component, input } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { StatusChip } from '@shared/ui/atoms/status-chip/status-chip';
-import { SchoolClass } from '../../../models/school-class';
+import { SchoolClass } from '@core/school-structure/models/school-class';
 
 /** Une classe : niveau, cycle, spécialités, et la promotion qui s'y trouve. Les boutons se posent dedans. */
 @Component({

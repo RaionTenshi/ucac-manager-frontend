@@ -3,8 +3,8 @@ import { ApiFailure } from '../models/api-failure';
 import { toApiFailure } from './to-api-failure';
 
 /** La valeur d'une lecture, ou `null`. Lire `value()` après un échec ferait planter la page. */
-export function valueOf<T>(resource: HttpResourceRef<T | undefined>): T | null {
-  return resource.hasValue() ? resource.value() : null;
+export function valueOf<T>(resource: HttpResourceRef<T | undefined> | null): T | null {
+  return resource?.hasValue() ? resource.value() : null;
 }
 
 /** Le premier échec d'un groupe de lectures, ou `null`. */

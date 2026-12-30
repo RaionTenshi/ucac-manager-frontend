@@ -11,7 +11,7 @@ Statut des étapes : ☐ à faire · ☑ fait
 - **Le socle** : la connexion, le menu, les deux langues, les couleurs et les composants de base. Tous les modules suivants s'en servent.
 - **La structure (STR)** : les sites, départements, classes, promotions, spécialités et bâtiments de l'école.
 - **Pour qui** : aujourd'hui, seul le rôle Administrateur a les droits sur la structure. Un autre rôle pourra les recevoir plus tard, sans changer le code.
-- **Backend** : tout ce dont le module a besoin existe. Il reste une demande de texte, non bloquante (B5 dans `BACKEND_REQUEST.md`).
+- **Backend** : tout ce dont le module a besoin existe. Les cinq demandes de `BACKEND_REQUEST.md` sont faites.
 
 ## 2. Exigences
 

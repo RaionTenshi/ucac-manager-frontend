@@ -1,0 +1,24 @@
+<form novalidate class="flex flex-col gap-4" (submit)="send($event)">
+  <ul class="flex flex-col gap-1">
+    @for (field of fields; track field.id().value()) {
+      <li>
+        <app-form-field layout="inline" [label]="field.label().value()">
+          <input appCheckbox type="checkbox" [formField]="field.chosen" />
+        </app-form-field>
+      </li>
+    }
+  </ul>
+  @if (failure(); as refusal) {
+    <app-rule-notice
+      [message]="refusal.message ?? (refusal.fallbackKey | transloco)"
+      [details]="refusal.details"
+    />
+  }
+  <app-form-footer
+    [submitLabel]="'common.save' | transloco"
+    [cancelLabel]="'common.cancel' | transloco"
+    [saving]="saving()"
+    [blockedReason]="blockedReason()"
+    (abandon)="abandon.emit()"
+  />
+</form>

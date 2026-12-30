@@ -33,6 +33,9 @@ export class Home {
 
   protected readonly firstName = computed(() => this.account.user()?.firstName ?? '');
   protected readonly canViewStructure = computed(() => this.account.has(PERMISSIONS.viewStructure));
+  protected readonly canViewPeople = computed(
+    () => this.account.has(PERMISSIONS.viewStudents) || this.account.has(PERMISSIONS.viewStaff),
+  );
   protected readonly failure = computed(() => firstFailureOf([this.years]));
   protected readonly loaded = computed(() => valueOf(this.years) !== null);
   /** L'année ouverte et son avancement. `null` s'il n'y en a pas. */

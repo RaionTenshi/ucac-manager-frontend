@@ -1,0 +1,35 @@
+<form novalidate class="flex flex-col gap-4" (submit)="send($event)">
+  <p class="font-title text-xl font-semibold wrap-anywhere">{{ name() }}</p>
+  <app-form-field
+    required
+    [label]="'people.fields.kind' | transloco"
+    [error]="fields.kind() | fieldError: kindRefusal()"
+  >
+    <select appSelectInput [formField]="fields.kind">
+      <option value="">{{ 'people.choose' | transloco }}</option>
+      @for (kind of kinds(); track kind) {
+        <option [value]="kind">{{ kindKeys[kind] | transloco }}</option>
+      }
+    </select>
+  </app-form-field>
+  <app-form-field
+    layout="inline"
+    [label]="'people.fields.mainContact' | transloco"
+    [hint]="mainContactHint()"
+  >
+    <input appCheckbox type="checkbox" [formField]="fields.mainContact" />
+  </app-form-field>
+  @if (refusal(); as refusal) {
+    <app-rule-notice
+      [message]="refusal.message ?? (refusal.fallbackKey | transloco)"
+      [details]="refusal.details"
+    />
+  }
+  <app-form-footer
+    [submitLabel]="'common.save' | transloco"
+    [cancelLabel]="'common.cancel' | transloco"
+    [saving]="saving()"
+    [blockedReason]="blockedReason()"
+    (abandon)="abandon.emit()"
+  />
+</form>

@@ -1,0 +1,20 @@
+<ol class="flex flex-wrap gap-x-6 gap-y-2" [attr.aria-label]="label()">
+  @for (step of steps(); track step) {
+    <li
+      class="flex items-center gap-2"
+      [class]="$index === current() ? 'font-semibold text-primary' : 'text-content-muted'"
+      [attr.aria-current]="$index === current() ? 'step' : null"
+    >
+      @if ($index < current()) {
+        <app-icon class="text-success" name="check-circle" />
+      } @else {
+        <span
+          class="inline-flex size-7 items-center justify-center rounded-full border border-current font-title tabular-nums"
+          aria-hidden="true"
+          >{{ $index + 1 }}</span
+        >
+      }
+      {{ step }}
+    </li>
+  }
+</ol>

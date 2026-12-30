@@ -1,0 +1,251 @@
+<app-content-page
+  [title]="'people.directory.title' | transloco"
+  [subtitle]="'people.directory.question' | transloco"
+>
+  @if (canCreateStudents() || canCreateStaff()) {
+    <ng-container ngProjectAs="[actions]">
+      @if (canCreateStudents()) {
+        <a appButtonLink routerLink="/people/new-student">
+          <app-icon name="user-plus" size="small" />
+          {{ 'people.newStudent.title' | transloco }}
+        </a>
+      }
+      @if (canCreateStaff()) {
+        <a
+          appButtonLink
+          routerLink="/people/new-staff"
+          [variant]="canCreateStudents() ? 'outline' : 'primary'"
+        >
+          <app-icon name="briefcase" size="small" />
+          {{ 'people.newStaff.title' | transloco }}
+        </a>
+      }
+    </ng-container>
+  }
+
+  <app-search-box
+    [label]="'people.directory.search' | transloco"
+    [placeholder]="
+      (filters().view === 'students' ? 'people.searchStudent' : 'people.searchPlaceholder')
+        | transloco
+    "
+    [value]="query()"
+    (find)="search($event)"
+  />
+
+  @if (viewOptions().length > 1) {
+    <app-choice-switch
+      class="mt-4 block"
+      [label]="'people.directory.who' | transloco"
+      [options]="viewOptions()"
+      [value]="filters().view"
+      (choose)="changeView($event)"
+    />
+  }
+
+  @if (segments().length > 0) {
+    <app-segmented-bar
+      class="mt-6"
+      [label]="'people.directory.parts' | transloco"
+      [segments]="segments()"
+      [selected]="selectedSegment()"
+      (choose)="chooseSegment($event)"
+    />
+  }
+
+  <div class="mt-4 flex flex-wrap items-end gap-4 empty:hidden">
+    @if (filters().view === 'students' && canViewStructure()) {
+      @if (departments().length > 1) {
+        <app-form-field class="grow sm:max-w-xs" [label]="'people.fields.department' | transloco">
+          <select
+            appSelectInput
+            [value]="departmentId()"
+            (change)="chooseDepartment(department.value)"
+            #department
+          >
+            @for (one of departments(); track one.id) {
+              <option [value]="one.id" [selected]="one.id === departmentId()">
+                {{ one.name }}
+              </option>
+            }
+          </select>
+        </app-form-field>
+      }
+      <app-form-field class="grow sm:max-w-xs" [label]="'people.fields.promotion' | transloco">
+        <select appSelectInput (change)="choosePromotion(promotion.value)" #promotion>
+          <option value="" [selected]="filters().promotionId === null">
+            {{ 'people.directory.allPromotions' | transloco }}
+          </option>
+          @for (one of promotions(); track one.id) {
+            <option [value]="one.id" [selected]="one.id === filters().promotionId">
+              {{ one.name }}
+            </option>
+          }
+        </select>
+      </app-form-field>
+    }
+    @if (filters().view === 'staff') {
+      <app-form-field class="grow sm:max-w-xs" [label]="'people.fields.contractType' | transloco">
+        <select appSelectInput (change)="chooseContractType(contractType.value)" #contractType>
+          <option value="" [selected]="filters().contractType === null">
+            {{ 'people.directory.allTypes' | transloco }}
+          </option>
+          @for (type of contractTypes; track type) {
+            <option [value]="type" [selected]="type === filters().contractType">
+              {{ contractTypeKeys[type] | transloco }}
+            </option>
+          }
+        </select>
+      </app-form-field>
+    }
+  </div>
+
+  @if (ending(); as contracts) {
+    <section class="mt-8" aria-labelledby="ending-title">
+      <h2 class="font-title text-2xl font-semibold" id="ending-title">
+        {{ 'people.directory.ending' | transloco }}
+      </h2>
+      <ul class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        @for (contract of contracts; track contract.contractId) {
+          <li>
+            <app-person-card [personId]="contract.personId" [name]="contract | fullName">
+              <app-status-chip tone="warning" icon="clock">{{
+                'people.directory.endsOn'
+                  | transloco: { date: contract.endDate | localDate: 'medium' }
+              }}</app-status-chip>
+            </app-person-card>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  <section class="mt-8" aria-labelledby="results-title">
+    <h2 class="font-title text-2xl font-semibold" id="results-title" aria-live="polite">
+      @if (list(); as list) {
+        {{ 'people.directory.count' | transloco: { total: list.total | localNumber } }}
+      } @else {
+        {{ 'people.directory.results' | transloco }}
+      }
+    </h2>
+    @if (failure(); as failure) {
+      <app-error-state
+        [message]="failure.message ?? (failure.fallbackKey | transloco)"
+        [retryLabel]="'common.retry' | transloco"
+        (retry)="reload()"
+      />
+    } @else if (list(); as list) {
+      @if (list.rows.length > 0) {
+        <ul class="mt-3 flex flex-col gap-3 lg:hidden">
+          @for (row of list.rows; track row.personId) {
+            <li>
+              <app-person-card [personId]="row.personId" [name]="row.name | fullName">
+                <span class="w-full pl-2 wrap-anywhere text-content-muted">
+                  @for (cell of row.cells; track $index) {
+                    @if (cell) {
+                      <span class="mr-3">
+                        @switch (cell.kind) {
+                          @case ('date') {
+                            {{ cell.value | localDate: 'medium' }}
+                          }
+                          @case ('key') {
+                            {{ cell.value | transloco }}
+                          }
+                          @default {
+                            {{ cell.value }}
+                          }
+                        }
+                      </span>
+                    }
+                  }
+                </span>
+                @for (status of row.statuses; track status.key) {
+                  <app-status-chip [tone]="status.tone" [icon]="status.icon">{{
+                    status.key | transloco
+                  }}</app-status-chip>
+                }
+              </app-person-card>
+            </li>
+          }
+        </ul>
+        <app-data-table
+          class="mt-3 hidden lg:block"
+          [caption]="'people.directory.title' | transloco"
+          [columns]="columns()"
+        >
+          @for (row of list.rows; track row.personId) {
+            <tr appTableRow>
+              <th appTableCell scope="row">
+                <span class="flex items-center gap-3">
+                  <app-initials-avatar [name]="row.name | fullName" />
+                  <a appTextLink class="wrap-anywhere" [routerLink]="['/people', row.personId]">{{
+                    row.name | fullName
+                  }}</a>
+                </span>
+              </th>
+              @for (cell of row.cells; track $index) {
+                <td appTableCell class="wrap-break-word">
+                  @switch (cell?.kind) {
+                    @case ('date') {
+                      {{ cell?.value | localDate: 'medium' }}
+                    }
+                    @case ('key') {
+                      {{ cell?.value ?? '' | transloco }}
+                    }
+                    @case ('text') {
+                      {{ cell?.value }}
+                    }
+                    @default {
+                      <span aria-hidden="true">—</span>
+                    }
+                  }
+                </td>
+              }
+              <td appTableCell>
+                <span class="-ml-2 flex flex-wrap">
+                  @for (status of row.statuses; track status.key) {
+                    <app-status-chip [tone]="status.tone" [icon]="status.icon">{{
+                      status.key | transloco
+                    }}</app-status-chip>
+                  }
+                </span>
+              </td>
+            </tr>
+          }
+        </app-data-table>
+      } @else {
+        <app-empty-state
+          icon="magnifying-glass"
+          [message]="
+            (filtered() ? 'people.directory.noMatch' : 'people.directory.empty') | transloco
+          "
+        >
+          @if (filtered()) {
+            <button appButton variant="outline" (click)="clear()">
+              {{ 'people.directory.clear' | transloco }}
+            </button>
+          }
+        </app-empty-state>
+      }
+      <app-pagination
+        class="mt-6"
+        [label]="'people.pages.label' | transloco"
+        [previousLabel]="'people.pages.previous' | transloco"
+        [nextLabel]="'people.pages.next' | transloco"
+        [positionText]="
+          'people.pages.position' | transloco: { page: filters().page + 1, count: list.pageCount }
+        "
+        [page]="filters().page"
+        [pageCount]="list.pageCount"
+        (move)="update({ page: $event })"
+      />
+    } @else {
+      <div class="mt-3 flex flex-col gap-3">
+        <app-skeleton class="h-20" />
+        <app-skeleton class="h-20" />
+        <app-skeleton class="h-20" />
+        <app-skeleton class="h-20" />
+      </div>
+    }
+  </section>
+</app-content-page>

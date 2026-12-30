@@ -50,8 +50,13 @@ export const disabledAccountGuard: CanActivateFn = () => {
   );
 };
 
-/** À poser sous `activeAccountGuard` : les droits sont alors connus. */
-export function permissionGuard(permission: Permission): CanActivateFn {
-  return () =>
-    inject(CurrentAccount).has(permission) || inject(Router).createUrlTree(['/forbidden']);
+/** À poser sous `activeAccountGuard` : les droits sont alors connus. Un seul de ces droits suffit. */
+export function permissionGuard(...permissions: readonly Permission[]): CanActivateFn {
+  return () => {
+    const account = inject(CurrentAccount);
+    return (
+      permissions.some((permission) => account.has(permission)) ||
+      inject(Router).createUrlTree(['/forbidden'])
+    );
+  };
 }

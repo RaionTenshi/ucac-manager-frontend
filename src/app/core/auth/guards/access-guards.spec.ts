@@ -33,6 +33,11 @@ describe('access guards', () => {
               { path: '', component: TestPage },
               { path: 'forbidden', component: TestPage },
               {
+                path: 'people',
+                component: TestPage,
+                canActivate: [permissionGuard('ETUDIANT.VOIR', 'PERSONNEL.VOIR')],
+              },
+              {
                 path: 'structure',
                 component: TestPage,
                 canActivate: [permissionGuard('REFERENTIEL.VOIR')],
@@ -43,6 +48,14 @@ describe('access guards', () => {
       ],
     });
     router = TestBed.inject(Router);
+  });
+
+  it('should open a page with any one of its rights', async () => {
+    has.mockImplementation((permission) => permission === 'PERSONNEL.VOIR');
+    await router.navigateByUrl('/people');
+    expect(router.url).toBe('/people');
+    await router.navigateByUrl('/structure');
+    expect(router.url).not.toBe('/structure');
   });
 
   it('should open a page to someone who has the right', async () => {

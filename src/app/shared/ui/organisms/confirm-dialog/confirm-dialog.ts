@@ -2,6 +2,7 @@ import { booleanAttribute, Component, input, output } from '@angular/core';
 import { ModalDialog } from '@shared/directives/modal-dialog';
 import { Button } from '../../atoms/button/button';
 import { Icon } from '../../atoms/icon/icon';
+import { IconName } from '../../atoms/icon/icon-names';
 
 let lastDialogNumber = 0;
 
@@ -18,6 +19,8 @@ export class ConfirmDialog {
   readonly message = input.required<string>();
   readonly confirmLabel = input.required<string>();
   readonly cancelLabel = input.required<string>();
+  /** Le dessin du bouton rouge. */
+  readonly icon = input<IconName>('trash');
   readonly pending = input(false, { transform: booleanAttribute });
   /** Bloque l'action et dit pourquoi, par exemple hors ligne. */
   readonly blockedReason = input<string | null>(null);

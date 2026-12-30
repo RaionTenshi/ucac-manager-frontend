@@ -1,0 +1,70 @@
+<form novalidate class="flex flex-col gap-4" (submit)="send($event)">
+  <app-form-field
+    required
+    [label]="'people.fields.matricule' | transloco"
+    [error]="fields.matricule() | fieldError: matriculeRefusal()"
+  >
+    <input appTextInput autocomplete="off" [formField]="fields.matricule" />
+  </app-form-field>
+  <app-form-field
+    required
+    [label]="'people.fields.year' | transloco"
+    [hint]="'people.hints.year' | transloco"
+    [error]="fields.yearId() | fieldError"
+  >
+    <select appSelectInput [formField]="fields.yearId" (change)="changeYear()">
+      @for (year of years(); track year.id) {
+        <option [value]="year.id">{{ year.name }}</option>
+      }
+    </select>
+  </app-form-field>
+  @if (departments().length > 1) {
+    <app-form-field required [label]="'people.fields.department' | transloco">
+      <select appSelectInput [formField]="fields.departmentId" (change)="changeDepartment()">
+        @for (department of departments(); track department.id) {
+          <option [value]="department.id">{{ department.name }}</option>
+        }
+      </select>
+    </app-form-field>
+  }
+  <app-form-field
+    required
+    [label]="'people.fields.promotion' | transloco"
+    [hint]="'people.hints.promotion' | transloco"
+    [error]="fields.promotionId() | fieldError: promotionRefusal()"
+  >
+    <select appSelectInput [formField]="fields.promotionId">
+      <option value="">
+        {{ (promotions() ? 'people.choose' : 'common.loading') | transloco }}
+      </option>
+      @for (promotion of promotions() ?? []; track promotion.id) {
+        <option [value]="promotion.id">{{ promotion.label }}</option>
+      }
+    </select>
+  </app-form-field>
+  <app-form-field
+    required
+    [label]="'people.fields.site' | transloco"
+    [error]="fields.siteId() | fieldError"
+  >
+    <select appSelectInput [formField]="fields.siteId">
+      <option value="">{{ 'people.choose' | transloco }}</option>
+      @for (site of sites(); track site.id) {
+        <option [value]="site.id">{{ site.name }}</option>
+      }
+    </select>
+  </app-form-field>
+  @if (refusal(); as refusal) {
+    <app-rule-notice
+      [message]="refusal.message ?? (refusal.fallbackKey | transloco)"
+      [details]="refusal.details"
+    />
+  }
+  <app-form-footer
+    [submitLabel]="submitLabel()"
+    [cancelLabel]="'common.cancel' | transloco"
+    [saving]="saving()"
+    [blockedReason]="blockedReason()"
+    (abandon)="abandon.emit()"
+  />
+</form>

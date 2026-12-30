@@ -25,7 +25,7 @@ import { BuildingCard } from '../../components/molecules/building-card/building-
 import { BuildingForm } from '../../components/organisms/building-form/building-form';
 import { SiteForm } from '../../components/organisms/site-form/site-form';
 import { Building, BuildingValues } from '../../models/building';
-import { Site, SiteValues } from '../../models/site';
+import { Site, SiteValues } from '@core/school-structure/models/site';
 import { SiteApi } from '../../services/site-api';
 
 type SitePanel =

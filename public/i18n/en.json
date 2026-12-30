@@ -41,7 +41,11 @@
     "invalid": "This value is not valid.",
     "discardQuestion": "Discard the unsaved changes?",
     "discard": "Discard",
-    "keep": "Keep editing"
+    "keep": "Keep editing",
+    "email": "Enter a valid email address, like name@example.com.",
+    "past": "This date must be in the past.",
+    "dateOrder": "The end cannot be before the start.",
+    "beforePlannedEnd": "Choose a day before the planned end. To extend, renew the contract."
   },
   "home": {
     "greeting": "Hi, {{name}}",
@@ -52,7 +56,8 @@
     "dates": "From {{start}} to {{end}}",
     "noOpenYear": "No year is open at the moment.",
     "shortcuts": "Shortcuts",
-    "structure": "Campuses, departments, classes and promotions"
+    "structure": "Campuses, departments, classes and promotions",
+    "people": "Students, staff, contracts and parents"
   },
   "language": {
     "label": "Language",
@@ -68,7 +73,9 @@
     "profile": "My profile",
     "skip": "Skip to content",
     "breadcrumb": "Breadcrumb",
-    "backHome": "Back to home"
+    "backHome": "Back to home",
+    "people": "People",
+    "ownRecord": "My record"
   },
   "notFound": {
     "title": "Page not found",
@@ -205,5 +212,292 @@
     "pageTitle": "Welcome",
     "title": "Welcome to UCAC-ICAM",
     "message": "The school management app. Log in with the account given by the administration."
+  },
+  "people": {
+    "nameMissing": "Name to complete",
+    "toComplete": "To complete",
+    "choose": "Choose…",
+    "continue": "Continue",
+    "remove": "Remove",
+    "nothingFound": "Nothing matches.",
+    "former": "Former",
+    "searchPlaceholder": "A first or last name",
+    "searchStudent": "A name or a matricule",
+    "searchNationality": "Type the first letters",
+    "sex": {
+      "male": "Male",
+      "female": "Female"
+    },
+    "situation": {
+      "student": "Student",
+      "staff": "Staff",
+      "parent": "Parent"
+    },
+    "contractType": {
+      "permanent": "Permanent",
+      "vacataire": "Part-time lecturer"
+    },
+    "contractState": {
+      "active": "Active",
+      "planned": "Upcoming",
+      "ended": "Ended"
+    },
+    "parentKind": {
+      "father": "Father",
+      "mother": "Mother",
+      "guardian": "Guardian"
+    },
+    "result": {
+      "enrolled": "Enrolled",
+      "promoted": "Moved up",
+      "repeating": "Repeating",
+      "graduated": "Graduated",
+      "left": "Left"
+    },
+    "gap": {
+      "matricule": "Students without a matricule",
+      "progression": "Students without an enrolment",
+      "startDate": "Contracts without a start date",
+      "endDate": "Part-time contracts without an end date",
+      "category": "Part-time contracts without a category",
+      "outsidePosition": "Part-time contracts without a position",
+      "hourlyRate": "Part-time contracts without an hourly rate"
+    },
+    "fields": {
+      "name": "Full name",
+      "lastName": "Last name",
+      "firstName": "First name",
+      "sex": "Sex",
+      "birthDate": "Birth date",
+      "birthPlace": "Birth place",
+      "nationalities": "Nationalities",
+      "primaryEmail": "Main email",
+      "secondaryEmail": "Other email",
+      "phone1": "Main phone",
+      "phone2": "Other phone",
+      "matricule": "Matricule",
+      "year": "Academic year",
+      "department": "Department",
+      "promotion": "Promotion",
+      "class": "Class",
+      "site": "Site",
+      "situation": "Situation",
+      "state": "Status",
+      "contractType": "Contract type",
+      "startDate": "Start date",
+      "endDate": "End date",
+      "category": "Category",
+      "outsidePosition": "Position outside the school",
+      "hourlyRate": "Hourly rate (CFA francs)",
+      "lastDay": "Last day of the contract",
+      "reason": "Reason",
+      "kind": "Relationship to the student",
+      "mainContact": "Main contact",
+      "newMainContact": "New main contact",
+      "detail": "Detail for {{area}}"
+    },
+    "hints": {
+      "birthDate": "Optional. Without it, the app cannot recognise a duplicate.",
+      "nationalities": "Type a few letters, then choose. You can pick several.",
+      "primaryEmail": "This address will be used to create their account.",
+      "permanent": "A permanent contract has no end date.",
+      "vacataire": "A part-time contract has an end, a category and a rate.",
+      "endDate": "The last day, included in the contract.",
+      "outsidePosition": "For example: network engineer in a company.",
+      "hourlyRate": "In CFA francs, no decimals. It can no longer change once hours are counted.",
+      "dateLocked": "This date is already known: it can no longer change.",
+      "lastDay": "This day still counts in the contract.",
+      "newMainContact": "This parent is the main contact. Choose who takes over.",
+      "firstMainContact": "The first parent is always the main contact.",
+      "otherMainContact": "There is already a main contact. You can change it afterwards by editing this link.",
+      "leaveMainContact": "To change this, choose another parent as the main contact.",
+      "becomeMainContact": "Tick to replace the present main contact.",
+      "year": "Only the open year and the planned ones.",
+      "promotion": "Only the promotions that have a class that year."
+    },
+    "pages": {
+      "label": "Pages of the list",
+      "previous": "Previous",
+      "next": "Next",
+      "position": "Page {{page}} of {{count}}"
+    },
+    "directory": {
+      "title": "Directory",
+      "question": "Where is this person?",
+      "search": "Search for a person",
+      "who": "Who to search",
+      "students": "Students",
+      "staff": "Staff",
+      "everyone": "Everyone",
+      "parts": "Breakdown of the list",
+      "current": "current",
+      "former": "former",
+      "allPromotions": "All promotions",
+      "allTypes": "All types",
+      "ending": "Contracts ending soon",
+      "endsOn": "Ends on {{date}}",
+      "results": "Results",
+      "count": "Results: {{total}}",
+      "noMatch": "Nobody matches.",
+      "empty": "There is nobody here yet.",
+      "clear": "Clear the search and the filters"
+    },
+    "picker": {
+      "help": "Search first: the school may already know this person.",
+      "choose": "Choose",
+      "nobody": "Nobody matches.",
+      "partial": "The first {{shown}} of {{total}}. Give more of the name to see others.",
+      "create": "Create a new person"
+    },
+    "duplicate": {
+      "title": "This person may already exist",
+      "use": "Use this record",
+      "other": "This is someone else"
+    },
+    "record": {
+      "title": "Record",
+      "birth": "Born",
+      "birthPlace": "in {{place}}",
+      "email": "Email",
+      "phone": "Phone",
+      "noContact": "No known email or phone.",
+      "editIdentity": "Edit the identity",
+      "story": "Their story at the school",
+      "noStory": "Nothing to tell for now.",
+      "contracts": "Contracts",
+      "parents": "Parents",
+      "children": "Children at the school",
+      "skills": "Skills",
+      "today": "Today"
+    },
+    "story": {
+      "dateUnknown": "Date to complete",
+      "enrolment": "{{className}}, promotion {{promotion}}",
+      "departure": "Left during the year",
+      "return": "Came back",
+      "contractStart": "Contract start: {{type}}",
+      "contractPlanned": "Planned contract start: {{type}}",
+      "contractEnd": "Contract end: {{type}}",
+      "contractEndPlanned": "Planned contract end: {{type}}"
+    },
+    "contract": {
+      "new": "New contract",
+      "none": "No contract for now.",
+      "endUnknown": "From {{start}}, end to complete",
+      "noEnd": "Since {{start}}, no end date",
+      "reason": "End reason: {{reason}}",
+      "rate": "{{rate}} CFA francs per hour",
+      "endsSoon": "Ends soon",
+      "missing": "Some information is still missing on this contract.",
+      "completeDates": "Complete the dates",
+      "editTerms": "Edit the terms",
+      "renew": "Renew",
+      "terminate": "End the contract",
+      "fromTo": "From {{start}} to {{end}}",
+      "untilOnly": "Until {{end}}, start to complete",
+      "noDate": "Start to complete, no end date",
+      "datesUnknown": "Start and end to complete"
+    },
+    "termination": {
+      "checking": "Looking for sessions after this day…",
+      "ready": "No session after this day: the contract can end.",
+      "blocked": "Sessions still planned after this day: {{count}}",
+      "blockedReason": "First give these sessions to someone else.",
+      "reassign": "Giving a session to someone else will be done from the timetable, in a coming module.",
+      "session": "{{day}}, from {{start}} to {{end}}",
+      "continue": "Continue",
+      "confirm": "End the contract of {{name}}?",
+      "confirmMessage": "{{date}} will be the last day. After that, staff access stops. Access as a parent or former student stays. This cannot be undone."
+    },
+    "family": {
+      "add": "Add a parent",
+      "search": "Search for the parent",
+      "correct": "Edit the link",
+      "correctNamed": "Edit the link with {{name}}",
+      "end": "Remove",
+      "endNamed": "Remove {{name}}",
+      "endWarning": "{{name}} will no longer see anything about this student. The link stays in the history.",
+      "mainContact": "Main contact",
+      "ended": "Link ended",
+      "showEnded": "Show ended links ({{count}})",
+      "hideEnded": "Hide ended links ({{count}})",
+      "noParent": "No parent is linked to this student yet.",
+      "noChild": "No child that you may see."
+    },
+    "skills": {
+      "qualifications": "Qualifications",
+      "expertise": "Areas of expertise",
+      "editQualifications": "Edit the qualifications",
+      "editExpertise": "Edit the areas of expertise",
+      "noQualification": "No qualification recorded.",
+      "noExpertise": "No area recorded."
+    },
+    "arrival": {
+      "steps": "Steps",
+      "person": "The person",
+      "review": "Summary",
+      "find": "Is this person already known?",
+      "identity": "Their identity",
+      "newPerson": "New person: created at the end.",
+      "knownPerson": "Already known: their record will be kept.",
+      "change": "Change",
+      "noYear": "No open or planned year: one must be created first.",
+      "leave": "Nothing is saved yet. If you leave this page, everything you filled in will be lost."
+    },
+    "newStudent": {
+      "title": "New student",
+      "question": "Who is arriving, and in which promotion?",
+      "details": "Their enrolment",
+      "send": "Enrol the student"
+    },
+    "newStaff": {
+      "title": "New staff member",
+      "question": "Who is arriving, and with which contract?",
+      "details": "Their contract",
+      "send": "Save the person and the contract"
+    },
+    "import": {
+      "title": "Excel import",
+      "question": "Is your student file ready?",
+      "drop": "Drop your file here, or press to choose it",
+      "limits": "One .xlsx file without macros, 1 MB and 500 rows at most.",
+      "wrongType": "An Excel .xlsx file is needed.",
+      "tooHeavy": "This file is over 1 MB. Split it into several files.",
+      "empty": "This file is empty.",
+      "send": "Check and create the students",
+      "checking": "Checking the file. This can take two minutes: keep this page open.",
+      "model": "The template to fill in",
+      "modelHelp": "Keep the column titles and their order. Write one student per row.",
+      "download": "Download the template",
+      "formats": "Sex: M or F. Date: DD/MM/YYYY. Birth place, email and phone may stay empty.",
+      "nothingSaved": "Nothing was saved. Errors to correct in the file: {{count}}",
+      "sheet": "Errors in the file",
+      "line": "Row",
+      "wholeLine": "Whole row",
+      "unknown": "We cannot tell whether the students were created. Check the directory before trying again.",
+      "created": "Students created: {{count}}",
+      "seeDirectory": "See the directory",
+      "another": "Import another file",
+      "leave": "The chosen file is not imported yet."
+    },
+    "completion": {
+      "title": "Records to complete",
+      "question": "What is missing, and for whom?",
+      "done": "All the records are complete.",
+      "gapDone": "Everything is complete here.",
+      "progressionHelp": "These students will be enrolled in the academic years module.",
+      "complete": "Complete",
+      "completeNamed": "Complete the contract of {{name}}"
+    },
+    "done": {
+      "saved": "{{name}}: changes saved",
+      "contractCreated": "Contract of {{name}} created",
+      "contractSaved": "Contract of {{name}} saved",
+      "terminated": "End of the contract of {{name}} saved",
+      "parentAdded": "{{name}} added to the parents",
+      "parentEnded": "{{name}} removed from the parents",
+      "studentCreated": "{{name}}: enrolment saved",
+      "staffCreated": "{{name}}: person and contract saved"
+    }
   }
 }

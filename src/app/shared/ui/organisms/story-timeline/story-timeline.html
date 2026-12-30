@@ -1,0 +1,22 @@
+<ol class="flex flex-col" [attr.aria-label]="label()">
+  @for (event of events(); track event.id; let last = $last) {
+    <li class="relative flex gap-4 pb-6">
+      <!-- Le fil qui relie un événement au suivant. -->
+      @if (!last) {
+        <span class="absolute top-11 bottom-0 left-5 w-0.5 bg-track" aria-hidden="true"></span>
+      }
+      <span
+        class="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-primary bg-surface text-primary"
+      >
+        <app-icon size="small" [name]="event.icon" />
+      </span>
+      <div class="min-w-0 pt-1">
+        <p class="text-content-muted">{{ event.date }}</p>
+        <p class="font-title text-lg font-semibold">{{ event.title }}</p>
+        @if (event.detail; as detail) {
+          <p class="wrap-anywhere">{{ detail }}</p>
+        }
+      </div>
+    </li>
+  }
+</ol>

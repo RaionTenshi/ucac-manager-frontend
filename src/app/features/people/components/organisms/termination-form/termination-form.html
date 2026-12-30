@@ -1,0 +1,52 @@
+<form novalidate class="flex flex-col gap-4" (submit)="send($event)">
+  <app-form-field
+    required
+    [label]="'people.fields.lastDay' | transloco"
+    [hint]="'people.hints.lastDay' | transloco"
+    [error]="fields.endDate() | fieldError"
+  >
+    <input
+      appTextInput
+      type="date"
+      [attr.min]="contract().startDate"
+      [attr.max]="latestDay()"
+      [formField]="fields.endDate"
+      (change)="announceDate()"
+    />
+  </app-form-field>
+  @if (checking()) {
+    <p class="text-content-muted" role="status">{{ 'people.termination.checking' | transloco }}</p>
+  } @else if (sessions(); as sessions) {
+    <app-readiness-checklist
+      [verdict]="
+        sessions.length > 0
+          ? ('people.termination.blocked' | transloco: { count: sessions.length })
+          : ('people.termination.ready' | transloco)
+      "
+      [items]="items()"
+    />
+    @if (sessions.length > 0) {
+      <p class="text-content-muted">{{ 'people.termination.reassign' | transloco }}</p>
+    }
+  }
+  <app-form-field
+    required
+    [label]="'people.fields.reason' | transloco"
+    [error]="fields.reason() | fieldError"
+  >
+    <input appTextInput autocomplete="off" [formField]="fields.reason" />
+  </app-form-field>
+  @if (failure(); as refusal) {
+    <app-rule-notice
+      [message]="refusal.message ?? (refusal.fallbackKey | transloco)"
+      [details]="refusal.details"
+    />
+  }
+  <app-form-footer
+    [submitLabel]="'people.termination.continue' | transloco"
+    [cancelLabel]="'common.cancel' | transloco"
+    [saving]="saving()"
+    [blockedReason]="blocked()"
+    (abandon)="abandon.emit()"
+  />
+</form>

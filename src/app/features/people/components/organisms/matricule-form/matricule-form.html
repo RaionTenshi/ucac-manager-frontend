@@ -1,0 +1,12 @@
+<form novalidate class="flex flex-wrap items-start gap-3" (submit)="send($event)">
+  <app-form-field
+    class="min-w-0 grow basis-40"
+    [label]="'people.fields.matricule' | transloco"
+    [error]="fields.matricule() | fieldError: refusal()"
+  >
+    <input appTextInput autocomplete="off" [formField]="fields.matricule" />
+  </app-form-field>
+  <button appButton type="submit" class="mt-11" [loading]="saving()" [disabled]="blocked()">
+    {{ 'common.save' | transloco }}
+  </button>
+</form>

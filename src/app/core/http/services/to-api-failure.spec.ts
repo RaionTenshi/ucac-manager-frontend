@@ -9,7 +9,10 @@ describe('toApiFailure', () => {
         code: 'ITEM_IN_USE',
         message: 'Cet élément est encore utilisé.',
         requirement: 'STR-02',
-        details: [{ field: 'class', message: 'X1' }, { message: 'Autre' }],
+        details: [
+          { field: 'class', message: 'X1' },
+          { line: 3, message: 'Autre' },
+        ],
         timestamp: '2026-12-30T10:00:00Z',
       },
     });
@@ -19,8 +22,8 @@ describe('toApiFailure', () => {
       fallbackKey: 'errors.unexpected',
       requirement: 'STR-02',
       details: [
-        { field: 'class', message: 'X1' },
-        { field: null, message: 'Autre' },
+        { field: 'class', line: null, message: 'X1' },
+        { field: null, line: 3, message: 'Autre' },
       ],
     });
   });

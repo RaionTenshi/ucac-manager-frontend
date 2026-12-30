@@ -4,21 +4,16 @@ import { map, Observable } from 'rxjs';
 import { API_BASE_URL } from '@core/config/api-base-url';
 import { PAGE_SIZE, toPage } from '@core/http/mappers/page-mapper';
 import { Page } from '@core/http/models/page';
-import { toBuilding, toSite } from '../mappers/structure-mappers';
+import { toSite } from '@core/school-structure/mappers/school-structure-mappers';
+import { toBuilding } from '../mappers/structure-mappers';
 import { Building, BuildingValues } from '../models/building';
-import { Site, SiteValues } from '../models/site';
+import { Site, SiteValues } from '@core/school-structure/models/site';
 
 /** Les sites et leurs bâtiments. Les fonctions `...Resource` s'appellent en créant la page. */
 @Service()
 export class SiteApi {
   private readonly http = inject(HttpClient);
   private readonly url = `${inject(API_BASE_URL)}/sites`;
-
-  sitesResource(): HttpResourceRef<Page<Site> | undefined> {
-    return httpResource(() => ({ url: this.url, params: { size: PAGE_SIZE } }), {
-      parse: toPage(toSite),
-    });
-  }
 
   siteResource(id: () => number): HttpResourceRef<Site | undefined> {
     return httpResource(() => `${this.url}/${id()}`, { parse: toSite });

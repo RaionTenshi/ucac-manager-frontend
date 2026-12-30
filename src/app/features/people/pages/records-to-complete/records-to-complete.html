@@ -1,0 +1,176 @@
+<app-content-page
+  [title]="'people.completion.title' | transloco"
+  [subtitle]="'people.completion.question' | transloco"
+>
+  <app-breadcrumb
+    [label]="'navigation.breadcrumb' | transloco"
+    [parents]="[{ label: 'people.directory.title' | transloco, link: '/people' }]"
+    [current]="'people.completion.title' | transloco"
+  />
+  @if (countsFailure(); as failure) {
+    <app-error-state
+      [message]="failure.message ?? (failure.fallbackKey | transloco)"
+      [retryLabel]="'common.retry' | transloco"
+      (retry)="reloadCounts()"
+    />
+  } @else if (counts(); as counts) {
+    @if (allComplete()) {
+      <app-empty-state icon="check-circle" [message]="'people.completion.done' | transloco" />
+    } @else {
+      <ul class="grid grid-cols-2 gap-3 md:grid-cols-4">
+        @for (one of counts; track one.gap) {
+          <li>
+            <app-gap-card
+              [label]="gapKeys[one.gap] | transloco"
+              [count]="one.count"
+              [countText]="one.count | localNumber"
+              [selected]="one.gap === selected()"
+              (choose)="show(one.gap)"
+            />
+          </li>
+        }
+      </ul>
+      @if (selected(); as gap) {
+        <section class="mt-8" aria-labelledby="gap-title">
+          <h2 class="font-title text-2xl font-semibold" id="gap-title">
+            {{ gapKeys[gap] | transloco }}
+          </h2>
+          @if (gap === 'PROGRESSION') {
+            <p class="mt-1 text-content-muted">
+              {{ 'people.completion.progressionHelp' | transloco }}
+            </p>
+          }
+          @if (offlineReason(); as reason) {
+            <p class="mt-1 text-content-muted">{{ reason }}</p>
+          }
+          @if (listFailure(); as failure) {
+            <app-error-state
+              [message]="failure.message ?? (failure.fallbackKey | transloco)"
+              [retryLabel]="'common.retry' | transloco"
+              (retry)="list.reload()"
+            />
+          } @else if (records(); as records) {
+            <ul class="mt-4 flex flex-col gap-3">
+              @for (record of records.items; track record.contractId ?? record.personId) {
+                <li
+                  class="flex animate-fade-in flex-wrap items-center gap-x-6 gap-y-2 rounded-card bg-surface p-4 shadow-card motion-reduce:animate-none"
+                >
+                  <a
+                    appTextLink
+                    class="grow basis-60 wrap-anywhere"
+                    [routerLink]="['/people', record.personId]"
+                    >{{ record | fullName }}</a
+                  >
+                  @if (gap === 'MATRICULE' && canUpdateStudents()) {
+                    <app-matricule-form
+                      class="grow basis-72"
+                      [saving]="isSaving(record)"
+                      [blocked]="offlineReason() !== null"
+                      [refusal]="matriculeRefusal(record)"
+                      (input)="panel.edited()"
+                      (save)="saveMatricule(record, $event)"
+                    />
+                  } @else if (record.contractId !== null && canUpdateStaff()) {
+                    <button
+                      appButton
+                      variant="outline"
+                      [attr.aria-label]="
+                        'people.completion.completeNamed' | transloco: { name: record | fullName }
+                      "
+                      (click)="openContract(record)"
+                    >
+                      <app-icon name="pencil-simple" size="small" />
+                      {{ 'people.completion.complete' | transloco }}
+                    </button>
+                  }
+                </li>
+              } @empty {
+                <li>
+                  <app-empty-state
+                    icon="check-circle"
+                    [message]="'people.completion.gapDone' | transloco"
+                  />
+                </li>
+              }
+            </ul>
+            <app-pagination
+              class="mt-6"
+              [label]="'people.pages.label' | transloco"
+              [previousLabel]="'people.pages.previous' | transloco"
+              [nextLabel]="'people.pages.next' | transloco"
+              [positionText]="
+                'people.pages.position' | transloco: { page: page() + 1, count: pageCount() }
+              "
+              [page]="page()"
+              [pageCount]="pageCount()"
+              (move)="page.set($event)"
+            />
+          } @else {
+            <div class="mt-4 flex flex-col gap-3">
+              <app-skeleton class="h-20" />
+              <app-skeleton class="h-20" />
+              <app-skeleton class="h-20" />
+            </div>
+          }
+        </section>
+      }
+    }
+  } @else {
+    <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <app-skeleton class="h-28" />
+      <app-skeleton class="h-28" />
+      <app-skeleton class="h-28" />
+      <app-skeleton class="h-28" />
+    </div>
+  }
+</app-content-page>
+
+@if (panel.current(); as open) {
+  @if (open.contractId !== null) {
+    <app-form-panel
+      [heading]="open | fullName"
+      [closeLabel]="'common.close' | transloco"
+      [question]="'forms.discardQuestion' | transloco"
+      [discardLabel]="'forms.discard' | transloco"
+      [keepLabel]="'forms.keep' | transloco"
+      [dirty]="panel.dirty()"
+      [asking]="panel.asking()"
+      (dismiss)="panel.requestClose()"
+      (discard)="panel.close()"
+      (keep)="panel.keepEditing()"
+    >
+      @if (contractFailure(); as failure) {
+        <app-error-state
+          [message]="failure.message ?? (failure.fallbackKey | transloco)"
+          [retryLabel]="'common.retry' | transloco"
+          (retry)="reloadContract()"
+        />
+      } @else if (contract(); as contract) {
+        @if (completesDates()) {
+          <app-dates-form
+            [contract]="contract"
+            [saving]="panel.saving()"
+            [failure]="panel.failure()"
+            [blockedReason]="offlineReason()"
+            (input)="panel.edited()"
+            (abandon)="panel.requestClose()"
+            (save)="saveDates(contract, $event)"
+          />
+        } @else {
+          <app-terms-form
+            [initial]="contract.terms"
+            [categories]="categories()"
+            [saving]="panel.saving()"
+            [failure]="panel.failure()"
+            [blockedReason]="offlineReason()"
+            (input)="panel.edited()"
+            (abandon)="panel.requestClose()"
+            (save)="saveTerms(contract, $event)"
+          />
+        }
+      } @else {
+        <app-skeleton class="h-48" />
+      }
+    </app-form-panel>
+  }
+}

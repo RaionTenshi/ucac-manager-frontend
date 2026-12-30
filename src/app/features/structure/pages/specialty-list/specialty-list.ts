@@ -9,6 +9,7 @@ import { ApiFailure } from '@core/http/models/api-failure';
 import { firstFailureOf, reloadAll, valueOf } from '@core/http/services/resource-reading';
 import { NetworkStatus } from '@core/pwa/services/network-status';
 import { toRouteId } from '@core/routing/route-id';
+import { SchoolStructure } from '@core/school-structure/services/school-structure';
 import { Button } from '@shared/ui/atoms/button/button';
 import { Icon } from '@shared/ui/atoms/icon/icon';
 import { SelectInput } from '@shared/ui/atoms/select-input/select-input';
@@ -26,7 +27,6 @@ import { ContentPage } from '@shared/ui/templates/content-page/content-page';
 import { SpecialtyCard } from '../../components/molecules/specialty-card/specialty-card';
 import { SpecialtyForm } from '../../components/organisms/specialty-form/specialty-form';
 import { Specialty, SpecialtyValues } from '../../models/specialty';
-import { DepartmentApi } from '../../services/department-api';
 import { SpecialtyApi } from '../../services/specialty-api';
 
 type SpecialtyPanel =
@@ -56,8 +56,8 @@ type SpecialtyPanel =
   templateUrl: './specialty-list.html',
 })
 export class SpecialtyList {
+  private readonly structure = inject(SchoolStructure);
   private readonly api = inject(SpecialtyApi);
-  private readonly departmentApi = inject(DepartmentApi);
   private readonly account = inject(CurrentAccount);
   private readonly confirmation = inject(Confirmation);
   private readonly transloco = inject(TranslocoService);
@@ -67,12 +67,12 @@ export class SpecialtyList {
   readonly department = input(undefined, { transform: toRouteId });
 
   private readonly specialties = this.api.specialtiesResource();
-  private readonly departments = this.departmentApi.departmentsResource();
+  private readonly departments = this.structure.departmentsResource();
   protected readonly shownDepartmentId = computed(() => {
     const items = valueOf(this.departments)?.items;
     return (items?.find((one) => one.id === this.department()) ?? items?.[0])?.id;
   });
-  private readonly classes = this.departmentApi.classesResource(this.shownDepartmentId);
+  private readonly classes = this.structure.classesResource(this.shownDepartmentId);
   private readonly resources = [this.specialties, this.departments, this.classes];
 
   protected readonly failure = computed(() => firstFailureOf(this.resources));

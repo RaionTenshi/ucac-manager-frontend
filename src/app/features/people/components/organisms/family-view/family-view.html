@@ -1,0 +1,61 @@
+<ul class="flex flex-col gap-3">
+  @for (link of shown(); track link.personId) {
+    <li
+      class="rounded-card bg-surface p-4 shadow-card"
+      [class]="link.mainContact && link.active ? 'border-2 border-primary' : ''"
+    >
+      <div class="flex items-center gap-4">
+        <app-initials-avatar [name]="link | fullName" />
+        <div class="min-w-0 grow">
+          <a appTextLink class="wrap-anywhere" [routerLink]="['/people', link.personId]">{{
+            link | fullName
+          }}</a>
+          <p>{{ kindKeys[link.kind] | transloco }}</p>
+        </div>
+      </div>
+      @if (link.mainContact && link.active) {
+        <app-status-chip class="mt-1 -ml-2" tone="info" icon="star">{{
+          'people.family.mainContact' | transloco
+        }}</app-status-chip>
+      }
+      @if (!link.active) {
+        <app-status-chip class="mt-1 -ml-2" tone="inactive" icon="x">{{
+          'people.family.ended' | transloco
+        }}</app-status-chip>
+      } @else if (editable()) {
+        <div class="mt-3 flex flex-wrap gap-3">
+          <button
+            appButton
+            variant="outline"
+            [attr.aria-label]="'people.family.correctNamed' | transloco: { name: link | fullName }"
+            (click)="correct.emit(link)"
+          >
+            <app-icon name="pencil-simple" size="small" />
+            {{ 'common.edit' | transloco }}
+          </button>
+          <button
+            appButton
+            variant="outline"
+            [attr.aria-label]="'people.family.endNamed' | transloco: { name: link | fullName }"
+            (click)="end.emit(link)"
+          >
+            <app-icon name="x" size="small" />
+            {{ 'people.family.end' | transloco }}
+          </button>
+        </div>
+      }
+    </li>
+  } @empty {
+    <li>
+      <app-empty-state icon="house" [message]="emptyText()" />
+    </li>
+  }
+</ul>
+@if (endedCount() > 0) {
+  <button appButton variant="outline" class="mt-3" (click)="showEnded.set(!showEnded())">
+    {{
+      (showEnded() ? 'people.family.hideEnded' : 'people.family.showEnded')
+        | transloco: { count: endedCount() }
+    }}
+  </button>
+}

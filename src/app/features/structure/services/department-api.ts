@@ -4,51 +4,33 @@ import { map, Observable } from 'rxjs';
 import { API_BASE_URL } from '@core/config/api-base-url';
 import { PAGE_SIZE, toPage } from '@core/http/mappers/page-mapper';
 import { Page } from '@core/http/models/page';
-import { toDepartment, toPromotion, toSchoolClass } from '../mappers/structure-mappers';
-import { Department } from '../models/department';
-import { Promotion } from '../models/promotion';
-import { SchoolClass, SchoolClassValues } from '../models/school-class';
+import {
+  toDepartment,
+  toPromotion,
+  toSchoolClass,
+} from '@core/school-structure/mappers/school-structure-mappers';
+import { Department } from '@core/school-structure/models/department';
+import { Promotion } from '@core/school-structure/models/promotion';
+import { SchoolClass, SchoolClassValues } from '@core/school-structure/models/school-class';
 
 /**
- * Les départements, leurs classes et leurs promotions. Les fonctions `...Resource` s'appellent en
- * créant la page. Quand leur numéro est `undefined`, rien n'est demandé.
+ * Modifie les départements, leurs classes et leurs promotions, et lit ce que seul ce module montre.
+ * Les listes utiles partout sont dans `SchoolStructure`.
  */
 @Service()
 export class DepartmentApi {
   private readonly http = inject(HttpClient);
   private readonly url = `${inject(API_BASE_URL)}/departments`;
 
-  departmentsResource(): HttpResourceRef<Page<Department> | undefined> {
-    return httpResource(() => ({ url: this.url, params: { size: PAGE_SIZE } }), {
-      parse: toPage(toDepartment),
-    });
-  }
-
   departmentResource(id: () => number): HttpResourceRef<Department | undefined> {
     return httpResource(() => `${this.url}/${id()}`, { parse: toDepartment });
-  }
-
-  classesResource(
-    departmentId: () => number | undefined,
-  ): HttpResourceRef<Page<SchoolClass> | undefined> {
-    return httpResource(() => this.listRequest(departmentId(), 'classes', false), {
-      parse: toPage(toSchoolClass),
-    });
-  }
-
-  promotionsResource(
-    departmentId: () => number | undefined,
-  ): HttpResourceRef<Page<Promotion> | undefined> {
-    return httpResource(() => this.listRequest(departmentId(), 'promotions', false), {
-      parse: toPage(toPromotion),
-    });
   }
 
   /** Les classes supprimées, pour lire une année passée. Demande le droit de supprimer. */
   deletedClassesResource(
     departmentId: () => number | undefined,
   ): HttpResourceRef<Page<SchoolClass> | undefined> {
-    return httpResource(() => this.listRequest(departmentId(), 'classes', true), {
+    return httpResource(() => this.deletedList(departmentId(), 'classes'), {
       parse: toPage(toSchoolClass),
     });
   }
@@ -56,7 +38,7 @@ export class DepartmentApi {
   deletedPromotionsResource(
     departmentId: () => number | undefined,
   ): HttpResourceRef<Page<Promotion> | undefined> {
-    return httpResource(() => this.listRequest(departmentId(), 'promotions', true), {
+    return httpResource(() => this.deletedList(departmentId(), 'promotions'), {
       parse: toPage(toPromotion),
     });
   }
@@ -121,13 +103,12 @@ export class DepartmentApi {
       .pipe(map(toPromotion));
   }
 
-  private listRequest(
-    departmentId: number | undefined,
-    list: 'classes' | 'promotions',
-    archived: boolean,
-  ) {
+  private deletedList(departmentId: number | undefined, list: 'classes' | 'promotions') {
     return departmentId === undefined
       ? undefined
-      : { url: `${this.url}/${departmentId}/${list}`, params: { size: PAGE_SIZE, archived } };
+      : {
+          url: `${this.url}/${departmentId}/${list}`,
+          params: { size: PAGE_SIZE, archived: true },
+        };
   }
 }

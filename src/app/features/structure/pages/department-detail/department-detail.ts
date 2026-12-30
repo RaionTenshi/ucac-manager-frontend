@@ -10,6 +10,7 @@ import { ApiFailure } from '@core/http/models/api-failure';
 import { firstFailureOf, reloadAll, valueOf } from '@core/http/services/resource-reading';
 import { NetworkStatus } from '@core/pwa/services/network-status';
 import { toRouteId } from '@core/routing/route-id';
+import { SchoolStructure } from '@core/school-structure/services/school-structure';
 import { Button } from '@shared/ui/atoms/button/button';
 import { Icon } from '@shared/ui/atoms/icon/icon';
 import { SelectInput } from '@shared/ui/atoms/select-input/select-input';
@@ -29,11 +30,10 @@ import { ContentPage } from '@shared/ui/templates/content-page/content-page';
 import { ClassCard } from '../../components/molecules/class-card/class-card';
 import { ClassForm } from '../../components/organisms/class-form/class-form';
 import { NameForm } from '../../components/organisms/name-form/name-form';
-import { Department } from '../../models/department';
-import { SchoolClass, SchoolClassValues } from '../../models/school-class';
+import { Department } from '@core/school-structure/models/department';
+import { SchoolClass, SchoolClassValues } from '@core/school-structure/models/school-class';
 import { ClassOccupant, occupantsOf, unplacedAmong } from '../../services/class-occupants';
 import { DepartmentApi } from '../../services/department-api';
-import { PlacementApi } from '../../services/placement-api';
 
 const LONGEST_DEPARTMENT_NAME = 100;
 const LONGEST_PROMOTION_NAME = 50;
@@ -74,8 +74,8 @@ type DepartmentPanel =
   templateUrl: './department-detail.html',
 })
 export class DepartmentDetail {
+  private readonly structure = inject(SchoolStructure);
   private readonly api = inject(DepartmentApi);
-  private readonly placementApi = inject(PlacementApi);
   private readonly account = inject(CurrentAccount);
   private readonly confirmation = inject(Confirmation);
   private readonly transloco = inject(TranslocoService);
@@ -86,17 +86,15 @@ export class DepartmentDetail {
   readonly year = input(undefined, { transform: toRouteId });
 
   private readonly department = this.api.departmentResource(this.departmentId);
-  private readonly classes = this.api.classesResource(this.departmentId);
-  private readonly promotions = this.api.promotionsResource(this.departmentId);
-  private readonly years = this.placementApi.yearsResource();
+  private readonly classes = this.structure.classesResource(this.departmentId);
+  private readonly promotions = this.structure.promotionsResource(this.departmentId);
+  private readonly years = this.structure.yearsResource();
 
   private readonly chosenYear = computed(() => {
     const years = valueOf(this.years) ?? [];
     return years.find((one) => one.id === this.year()) ?? currentYearOf(years);
   });
-  private readonly placements = this.placementApi.yearPlacementsResource(
-    () => this.chosenYear()?.id,
-  );
+  private readonly placements = this.structure.yearPlacementsResource(() => this.chosenYear()?.id);
 
   protected readonly canDelete = computed(() =>
     this.account.can(PERMISSIONS.deleteStructure, { departmentId: this.departmentId() }),

@@ -13,6 +13,15 @@
 >
   <p class="truncate px-3 py-2 font-title font-semibold text-primary">{{ name() }}</p>
   <div ngMenu #menu="ngMenu" [attr.aria-label]="label()" (itemSelected)="select($event)">
+    <div
+      ngMenuItem
+      class="mb-1 flex min-h-11 cursor-pointer items-center gap-3 border-b border-outline px-3 text-primary focus-visible:outline-2 focus-visible:outline-primary"
+      [value]="recordChoice"
+      [searchTerm]="recordLabel()"
+    >
+      <app-icon name="identification-card" size="small" />
+      {{ recordLabel() }}
+    </div>
     @for (option of languages(); track option.value) {
       <div
         ngMenuItem

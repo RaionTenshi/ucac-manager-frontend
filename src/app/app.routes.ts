@@ -42,6 +42,11 @@ export const routes: Routes = [
           import('@features/structure/structure.routes').then((m) => m.structureRoutes),
       },
       {
+        // Pas de droit ici : chaque page du module dit le sien.
+        path: 'people',
+        loadChildren: () => import('@features/people/people.routes').then((m) => m.peopleRoutes),
+      },
+      {
         path: 'forbidden',
         title: 'forbidden.title',
         loadComponent: () =>

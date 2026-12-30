@@ -1,0 +1,78 @@
+<div class="flex flex-wrap items-start gap-x-6 gap-y-4">
+  <span
+    class="inline-flex size-24 shrink-0 items-center justify-center rounded-full border-2 border-on-primary font-title text-4xl font-bold select-none"
+    aria-hidden="true"
+    >{{ initials() }}</span
+  >
+  <div class="min-w-0 grow basis-60">
+    <p class="flex flex-wrap gap-x-4">
+      @for (situation of person().situations; track situation) {
+        <span class="inline-flex items-center gap-1">
+          <app-icon size="small" [name]="situationIcons[situation]" />
+          {{ situationKeys[situation] | transloco }}
+        </span>
+      }
+    </p>
+    <h1 class="font-title text-4xl font-bold wrap-anywhere lg:text-5xl">
+      {{ person() | fullName }}
+    </h1>
+    @if (matricule(); as text) {
+      <p class="mt-1 font-title text-xl tabular-nums">{{ text }}</p>
+    }
+  </div>
+  <div class="empty:hidden"><ng-content /></div>
+</div>
+<dl class="mt-6 grid gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
+  @if (person().birthDate || person().birthPlace) {
+    <div>
+      <dt>{{ 'people.record.birth' | transloco }}</dt>
+      <dd class="font-semibold wrap-anywhere">
+        {{ person().birthDate | localDate }}
+        @if (person().birthPlace; as place) {
+          {{ 'people.record.birthPlace' | transloco: { place } }}
+        }
+      </dd>
+    </div>
+  }
+  @if (person().sex; as sex) {
+    <div>
+      <dt>{{ 'people.fields.sex' | transloco }}</dt>
+      <dd class="font-semibold">{{ sexKeys[sex] | transloco }}</dd>
+    </div>
+  }
+  @if (nationalities()) {
+    <div>
+      <dt>{{ 'people.fields.nationalities' | transloco }}</dt>
+      <dd class="font-semibold">{{ nationalities() }}</dd>
+    </div>
+  }
+  @for (address of emails(); track address) {
+    <div>
+      <dt>{{ 'people.record.email' | transloco }}</dt>
+      <dd>
+        <a
+          class="inline-flex min-h-11 items-center gap-2 font-semibold wrap-anywhere underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-primary"
+          [href]="'mailto:' + address"
+        >
+          <app-icon name="envelope" size="small" />{{ address }}</a
+        >
+      </dd>
+    </div>
+  }
+  @for (phone of phones(); track phone) {
+    <div>
+      <dt>{{ 'people.record.phone' | transloco }}</dt>
+      <dd>
+        <a
+          class="inline-flex min-h-11 items-center gap-2 font-semibold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-primary"
+          [href]="'tel:' + phone"
+        >
+          <app-icon name="phone" size="small" />{{ phone }}</a
+        >
+      </dd>
+    </div>
+  }
+</dl>
+@if (emails().length === 0 && phones().length === 0) {
+  <p class="mt-3">{{ 'people.record.noContact' | transloco }}</p>
+}

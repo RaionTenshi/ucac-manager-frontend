@@ -2,7 +2,7 @@
 
 30 décembre 2026. Écrit à partir de `docs/api/openapi.json` et du code du backend, commit `e5586d7`.
 
-**Vérifié à nouveau le 30 décembre, commit `8100dac` : B1, B2, B3 et B4 sont faites.** Il reste B5, une correction de texte. Les parties B1 à B4 sont gardées pour mémoire.
+**Vérifié à nouveau le 30 décembre, commit `8100dac` : B1, B2, B3 et B4 sont faites.** B5 est faite aussi, commit `1445e55`. Les détails sont gardés pour mémoire.
 
 ## En bref
 
@@ -12,7 +12,7 @@
 | B2 | Lire tous les placements d'une année en un seul appel | STR-05 | Non | **Fait** |
 | B3 | Corriger un placement fait par erreur | STR-05, GEN-06 | Non | **Fait** |
 | B4 | Dire dans `openapi.json` quels champs des réponses sont toujours présents | QLT-06 | Non | **Fait** pour les objets de ce module |
-| B5 | Dire « supprimé » et non « archivé » dans les messages montrés à l'utilisateur | GEN-08 | Non | **À faire** |
+| B5 | Dire « supprimé » et non « archivé » dans les messages montrés à l'utilisateur | GEN-08 | Non | **Fait** |
 
 Les noms d'adresses ci-dessous sont des **propositions**. Le frontend suivra ceux de `openapi.json`.
 

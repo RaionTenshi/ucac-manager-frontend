@@ -1,8 +1,8 @@
 # Plan du module USR : personnes et contrats
 
-30 décembre 2026. Écrit à partir de `docs/api/openapi.json` et du code du backend, commit `8100dac`.
+30 décembre 2026. Écrit à partir de `docs/api/openapi.json` et du code du backend. Revu le même jour avec le commit `1445e55`.
 
-**Statut : en attente de ton approbation.** Aucun code n'est écrit avant.
+**Statut : approuvé le 30 décembre 2026, avec les quatre réponses recommandées. Les 11 étapes sont faites.**
 
 Statut des étapes : ☐ à faire · ☑ fait
 
@@ -11,7 +11,7 @@ Statut des étapes : ☐ à faire · ☑ fait
 - **Ce que fait le module** : retrouver une personne, voir sa vie à l'école sur une seule fiche, et gérer les étudiants, le personnel, leurs contrats et les parents.
 - **Pour qui** : aujourd'hui, seul l'Administrateur a tous les droits du module. Un autre rôle pourra les recevoir sans changer le code.
 - **Vraies données** (comptées, sans lire de fiche) : 1 757 personnes, dont 655 étudiants, 80 contrats et 1 021 parents. Beaucoup de dossiers ont des trous : une page sert à les remplir.
-- **Backend** : tout le module peut démarrer. Sept demandes l'améliorent (`BACKEND_REQUEST.md`) ; une seule laisse un vrai manque, la liste des enfants d'un parent (B1).
+- **Backend** : tout ce dont le module a besoin existe. Les sept demandes (`BACKEND_REQUEST.md`) sont faites.
 
 ## 2. Exigences
 
@@ -69,9 +69,9 @@ Aucune de ces pages n'existe dans les maquettes : **toutes sont nouvelles**, des
 
 - **Élément principal** : une grande zone de recherche. Dessous, un choix « Étudiants », « Personnel » ou « Tout le monde » (c'est là qu'on trouve les parents), selon les droits.
 - **Barre en parts** : pour le personnel, contrats en cours, à venir et terminés ; pour les étudiants, actuels et anciens. Appuyer sur une part filtre la liste.
-- **Filtre par promotion** pour les étudiants.
+- **Filtres** : par promotion pour les étudiants, par type de contrat pour le personnel.
 - **Bloc « Contrats qui finissent bientôt »** (30 jours, valeur du backend), seulement s'il y en a.
-- **Téléphone** : une carte par personne (initiales, nom, état, matricule ou email). **Grand écran** : un tableau avec les mêmes éléments.
+- **Téléphone** : une carte par personne (initiales, nom, état, promotion ou contrat). **Grand écran** : un tableau avec les mêmes éléments.
 - **Pages de 50 lignes**, avec « Précédent » et « Suivant ». Les filtres et la page sont dans l'adresse, **jamais le nom cherché** : une adresse reste dans l'historique du navigateur.
 - **Vide** : « Personne ne correspond », avec un bouton pour effacer les filtres.
 
@@ -80,7 +80,7 @@ Aucune de ces pages n'existe dans les maquettes : **toutes sont nouvelles**, des
 - **En-tête** façon album de l'école : initiales, nom en très grand, situations (étudiant, personnel, parent), matricule, coordonnées. Bouton « Modifier ».
 - **Élément principal, la frise de vie** : inscriptions par année et classe, départs, retours, débuts et fins de contrat, du plus récent au plus ancien.
 - **Contrats** : une barre par contrat sur une ligne de temps. Le permanent s'efface vers la droite, car il n'a pas de fin. Une fin proche passe en « attention », avec une icône et un mot. Une date inconnue est écrite « date à compléter », jamais devinée.
-- **Famille** : l'étudiant au centre, ses parents autour, le contact principal marqué. Les liens terminés sont visibles sur demande.
+- **Famille** : l'étudiant au centre, ses parents autour, le contact principal marqué. Pour un parent, la même vue montre ses enfants. Les liens terminés sont visibles sur demande.
 - **Compétences** : diplômes et domaines d'expertise, pour le personnel.
 - **Téléphone** : tout se suit de haut en bas, et la ligne de temps devient une pile de cartes. **Grand écran** : la frise à gauche, le reste à droite.
 - Chaque partie a son propre chargement, sa propre erreur, et disparaît si la personne n'a pas le droit de la voir.
@@ -91,7 +91,7 @@ Aucune de ces pages n'existe dans les maquettes : **toutes sont nouvelles**, des
 | Nouveau contrat ou renouveler | Le type choisit les champs. Renouveler propose le lendemain de l'ancien contrat et reprend ses conditions, sauf les valeurs manquantes |
 | Conditions du vacataire | Catégorie, fonction, tarif |
 | Compléter les dates | Seulement pour un ancien contrat. Une date déjà connue est affichée, mais bloquée |
-| Terminer le contrat | On choisit le dernier jour. Une **liste de contrôle** montre les séances qui bloquent. Le bouton reste fermé tant qu'il en reste. Puis un motif, et une confirmation qui dit ce qui s'arrête |
+| Terminer le contrat | On choisit le dernier jour. Une **liste de contrôle** montre les séances qui bloquent : activité, jour et horaire. Le bouton reste fermé tant qu'il en reste. Puis un motif, et une confirmation qui dit ce qui s'arrête |
 | Ajouter un parent | Chercher une personne existante **d'abord**, sinon en créer une. Père et mère disparaissent des choix s'ils sont déjà pris |
 | Corriger ou retirer un parent | Retirer le contact principal oblige à en choisir un autre. L'app prévient que ce parent ne verra plus rien de l'étudiant |
 | Diplômes, domaines d'expertise | Cases à cocher, avec un détail libre par domaine |
@@ -100,7 +100,7 @@ Aucune de ces pages n'existe dans les maquettes : **toutes sont nouvelles**, des
 
 - Une page en deux temps, avec un résumé avant l'envoi : **1.** la personne, nouvelle ou existante ; **2.** la promotion, l'année et le site (étudiant), ou le contrat (personnel).
 - **Doublon probable** : l'app montre la ou les fiches trouvées et propose « Utiliser cette fiche » ou « C'est une autre personne ».
-- P4 fait deux appels, la personne puis le contrat. Si le second échoue, l'app dit que la personne est créée et ne renvoie que le contrat (demande B2).
+- P4 envoie la personne et son contrat en un seul appel : si l'un est refusé, rien n'est créé.
 
 ### P5 : Import Excel
 
@@ -127,7 +127,7 @@ Comme au module 1 : squelette de la vraie forme, vide avec l'action à faire, er
 - P1 → P2, P3, P4. P6 → P2. Après une création, on arrive sur la fiche.
 - **Accueil** : un raccourci « Personnes ».
 - **Menu du profil** : « Ma fiche » (Q1).
-- Depuis une fiche, un parent est un lien vers sa propre fiche.
+- Depuis une fiche, un parent ou un enfant est un lien vers sa propre fiche.
 
 ## 5. Composants
 
@@ -163,23 +163,25 @@ Comme au module 1 : squelette de la vraie forme, vide avec l'action à faire, er
 | Personnes | `GET /persons`, `POST /persons`, `GET` et `PUT /persons/{id}`, `GET /nationalities` |
 | Étudiants | `GET` et `POST /students`, `GET /students/{id}`, `PUT /students/{id}/matricule`, `GET /students/{id}/progressions` |
 | Import | `POST /imports/students` |
-| Personnel et contrats | `GET /staff`, `GET` et `POST /persons/{id}/contracts`, `PUT /contracts/{id}/vacataire-terms`, `PUT /contracts/{id}/dates`, `GET /contracts/{id}/blocking-sessions`, `POST /contracts/{id}/terminate`, `GET /contracts/ending`, `GET /vacataire-categories` |
+| Personnel et contrats | `GET` et `POST /staff`, `GET` et `POST /persons/{id}/contracts`, `PUT /contracts/{id}/vacataire-terms`, `PUT /contracts/{id}/dates`, `GET /contracts/{id}/blocking-sessions`, `POST /contracts/{id}/terminate`, `GET /contracts/ending`, `GET /vacataire-categories` |
 | Compétences | `GET` et `PUT /persons/{id}/qualifications`, `GET` et `PUT /persons/{id}/expertise-areas`, `GET /qualifications`, `GET /expertise-areas` |
-| Parents | `GET` et `POST /students/{id}/parents`, `PUT /students/{id}/parents/{parentId}`, `POST .../end` |
+| Parents | `GET` et `POST /students/{id}/parents`, `PUT /students/{id}/parents/{parentId}`, `POST .../end`, `GET /persons/{id}/children` |
 | À compléter | `GET /data-completion/students`, `GET /data-completion/contracts` |
 | Déjà lus au module 1 | Années, départements, promotions, placements, sites |
 
-**Manque** (détails dans `BACKEND_REQUEST.md`) :
+**Rien ne manque.** Les sept demandes de `BACKEND_REQUEST.md` sont faites (commit `1445e55`) :
 
-| N° | Demande | En attendant |
+| N° | Ce que le backend a ajouté | Ce que cela change ici |
 |---|---|---|
-| B1 | Les enfants d'un parent | La fiche d'un parent ne montre que son identité |
-| B2 | Créer une personne et son premier contrat en un seul appel | Deux appels, avec reprise du second |
-| B3 | Nom, horaire et état des séances qui bloquent | Jour et nombre d'heures seulement |
-| B4 | Promotion et classe dans la liste des étudiants | Le filtre par promotion |
-| B5 | Type et fin du contrat dans la liste du personnel | Visibles sur la fiche |
-| B6 | Situations dans la liste des personnes | Visibles sur la fiche |
-| B7 | Champs toujours présents, dans les réponses du module | L'app accepte qu'un champ manque |
+| B1 | `GET /persons/{id}/children` | La fiche d'un parent montre ses enfants |
+| B2 | `POST /staff` : personne et contrat ensemble | P4 fait un seul appel : tout est créé, ou rien |
+| B3 | Activité, horaire et état des séances qui bloquent. Une séance annulée ou non tenue ne bloque plus | La liste de contrôle nomme chaque séance |
+| B4 | Promotion, classe et résultat dans la liste des étudiants | Visibles dans l'annuaire |
+| B5 | Type et fin du contrat dans la liste du personnel, et filtre par type | Visibles dans l'annuaire, avec un filtre |
+| B6 | Situations dans la liste des personnes | On choisit la bonne personne plus facilement |
+| B7 | Champs toujours présents, et ceux qui peuvent être vides | L'app vérifie chaque réponse strictement |
+
+**Attention** : le nom et le prénom peuvent être vides dans les anciennes données. L'app affiche alors « Nom à compléter ».
 
 **Attention** : 190 nationalités pour 100 lignes par appel. L'app lit toutes les pages, sinon la moitié manquerait.
 
@@ -235,19 +237,29 @@ Chaque étape fonctionne et peut être relue seule.
 
 | | Étape | Résultat visible |
 |---|---|---|
-| ☐ 1 | **Préparation** : lecture de la structure dans `core`, droits, entrée du menu, modèles et vérification des réponses | L'app marche comme avant, « Personnes » apparaît |
-| ☐ 2 | **P1 Annuaire** : recherche, filtres, pagination, tableau et cartes | On retrouve une personne |
-| ☐ 3 | **P2 Fiche** : en-tête, frise de vie, modification de l'identité, « Ma fiche » | L'histoire d'une personne |
-| ☐ 4 | **Contrats** sur P2 : ligne de temps, créer, renouveler, conditions, dates | Deux contrats qui se suivent |
-| ☐ 5 | **Terminer un contrat** : liste de contrôle | Refus avec les séances, puis réussite |
-| ☐ 6 | **Famille et compétences** sur P2 | Un contact principal remplacé |
-| ☐ 7 | **P3 et P4** : créer un étudiant, un membre du personnel, doublons | Une arrivée complète |
-| ☐ 8 | **P5 Import Excel** | 2 erreurs affichées, puis un fichier accepté |
-| ☐ 9 | **P6 Dossiers à compléter** | Les nombres baissent |
-| ☐ 10 | **Contrôles finaux** : lint, tests, build, 360 px, clavier, deux langues, faux serveur | Tout passe |
-| ☐ 11 | **`LEARNED_CONCEPT.md`** du module | Tu peux expliquer ton code |
+| ☑ 1 | **Préparation** : lecture de la structure dans `core`, droits, entrée du menu, modèles et vérification des réponses | L'app marche comme avant, « Personnes » apparaît |
+| ☑ 2 | **P1 Annuaire** : recherche, filtres, pagination, tableau et cartes | On retrouve une personne |
+| ☑ 3 | **P2 Fiche** : en-tête, frise de vie, modification de l'identité, « Ma fiche » | L'histoire d'une personne |
+| ☑ 4 | **Contrats** sur P2 : ligne de temps, créer, renouveler, conditions, dates | Deux contrats qui se suivent |
+| ☑ 5 | **Terminer un contrat** : liste de contrôle | Refus avec les séances, puis réussite |
+| ☑ 6 | **Famille et compétences** sur P2 | Un contact principal remplacé |
+| ☑ 7 | **P3 et P4** : créer un étudiant, un membre du personnel, doublons | Une arrivée complète |
+| ☑ 8 | **P5 Import Excel** | 2 erreurs affichées, puis un fichier accepté |
+| ☑ 9 | **P6 Dossiers à compléter** | Les nombres baissent |
+| ☑ 10 | **Contrôles finaux** : lint, tests, build, 360 px, clavier, deux langues, faux serveur | Tout passe |
+| ☑ 11 | **`LEARNED_CONCEPT.md`** du module | Tu peux expliquer ton code |
 
 Les essais se feront avec des données inventées : l'import et les contrats écrivent pour de bon, et l'API ne permet pas de les effacer.
+
+### Ce qui a changé pendant le travail
+
+| Changement | Pourquoi |
+|---|---|
+| « Anciens » (P1) montre un nombre, mais ne filtre pas | L'API ne sait donner que les étudiants actuels, ou tous. Demande B8, facultative |
+| La liste de contrôle est une molécule, pas un organisme | Elle est utilisée dans un formulaire, qui est déjà un organisme |
+| Nouvelle molécule : les étapes 1, 2, 3 | Se situer dans P3 et P4 |
+| Nouvel atome : un lien qui a l'aspect d'un bouton | « Nouvel étudiant » ouvre une page : c'est un lien |
+| Nouvelle directive : le focus va sur le titre de l'étape | Au clavier, on ne perd plus sa place |
 
 ## 12. Questions pour le développeur
 

@@ -1,0 +1,16 @@
+<a
+  class="flex h-full items-center gap-4 rounded-card bg-surface p-4 text-content shadow-card transition-shadow hover:shadow-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none"
+  [routerLink]="['/people', personId()]"
+>
+  <app-initials-avatar [name]="name()" />
+  <span class="min-w-0 grow">
+    <span class="block font-title text-lg font-semibold wrap-anywhere text-primary">{{
+      name()
+    }}</span>
+    @if (detail(); as text) {
+      <span class="block wrap-anywhere text-content-muted">{{ text }}</span>
+    }
+    <span class="-ml-2 flex flex-wrap empty:hidden"><ng-content /></span>
+  </span>
+  <app-icon class="text-primary" name="caret-right" size="small" />
+</a>

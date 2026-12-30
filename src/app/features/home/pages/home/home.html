@@ -1,0 +1,50 @@
+<app-content-page
+  [title]="'home.greeting' | transloco: { name: firstName() }"
+  [subtitle]="'home.question' | transloco"
+>
+  @if (openYear(); as year) {
+    <section class="rounded-card bg-primary p-6 text-on-primary shadow-card lg:p-8">
+      <h2 class="text-lg">{{ 'home.openYear' | transloco }}</h2>
+      <p class="font-title text-5xl font-bold">{{ year.name }}</p>
+      <app-progress-bar
+        class="mt-6"
+        [value]="year.progress.day"
+        [max]="year.progress.totalDays"
+        [label]="'home.progress' | transloco"
+        [valueText]="
+          'home.day' | transloco: { day: year.progress.day, total: year.progress.totalDays }
+        "
+      />
+      <p class="mt-2 font-title tabular-nums">
+        {{ 'home.day' | transloco: { day: year.progress.day, total: year.progress.totalDays } }}
+      </p>
+      <p>
+        {{
+          'home.dates'
+            | transloco: { start: year.startDate | localDate, end: year.endDate | localDate }
+        }}
+      </p>
+    </section>
+  } @else if (failure(); as failure) {
+    <app-error-state
+      [message]="failure.message ?? (failure.fallbackKey | transloco)"
+      [retryLabel]="'common.retry' | transloco"
+      (retry)="reload()"
+    />
+  } @else if (loaded()) {
+    <app-empty-state icon="clock" [message]="'home.noOpenYear' | transloco" />
+  } @else {
+    <app-skeleton class="h-52" />
+  }
+  @if (canViewStructure()) {
+    <h2 class="mt-8 mb-3 font-title text-2xl font-semibold">{{ 'home.shortcuts' | transloco }}</h2>
+    <div class="grid gap-4 md:grid-cols-2">
+      <app-shortcut-card
+        icon="tree-structure"
+        link="/structure"
+        [label]="'navigation.structure' | transloco"
+        [description]="'home.structure' | transloco"
+      />
+    </div>
+  }
+</app-content-page>

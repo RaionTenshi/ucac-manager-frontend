@@ -1,3 +1,31 @@
-
-
+@if (updateState() !== 'none') {
+  <app-notice-banner
+    icon="arrow-clockwise"
+    [message]="(updateState() === 'ready' ? 'update.ready' : 'update.broken') | transloco"
+  >
+    <button appButton (click)="useNewVersion()">{{ 'update.reload' | transloco }}</button>
+  </app-notice-banner>
+}
+@if (!online()) {
+  <app-notice-banner icon="wifi-slash" [message]="'offline.banner' | transloco" />
+}
+@switch (accountStatus()) {
+  @case ('loading') {
+    <p class="p-10 text-center text-lg" role="status">{{ 'account.loading' | transloco }}</p>
+  }
+  @case ('unreachable') {
+    <app-error-state
+      [message]="problem().message ?? (problem().key | transloco)"
+      [retryLabel]="'common.retry' | transloco"
+      (retry)="retry()"
+    />
+  }
+  @case ('failed') {
+    <app-error-state
+      [message]="problem().message ?? (problem().key | transloco)"
+      [retryLabel]="'common.retry' | transloco"
+      (retry)="retry()"
+    />
+  }
+}
 <router-outlet />

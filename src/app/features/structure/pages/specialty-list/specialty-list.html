@@ -1,0 +1,174 @@
+@if (failure(); as failure) {
+  <app-error-state
+    [message]="failure.message ?? (failure.fallbackKey | transloco)"
+    [retryLabel]="'common.retry' | transloco"
+    (retry)="reload()"
+  />
+} @else if (view(); as view) {
+  <app-content-page
+    [title]="'structure.specialties' | transloco"
+    [subtitle]="'structure.specialtyQuestion' | transloco"
+  >
+    <app-breadcrumb
+      [label]="'navigation.breadcrumb' | transloco"
+      [parents]="[{ label: 'structure.title' | transloco, link: '/structure' }]"
+      [current]="'structure.specialties' | transloco"
+    />
+    @if (canCreate()) {
+      <button actions appButton (click)="panel.open({ kind: 'new' })">
+        <app-icon name="plus" size="small" />
+        {{ 'structure.newSpecialty' | transloco }}
+      </button>
+    }
+    @if (view.departments.length > 1) {
+      <app-form-field class="mb-6 block max-w-80" [label]="'structure.department' | transloco">
+        <select appSelectInput (change)="chooseDepartment($event)">
+          @for (one of view.departments; track one.id) {
+            <option [value]="one.id" [selected]="one.id === shownDepartmentId()">
+              {{ one.name }}
+            </option>
+          }
+        </select>
+      </app-form-field>
+    }
+    @if (steps(); as steps) {
+      @if (steps.length > 0) {
+        <app-level-path
+          markIcon="graduation-cap"
+          [label]="'structure.path' | transloco"
+          [steps]="steps"
+        />
+      } @else {
+        <p class="text-content-muted">{{ 'structure.noClass' | transloco }}</p>
+      }
+    } @else {
+      <app-skeleton class="h-64" />
+    }
+
+    <h2 class="mt-10 mb-3 font-title text-2xl font-semibold">
+      {{ 'structure.existingSpecialties' | transloco }}
+    </h2>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      @for (specialty of view.specialties.items; track specialty.id) {
+        <app-specialty-card [specialty]="specialty">
+          @if (canUpdate()) {
+            <button
+              appButton
+              variant="outline"
+              [attr.aria-label]="'common.editNamed' | transloco: { name: specialty.name }"
+              (click)="panel.open({ kind: 'edit', specialty })"
+            >
+              <app-icon name="pencil-simple" size="small" />
+              {{ 'common.edit' | transloco }}
+            </button>
+          }
+          @if (canDelete()) {
+            <button
+              appButton
+              variant="danger"
+              [attr.aria-label]="'common.deleteNamed' | transloco: { name: specialty.name }"
+              (click)="panel.open({ kind: 'delete', specialty })"
+            >
+              <app-icon name="trash" size="small" />
+              {{ 'common.delete' | transloco }}
+            </button>
+          }
+        </app-specialty-card>
+      } @empty {
+        <app-empty-state
+          class="col-span-full"
+          icon="graduation-cap"
+          [message]="'structure.noSpecialty' | transloco"
+        />
+      }
+    </div>
+    @if (view.specialties.total > view.specialties.items.length) {
+      <p class="mt-4 text-content-muted">
+        {{
+          'common.partial'
+            | transloco: { shown: view.specialties.items.length, total: view.specialties.total }
+        }}
+      </p>
+    }
+  </app-content-page>
+} @else {
+  <div class="mx-auto max-w-6xl p-4 lg:p-8">
+    <app-skeleton class="h-64" />
+    <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <app-skeleton class="h-36" />
+      <app-skeleton class="h-36" />
+      <app-skeleton class="h-36" />
+    </div>
+  </div>
+}
+
+@if (panel.current(); as open) {
+  @switch (open.kind) {
+    @case ('new') {
+      <app-form-panel
+        [heading]="'structure.newSpecialty' | transloco"
+        [closeLabel]="'common.close' | transloco"
+        [question]="'forms.discardQuestion' | transloco"
+        [discardLabel]="'forms.discard' | transloco"
+        [keepLabel]="'forms.keep' | transloco"
+        [dirty]="panel.dirty()"
+        [asking]="panel.asking()"
+        (dismiss)="panel.requestClose()"
+        (discard)="panel.close()"
+        (keep)="panel.keepEditing()"
+      >
+        <app-specialty-form
+          [saving]="panel.saving()"
+          [failure]="panel.failure()"
+          [blockedReason]="online() ? null : ('offline.action' | transloco)"
+          (input)="panel.edited()"
+          (abandon)="panel.requestClose()"
+          (save)="create($event)"
+        />
+      </app-form-panel>
+    }
+    @case ('edit') {
+      <app-form-panel
+        [heading]="'common.editNamed' | transloco: { name: open.specialty.name }"
+        [closeLabel]="'common.close' | transloco"
+        [question]="'forms.discardQuestion' | transloco"
+        [discardLabel]="'forms.discard' | transloco"
+        [keepLabel]="'forms.keep' | transloco"
+        [dirty]="panel.dirty()"
+        [asking]="panel.asking()"
+        (dismiss)="panel.requestClose()"
+        (discard)="panel.close()"
+        (keep)="panel.keepEditing()"
+      >
+        <app-specialty-form
+          [initial]="open.specialty"
+          [saving]="panel.saving()"
+          [failure]="panel.failure()"
+          [blockedReason]="online() ? null : ('offline.action' | transloco)"
+          (input)="panel.edited()"
+          (abandon)="panel.requestClose()"
+          (save)="update(open.specialty, $event)"
+        />
+      </app-form-panel>
+    }
+    @case ('delete') {
+      <app-confirm-dialog
+        [heading]="'structure.confirm.specialty' | transloco: { name: open.specialty.name }"
+        [message]="'structure.confirm.message' | transloco"
+        [confirmLabel]="'common.delete' | transloco"
+        [cancelLabel]="'common.cancel' | transloco"
+        [pending]="panel.saving()"
+        [blockedReason]="online() ? null : ('offline.action' | transloco)"
+        (dismiss)="panel.requestClose()"
+        (accept)="delete(open.specialty)"
+      >
+        @if (panel.failure(); as refusal) {
+          <app-rule-notice
+            [message]="refusal.message ?? (refusal.fallbackKey | transloco)"
+            [details]="refusal.details"
+          />
+        }
+      </app-confirm-dialog>
+    }
+  }
+}

@@ -1,0 +1,115 @@
+<div class="lg:flex lg:items-start">
+  <div class="rounded-card bg-primary p-5 text-on-primary shadow-card lg:w-48 lg:shrink-0">
+    <p class="font-title text-3xl font-bold">Ucac-Icam</p>
+    <p>
+      {{
+        yearName()
+          ? ('structure.yearNamed' | transloco: { year: yearName() })
+          : ('structure.noYear' | transloco)
+      }}
+    </p>
+  </div>
+  <div class="ml-5 min-w-0 grow border-l border-outline pt-4 lg:mt-8 lg:ml-0 lg:pt-0">
+    <section class="relative pb-8 pl-5 lg:pl-8">
+      <span
+        class="absolute top-4 left-0 w-4 border-t border-outline lg:w-6"
+        aria-hidden="true"
+      ></span>
+      <h2 class="font-title text-2xl font-semibold">{{ 'structure.departments' | transloco }}</h2>
+      <ul class="mt-3 flex flex-col gap-3">
+        @for (department of departments(); track department.id) {
+          @let opened = department.id === openDepartmentId();
+          <li>
+            <button
+              type="button"
+              class="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-control bg-surface px-3 text-left font-title text-xl font-semibold text-primary shadow-card transition-shadow hover:shadow-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none"
+              [attr.aria-expanded]="opened"
+              (click)="openDepartment.emit(department.id)"
+            >
+              <app-icon size="small" [name]="opened ? 'caret-down' : 'caret-right'" />
+              {{ department.name }}
+            </button>
+            @if (opened) {
+              <div class="mt-2 ml-5 border-l border-outline pl-4">
+                <a appTextLink [routerLink]="['/structure/departments', department.id]">
+                  {{ 'structure.openDepartment' | transloco: { name: department.name } }}
+                </a>
+                @if (occupants(); as occupants) {
+                  <ul class="mt-2 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                    @for (occupant of occupants; track occupant.schoolClass.id) {
+                      <li>
+                        <app-class-card
+                          class="h-full"
+                          [schoolClass]="occupant.schoolClass"
+                          [promotionName]="occupant.promotion?.name ?? null"
+                        />
+                      </li>
+                    } @empty {
+                      <li class="text-content-muted">{{ 'structure.noClass' | transloco }}</li>
+                    }
+                  </ul>
+                } @else {
+                  <div class="mt-2 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                    <app-skeleton class="h-24" />
+                    <app-skeleton class="h-24" />
+                    <app-skeleton class="h-24" />
+                  </div>
+                }
+              </div>
+            }
+          </li>
+        } @empty {
+          <li class="text-content-muted">{{ 'structure.noDepartment' | transloco }}</li>
+        }
+      </ul>
+    </section>
+    <section class="relative pl-5 lg:pl-8">
+      <span
+        class="absolute top-4 left-0 w-4 border-t border-outline lg:w-6"
+        aria-hidden="true"
+      ></span>
+      <h2 class="font-title text-2xl font-semibold">{{ 'structure.sites' | transloco }}</h2>
+      <ul class="mt-3 flex flex-col gap-3">
+        @for (site of sites(); track site.id) {
+          @let opened = site.id === openSiteId();
+          <li>
+            <button
+              type="button"
+              class="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-control bg-surface px-3 text-left font-title text-xl font-semibold text-primary shadow-card transition-shadow hover:shadow-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none"
+              [attr.aria-expanded]="opened"
+              (click)="openSite.emit(site.id)"
+            >
+              <app-icon size="small" [name]="opened ? 'caret-down' : 'caret-right'" />
+              {{ site.name }}
+            </button>
+            @if (opened) {
+              <div class="mt-2 ml-5 border-l border-outline pl-4">
+                <a appTextLink [routerLink]="['/structure/sites', site.id]">
+                  {{ 'structure.openSite' | transloco: { name: site.name } }}
+                </a>
+                @if (buildings(); as buildings) {
+                  <ul class="mt-2 flex flex-wrap gap-3">
+                    @for (building of buildings; track building.id) {
+                      <li
+                        class="flex min-h-11 items-center gap-2 rounded-card bg-surface px-4 py-2 shadow-card"
+                      >
+                        <app-icon class="text-primary" name="building-office" size="small" />
+                        {{ building.name }}
+                      </li>
+                    } @empty {
+                      <li class="text-content-muted">{{ 'structure.noBuilding' | transloco }}</li>
+                    }
+                  </ul>
+                } @else {
+                  <app-skeleton class="mt-2 h-11 w-48" />
+                }
+              </div>
+            }
+          </li>
+        } @empty {
+          <li class="text-content-muted">{{ 'structure.noSite' | transloco }}</li>
+        }
+      </ul>
+    </section>
+  </div>
+</div>

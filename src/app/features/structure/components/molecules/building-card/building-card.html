@@ -1,0 +1,16 @@
+<h3 class="font-title text-2xl font-semibold break-words text-primary">{{ building().name }}</h3>
+<app-scale-circle
+  class="mx-auto w-48"
+  [radiusMeters]="building().signingRadiusMeters"
+  [largestRadiusMeters]="largestRadius()"
+  [label]="'structure.radius' | transloco: { meters: building().signingRadiusMeters }"
+/>
+<p class="font-title text-lg font-semibold">
+  {{ 'structure.radius' | transloco: { meters: (building().signingRadiusMeters | localNumber) } }}
+</p>
+<p class="flex items-center gap-2 text-content-muted">
+  <app-icon name="map-pin" size="small" />
+  {{ building().latitude | localNumber: positionDecimals }} ;
+  {{ building().longitude | localNumber: positionDecimals }}
+</p>
+<div class="flex flex-wrap gap-2 empty:hidden"><ng-content /></div>

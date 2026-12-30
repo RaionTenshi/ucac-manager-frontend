@@ -1,0 +1,20 @@
+<div class="flex items-start justify-between gap-3">
+  <div class="min-w-0">
+    <h3 class="font-title text-2xl font-bold break-words text-primary">{{ schoolClass().name }}</h3>
+    <p class="text-content-muted">
+      {{
+        'structure.levelAndCycle'
+          | transloco: { level: schoolClass().level, cycle: schoolClass().cycle }
+      }}
+    </p>
+  </div>
+  <p class="text-right font-semibold">
+    {{ promotionName() ?? ('structure.noPromotion' | transloco) }}
+  </p>
+</div>
+@if (schoolClass().hasSpecialties) {
+  <app-status-chip class="mt-2 -ml-2" tone="info" icon="graduation-cap">{{
+    'structure.withSpecialties' | transloco
+  }}</app-status-chip>
+}
+<div class="mt-3 flex flex-wrap gap-2 empty:hidden"><ng-content /></div>

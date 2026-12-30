@@ -1,0 +1,51 @@
+<p class="px-4 py-5 text-center font-title text-2xl">{{ appName() }}</p>
+<nav class="mt-6" [attr.aria-label]="label()">
+  <ul class="flex flex-col gap-2">
+    @for (item of items(); track item.link) {
+      <li>
+        @if (item.children.length > 0) {
+          <details routerLinkActive #section="routerLinkActive" [open]="section.isActive">
+            <summary
+              class="group flex min-h-12 cursor-pointer list-none items-center gap-3 px-4 text-lg focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-on-primary"
+            >
+              <app-icon [name]="item.icon" />
+              <span class="grow">{{ item.label }}</span>
+              <app-icon name="caret-down" size="small" />
+            </summary>
+            <ul class="bg-secondary text-on-secondary">
+              @for (child of item.children; track child.link) {
+                <li>
+                  <a
+                    class="flex min-h-11 items-center pr-4 pl-13 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-current"
+                    routerLinkActive
+                    #active="routerLinkActive"
+                    ariaCurrentWhenActive="page"
+                    [class]="active.isActive ? 'bg-background text-primary' : ''"
+                    [routerLink]="child.link"
+                    [routerLinkActiveOptions]="{ exact: child.exact }"
+                    (click)="follow.emit()"
+                    >{{ child.label }}</a
+                  >
+                </li>
+              }
+            </ul>
+          </details>
+        } @else {
+          <a
+            class="flex min-h-12 items-center gap-3 px-4 text-lg focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-current"
+            routerLinkActive
+            #active="routerLinkActive"
+            ariaCurrentWhenActive="page"
+            [class]="active.isActive ? 'bg-background text-primary' : ''"
+            [routerLink]="item.link"
+            [routerLinkActiveOptions]="{ exact: item.exact }"
+            (click)="follow.emit()"
+          >
+            <app-icon [name]="item.icon" />
+            {{ item.label }}
+          </a>
+        }
+      </li>
+    }
+  </ul>
+</nav>

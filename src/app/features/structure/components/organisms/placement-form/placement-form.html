@@ -1,0 +1,52 @@
+<form novalidate class="flex flex-col gap-4" (submit)="send($event)">
+  <app-form-field required [label]="'structure.fields.year' | transloco">
+    <select appSelectInput [formField]="fields.yearId" (change)="changeYear()">
+      @for (year of years(); track year.id) {
+        <option [value]="year.id">{{ year.name }}</option>
+      }
+    </select>
+  </app-form-field>
+  <app-form-field
+    required
+    [label]="'structure.fields.class' | transloco"
+    [hint]="levelImposed() ? ('structure.hints.levelImposed' | transloco) : null"
+    [error]="fields.classId() | fieldError"
+  >
+    <select appSelectInput [formField]="fields.classId">
+      <option value="">
+        {{ (options() ? 'structure.chooseClass' : 'common.loading') | transloco }}
+      </option>
+      @for (option of options() ?? []; track option.id) {
+        <option [value]="option.id" [disabled]="option.obstacle !== null">
+          @switch (option.obstacle) {
+            @case ('level') {
+              {{ 'structure.obstacle.level' | transloco: { name: option.name } }}
+            }
+            @case ('occupied') {
+              {{
+                'structure.obstacle.occupied'
+                  | transloco: { name: option.name, promotion: option.occupant }
+              }}
+            }
+            @default {
+              {{ option.name }}
+            }
+          }
+        </option>
+      }
+    </select>
+  </app-form-field>
+  @if (failure(); as refusal) {
+    <app-rule-notice
+      [message]="refusal.message ?? (refusal.fallbackKey | transloco)"
+      [details]="refusal.details"
+    />
+  }
+  <app-form-footer
+    [submitLabel]="'common.save' | transloco"
+    [cancelLabel]="'common.cancel' | transloco"
+    [saving]="saving()"
+    [blockedReason]="blockedReason()"
+    (abandon)="abandon.emit()"
+  />
+</form>

@@ -1,0 +1,11 @@
+<nav [attr.aria-label]="label()">
+  <ol class="flex flex-wrap items-center gap-x-1">
+    @for (parent of parents(); track parent.link) {
+      <li class="flex items-center gap-1">
+        <a appTextLink [routerLink]="parent.link">{{ parent.label }}</a>
+        <app-icon class="text-content-muted" name="caret-right" size="small" />
+      </li>
+    }
+    <li class="text-content-muted" aria-current="page">{{ current() }}</li>
+  </ol>
+</nav>

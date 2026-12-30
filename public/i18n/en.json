@@ -1,1 +1,209 @@
-{}
+{
+  "account": {
+    "login": "Log in",
+    "logout": "Log out",
+    "loading": "Logging in…",
+    "unreachable": "The login service does not answer. Check your connection, then try again."
+  },
+  "accountDisabled": {
+    "title": "Inactive account",
+    "message": "Your account is not active in the app.",
+    "help": "Contact the school's administration."
+  },
+  "common": {
+    "retry": "Try again",
+    "close": "Close",
+    "save": "Save",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "editNamed": "Edit {{name}}",
+    "rename": "Rename",
+    "delete": "Delete",
+    "deleteNamed": "Delete {{name}}",
+    "loading": "Loading…",
+    "partial": "Only the first {{shown}} items out of {{total}} are shown."
+  },
+  "errors": {
+    "offline": "The server does not answer. Check your connection, then try again.",
+    "timeout": "The server is taking too long to answer. Try again in a moment.",
+    "unexpected": "An unexpected error occurred. Try again in a moment."
+  },
+  "forbidden": {
+    "title": "Access denied",
+    "message": "Your account is not allowed to open this page."
+  },
+  "forms": {
+    "required": "This field is required.",
+    "maxLength": "{{maxLength}} characters at most.",
+    "min": "The value must be at least {{min}}.",
+    "max": "The value must be at most {{max}}.",
+    "integer": "Enter a whole number.",
+    "invalid": "This value is not valid.",
+    "discardQuestion": "Discard the unsaved changes?",
+    "discard": "Discard",
+    "keep": "Keep editing"
+  },
+  "home": {
+    "greeting": "Hi, {{name}}",
+    "question": "So, what's the plan for today?",
+    "openYear": "Open year",
+    "progress": "Progress of the year",
+    "day": "Day {{day}} of {{total}}",
+    "dates": "From {{start}} to {{end}}",
+    "noOpenYear": "No year is open at the moment.",
+    "shortcuts": "Shortcuts",
+    "structure": "Campuses, departments, classes and promotions"
+  },
+  "language": {
+    "label": "Language",
+    "changeFailed": "The language could not be changed. Check your connection, then try again.",
+    "saveFailed": "The language has changed here, but it could not be saved in your account."
+  },
+  "navigation": {
+    "home": "Dashboard",
+    "structure": "Structure",
+    "overview": "Overview",
+    "specialties": "Specialties",
+    "menu": "Menu",
+    "profile": "My profile",
+    "skip": "Skip to content",
+    "breadcrumb": "Breadcrumb",
+    "backHome": "Back to home"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "message": "This page does not exist, or its address is incomplete."
+  },
+  "offline": {
+    "banner": "You are offline. Saving is disabled.",
+    "start": "You are offline. Connect to the Internet, then try again.",
+    "action": "Not possible offline: wait for the Internet to come back."
+  },
+  "structure": {
+    "title": "School structure",
+    "overviewQuestion": "How is the school organised?",
+    "departmentQuestion": "Where is each promotion?",
+    "promotionQuestion": "Which path has this promotion followed?",
+    "siteQuestion": "Where can students sign their presence?",
+    "specialtyQuestion": "In which classes do students choose their specialty?",
+    "departments": "Departments",
+    "department": "Department",
+    "departmentNamed": "Department {{name}}",
+    "openDepartment": "Open department {{name}}",
+    "newDepartment": "New department",
+    "noDepartment": "No department yet.",
+    "sites": "Campuses",
+    "site": "Campus",
+    "openSite": "Open campus {{name}}",
+    "newSite": "New campus",
+    "noSite": "No campus yet.",
+    "timeZone": "Time zone: {{zone}}",
+    "classes": "Classes",
+    "newClass": "New class",
+    "noClass": "No class yet.",
+    "noClassHelp": "The path is empty. Create the classes first, from the first to the last year.",
+    "deletedClass": "Deleted class",
+    "levelAndCycle": "Level {{level}} · Cycle {{cycle}}",
+    "cycle": "Cycle {{cycle}}",
+    "withSpecialties": "With specialties",
+    "withoutSpecialties": "No specialty",
+    "choice": "Specialty choice",
+    "promotion": "Promotion",
+    "promotionNamed": "Promotion {{name}}",
+    "newPromotion": "New promotion",
+    "noPromotion": "No promotion",
+    "deletedPromotion": "Deleted promotion",
+    "unplaced": "Promotions without a class that year",
+    "allPlaced": "Every promotion has a class.",
+    "path": "Path, from the first to the last class",
+    "history": "History",
+    "neverPlaced": "This promotion has not been placed in any class yet.",
+    "notReached": "Not visited",
+    "planned": "planned",
+    "place": "Place in a class",
+    "correct": "Correct the class",
+    "correctNamed": "Correct the class of {{year}}",
+    "withdraw": "Withdraw",
+    "withdrawNamed": "Withdraw the placement of {{year}}",
+    "chooseClass": "Choose a class",
+    "obstacle": {
+      "level": "{{name}}: not the expected level",
+      "occupied": "{{name}}: already used by {{promotion}}"
+    },
+    "specialties": "Specialties",
+    "existingSpecialties": "The specialties",
+    "newSpecialty": "New specialty",
+    "noSpecialty": "No specialty yet.",
+    "newBuilding": "New building",
+    "noBuilding": "No building yet.",
+    "noBuildingHelp": "No building. A building says where students must be to sign their presence.",
+    "radius": "Signing within {{meters}} m",
+    "position": {
+      "help": "Stand in the building to fill in its position automatically.",
+      "use": "Use my position",
+      "failed": "Your position could not be read. Allow it in the browser, or type the coordinates."
+    },
+    "deleted": "Deleted",
+    "yearNamed": "Year {{year}}",
+    "noYear": "No year",
+    "fields": {
+      "name": "Name",
+      "timeZone": "Time zone",
+      "level": "Level",
+      "cycle": "Cycle",
+      "hasSpecialties": "Students choose a specialty in it",
+      "acronym": "Acronym",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "radius": "Signing radius, in metres",
+      "year": "Year",
+      "class": "Class"
+    },
+    "hints": {
+      "level": "Its place in the path: 1 for the first class. It cannot change later.",
+      "levelLocked": "The level cannot change after creation: promotions follow it every year.",
+      "acronym": "A few letters, for example \"IN\".",
+      "promotion": "For example \"X2031\".",
+      "radius": "The distance around the building where signing is accepted.",
+      "levelImposed": "A promotion goes up one class a year: its other years decide the class. To change it, withdraw its other placements first."
+    },
+    "confirm": {
+      "message": "This item will no longer appear in the app. You will not be able to undo this.",
+      "site": "Delete campus {{name}}?",
+      "department": "Delete department {{name}}?",
+      "class": "Delete class {{name}}?",
+      "promotion": "Delete promotion {{name}}?",
+      "building": "Delete building {{name}}?",
+      "specialty": "Delete specialty {{name}}?",
+      "withdraw": "Withdraw the placement of {{year}}?",
+      "withdrawMessage": "The promotion will no longer have a class that year."
+    },
+    "done": {
+      "saved": "{{name}}: changes saved",
+      "siteCreated": "Campus {{name}} created",
+      "siteDeleted": "Campus {{name}} deleted",
+      "departmentCreated": "Department {{name}} created",
+      "departmentDeleted": "Department {{name}} deleted",
+      "classCreated": "Class {{name}} created",
+      "classDeleted": "Class {{name}} deleted",
+      "promotionCreated": "Promotion {{name}} created",
+      "promotionDeleted": "Promotion {{name}} deleted",
+      "buildingCreated": "Building {{name}} created",
+      "buildingDeleted": "Building {{name}} deleted",
+      "specialtyCreated": "Specialty {{name}} created",
+      "specialtyDeleted": "Specialty {{name}} deleted",
+      "placed": "Promotion {{name}} placed",
+      "withdrawn": "Placement of {{name}} withdrawn"
+    }
+  },
+  "update": {
+    "ready": "A new version is ready.",
+    "broken": "The app must be reloaded to continue.",
+    "reload": "Reload"
+  },
+  "welcome": {
+    "pageTitle": "Welcome",
+    "title": "Welcome to UCAC-ICAM",
+    "message": "The school management app. Log in with the account given by the administration."
+  }
+}

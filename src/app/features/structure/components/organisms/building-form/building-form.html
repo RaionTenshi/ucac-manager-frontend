@@ -1,0 +1,71 @@
+<form novalidate class="flex flex-col gap-4" (submit)="send($event)">
+  <app-form-field
+    required
+    [label]="'structure.fields.name' | transloco"
+    [error]="fields.name() | fieldError: nameRefusal()"
+  >
+    <input appTextInput autocomplete="off" [formField]="fields.name" />
+  </app-form-field>
+  <div>
+    <p>{{ 'structure.position.help' | transloco }}</p>
+    <button
+      appButton
+      variant="outline"
+      class="mt-2"
+      [loading]="locating()"
+      (click)="fillPosition()"
+    >
+      <app-icon name="crosshair" size="small" />
+      {{ 'structure.position.use' | transloco }}
+    </button>
+    @if (locationFailed()) {
+      <p class="mt-2 text-danger" role="alert">{{ 'structure.position.failed' | transloco }}</p>
+    }
+  </div>
+  <app-form-field
+    required
+    [label]="'structure.fields.latitude' | transloco"
+    [error]="fields.latitude() | fieldError"
+  >
+    <input appTextInput type="number" step="any" inputmode="text" [formField]="fields.latitude" />
+  </app-form-field>
+  <app-form-field
+    required
+    [label]="'structure.fields.longitude' | transloco"
+    [error]="fields.longitude() | fieldError"
+  >
+    <input appTextInput type="number" step="any" inputmode="text" [formField]="fields.longitude" />
+  </app-form-field>
+  <app-form-field
+    required
+    [label]="'structure.fields.radius' | transloco"
+    [hint]="'structure.hints.radius' | transloco"
+    [error]="fields.signingRadiusMeters() | fieldError"
+  >
+    <input
+      appTextInput
+      type="number"
+      inputmode="numeric"
+      [formField]="fields.signingRadiusMeters"
+    />
+  </app-form-field>
+  <app-scale-circle
+    class="mx-auto w-48"
+    [radiusMeters]="radius()"
+    [largestRadiusMeters]="scale()"
+    [label]="'structure.radius' | transloco: { meters: radius() }"
+  />
+  @if (refusal(); as refusal) {
+    <app-rule-notice
+      [message]="refusal.message ?? (refusal.fallbackKey | transloco)"
+      [details]="refusal.details"
+    />
+  }
+  <app-form-footer
+    [submitLabel]="'common.save' | transloco"
+    [cancelLabel]="'common.cancel' | transloco"
+    [saving]="saving()"
+    [blockedReason]="blockedReason()"
+    (abandon)="abandon.emit()"
+  />
+</form>

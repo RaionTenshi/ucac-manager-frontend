@@ -1,0 +1,50 @@
+<ol
+  class="flex flex-col-reverse gap-2 lg:flex-row lg:items-end lg:gap-1"
+  [attr.aria-label]="label()"
+>
+  @for (step of steps(); track step.id; let index = $index) {
+    <li class="flex min-w-0 gap-3 lg:flex-1 lg:flex-col lg:gap-2">
+      <div class="order-2 min-w-0 grow py-2 lg:order-1 lg:px-1 lg:text-center">
+        <p class="font-title text-2xl font-bold text-primary">{{ step.name }}</p>
+        <p class="text-content-muted">{{ step.detail }}</p>
+        @if (step.marks.length > 0) {
+          <ul class="mt-2 flex flex-wrap gap-2 lg:justify-center">
+            @for (mark of step.marks; track mark.id) {
+              <li>
+                @if (mark.link; as link) {
+                  <a
+                    class="inline-flex min-h-11 items-center gap-2 rounded-control border border-primary bg-surface px-3 font-semibold text-primary shadow-card transition-shadow hover:shadow-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none"
+                    [routerLink]="link"
+                  >
+                    <app-icon size="small" [name]="markIcon()" />
+                    {{ mark.label }}
+                    @if (mark.note) {
+                      <span class="text-content-muted">({{ mark.note }})</span>
+                    }
+                  </a>
+                } @else {
+                  <span
+                    class="inline-flex min-h-11 items-center gap-2 rounded-control bg-surface px-3 font-semibold shadow-card"
+                  >
+                    <app-icon class="text-primary" size="small" [name]="markIcon()" />
+                    {{ mark.label }}
+                    @if (mark.note) {
+                      <span class="text-content-muted">({{ mark.note }})</span>
+                    }
+                  </span>
+                }
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="mt-2 text-content-muted">{{ step.emptyText }}</p>
+        }
+      </div>
+      <div
+        class="order-1 shrink-0 rounded-control lg:order-2 lg:w-full"
+        aria-hidden="true"
+        [class]="stairClass(index)"
+      ></div>
+    </li>
+  }
+</ol>

@@ -1,0 +1,32 @@
+<app-frame
+  appName="Ucac-Icam"
+  [sectionTitle]="sectionTitle()"
+  [items]="items()"
+  [menuLabel]="'navigation.menu' | transloco"
+  [closeLabel]="'common.close' | transloco"
+  [skipLabel]="'navigation.skip' | transloco"
+>
+  <app-profile-menu
+    profile
+    [name]="userName()"
+    [label]="'navigation.profile' | transloco"
+    [languages]="languages"
+    [language]="language()"
+    [logoutLabel]="'account.logout' | transloco"
+    (chooseLanguage)="chooseLanguage($event)"
+    (logout)="logout()"
+  />
+  @if (languageProblem(); as problem) {
+    <p class="px-4 pt-4 text-danger" role="alert">{{ problem | transloco }}</p>
+  }
+  <router-outlet />
+</app-frame>
+<div class="fixed inset-x-4 bottom-4 z-10 mx-auto max-w-md" role="status">
+  @if (confirmationText(); as text) {
+    <app-confirmation-message
+      [message]="text.key | transloco: text.params"
+      [closeLabel]="'common.close' | transloco"
+      (dismiss)="dismissConfirmation()"
+    />
+  }
+</div>

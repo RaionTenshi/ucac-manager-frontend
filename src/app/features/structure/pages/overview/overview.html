@@ -1,0 +1,88 @@
+<app-content-page
+  [title]="'structure.title' | transloco"
+  [subtitle]="'structure.overviewQuestion' | transloco"
+>
+  @if (canCreate()) {
+    <ng-container ngProjectAs="[actions]">
+      <button appButton variant="outline" (click)="panel.open('site')">
+        <app-icon name="plus" size="small" />
+        {{ 'structure.newSite' | transloco }}
+      </button>
+      <button appButton variant="outline" (click)="panel.open('department')">
+        <app-icon name="plus" size="small" />
+        {{ 'structure.newDepartment' | transloco }}
+      </button>
+    </ng-container>
+  }
+  @if (failure(); as failure) {
+    <app-error-state
+      [message]="failure.message ?? (failure.fallbackKey | transloco)"
+      [retryLabel]="'common.retry' | transloco"
+      (retry)="reload()"
+    />
+  } @else if (tree(); as tree) {
+    <app-school-tree
+      [yearName]="tree.yearName"
+      [departments]="tree.departments.items"
+      [sites]="tree.sites.items"
+      [openDepartmentId]="openDepartmentId()"
+      [openSiteId]="openSiteId()"
+      [occupants]="occupants()"
+      [buildings]="openBuildings()"
+      (openDepartment)="openBranch({ department: $event })"
+      (openSite)="openBranch({ site: $event })"
+    />
+    @for (list of [tree.departments, tree.sites]; track $index) {
+      @if (list.total > list.items.length) {
+        <p class="mt-4 text-content-muted">
+          {{ 'common.partial' | transloco: { shown: list.items.length, total: list.total } }}
+        </p>
+      }
+    }
+  } @else {
+    <div class="flex flex-col gap-4 lg:flex-row">
+      <app-skeleton class="h-24 lg:w-48" />
+      <div class="grid grow gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <app-skeleton class="h-24" />
+        <app-skeleton class="h-24" />
+        <app-skeleton class="h-24" />
+      </div>
+    </div>
+  }
+</app-content-page>
+
+@if (panel.current(); as open) {
+  <app-form-panel
+    [heading]="(open === 'site' ? 'structure.newSite' : 'structure.newDepartment') | transloco"
+    [closeLabel]="'common.close' | transloco"
+    [question]="'forms.discardQuestion' | transloco"
+    [discardLabel]="'forms.discard' | transloco"
+    [keepLabel]="'forms.keep' | transloco"
+    [dirty]="panel.dirty()"
+    [asking]="panel.asking()"
+    (dismiss)="panel.requestClose()"
+    (discard)="panel.close()"
+    (keep)="panel.keepEditing()"
+  >
+    @if (open === 'site') {
+      <app-site-form
+        [saving]="panel.saving()"
+        [failure]="panel.failure()"
+        [blockedReason]="online() ? null : ('offline.action' | transloco)"
+        (input)="panel.edited()"
+        (abandon)="panel.requestClose()"
+        (save)="createSite($event)"
+      />
+    } @else {
+      <app-name-form
+        [longest]="longestDepartmentName"
+        [saving]="panel.saving()"
+        [failure]="panel.failure()"
+        [blockedReason]="online() ? null : ('offline.action' | transloco)"
+        (input)="panel.edited()"
+        (abandon)="panel.requestClose()"
+        (save)="createDepartment($event)"
+      />
+    }
+  </app-form-panel>
+}

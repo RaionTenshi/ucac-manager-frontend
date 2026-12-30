@@ -1,0 +1,304 @@
+@if (view(); as view) {
+  @let editable = !view.department.deleted;
+  <app-content-page
+    [title]="'structure.departmentNamed' | transloco: { name: view.department.name }"
+    [subtitle]="'structure.departmentQuestion' | transloco"
+  >
+    <app-breadcrumb
+      [label]="'navigation.breadcrumb' | transloco"
+      [parents]="[{ label: 'structure.title' | transloco, link: '/structure' }]"
+      [current]="view.department.name"
+    />
+    @if (!editable) {
+      <app-status-chip status class="-ml-2" tone="inactive" icon="trash">{{
+        'structure.deleted' | transloco
+      }}</app-status-chip>
+    }
+    @if (editable) {
+      <ng-container ngProjectAs="[actions]">
+        @if (canCreate()) {
+          <button appButton (click)="panel.open({ kind: 'new-promotion' })">
+            <app-icon name="plus" size="small" />
+            {{ 'structure.newPromotion' | transloco }}
+          </button>
+        }
+        @if (canUpdate()) {
+          <button
+            appButton
+            variant="outline"
+            (click)="panel.open({ kind: 'rename', department: view.department })"
+          >
+            <app-icon name="pencil-simple" size="small" />
+            {{ 'common.rename' | transloco }}
+          </button>
+        }
+        @if (canDeleteDepartment()) {
+          <button
+            appButton
+            variant="danger"
+            (click)="panel.open({ kind: 'delete', department: view.department })"
+          >
+            <app-icon name="trash" size="small" />
+            {{ 'common.delete' | transloco }}
+          </button>
+        }
+      </ng-container>
+    }
+
+    @if (view.year; as year) {
+      <app-form-field class="mb-6 block max-w-60" [label]="'structure.fields.year' | transloco">
+        <select appSelectInput (change)="chooseYear($event)">
+          @for (one of view.years; track one.id) {
+            <option [value]="one.id" [selected]="one.id === year.id">{{ one.name }}</option>
+          }
+        </select>
+      </app-form-field>
+    }
+
+    @if (failure(); as failure) {
+      <app-error-state
+        [message]="failure.message ?? (failure.fallbackKey | transloco)"
+        [retryLabel]="'common.retry' | transloco"
+        (retry)="reload()"
+      />
+    } @else if (situation(); as situation) {
+      @if (situation.steps.length > 0) {
+        <app-level-path
+          markIcon="graduation-cap"
+          [label]="'structure.path' | transloco"
+          [steps]="situation.steps"
+        />
+      } @else {
+        <app-empty-state icon="stairs" [message]="'structure.noClassHelp' | transloco" />
+      }
+
+      <section class="mt-10">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <h2 class="font-title text-2xl font-semibold">{{ 'structure.classes' | transloco }}</h2>
+          @if (editable && canCreate()) {
+            <button appButton variant="outline" (click)="panel.open({ kind: 'new-class' })">
+              <app-icon name="plus" size="small" />
+              {{ 'structure.newClass' | transloco }}
+            </button>
+          }
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          @for (occupant of situation.occupants; track occupant.schoolClass.id) {
+            <app-class-card
+              [schoolClass]="occupant.schoolClass"
+              [promotionName]="occupant.promotion?.name ?? null"
+            >
+              @if (editable && canUpdate()) {
+                <button
+                  appButton
+                  variant="outline"
+                  [attr.aria-label]="
+                    'common.editNamed' | transloco: { name: occupant.schoolClass.name }
+                  "
+                  (click)="panel.open({ kind: 'edit-class', schoolClass: occupant.schoolClass })"
+                >
+                  <app-icon name="pencil-simple" size="small" />
+                  {{ 'common.edit' | transloco }}
+                </button>
+              }
+              @if (editable && canDelete()) {
+                <button
+                  appButton
+                  variant="danger"
+                  [attr.aria-label]="
+                    'common.deleteNamed' | transloco: { name: occupant.schoolClass.name }
+                  "
+                  (click)="panel.open({ kind: 'delete-class', schoolClass: occupant.schoolClass })"
+                >
+                  <app-icon name="trash" size="small" />
+                  {{ 'common.delete' | transloco }}
+                </button>
+              }
+            </app-class-card>
+          } @empty {
+            <p class="text-content-muted">{{ 'structure.noClass' | transloco }}</p>
+          }
+        </div>
+      </section>
+
+      <section class="mt-10">
+        <h2 class="mb-3 font-title text-2xl font-semibold">
+          {{ 'structure.unplaced' | transloco }}
+        </h2>
+        <ul class="flex flex-wrap gap-x-6 gap-y-1">
+          @for (promotion of situation.unplaced; track promotion.id) {
+            <li>
+              <a appTextLink [routerLink]="['promotions', promotion.id]">{{ promotion.name }}</a>
+            </li>
+          } @empty {
+            <li class="text-content-muted">{{ 'structure.allPlaced' | transloco }}</li>
+          }
+        </ul>
+        @if (view.promotions.total > view.promotions.items.length) {
+          <p class="mt-2 text-content-muted">
+            {{
+              'common.partial'
+                | transloco: { shown: view.promotions.items.length, total: view.promotions.total }
+            }}
+          </p>
+        }
+      </section>
+    } @else {
+      <app-skeleton class="h-72" />
+    }
+  </app-content-page>
+} @else if (failure(); as failure) {
+  <app-error-state
+    [message]="failure.message ?? (failure.fallbackKey | transloco)"
+    [retryLabel]="'common.retry' | transloco"
+    (retry)="reload()"
+  />
+} @else {
+  <div class="mx-auto flex max-w-6xl flex-col gap-3 p-4 lg:flex-row lg:items-end lg:p-8">
+    <app-skeleton class="h-16 lg:h-24 lg:flex-1" />
+    <app-skeleton class="h-16 lg:h-32 lg:flex-1" />
+    <app-skeleton class="h-16 lg:h-40 lg:flex-1" />
+    <app-skeleton class="h-16 lg:h-48 lg:flex-1" />
+    <app-skeleton class="h-16 lg:h-56 lg:flex-1" />
+  </div>
+}
+
+@if (panel.current(); as open) {
+  @switch (open.kind) {
+    @case ('rename') {
+      <app-form-panel
+        [heading]="'common.rename' | transloco"
+        [closeLabel]="'common.close' | transloco"
+        [question]="'forms.discardQuestion' | transloco"
+        [discardLabel]="'forms.discard' | transloco"
+        [keepLabel]="'forms.keep' | transloco"
+        [dirty]="panel.dirty()"
+        [asking]="panel.asking()"
+        (dismiss)="panel.requestClose()"
+        (discard)="panel.close()"
+        (keep)="panel.keepEditing()"
+      >
+        <app-name-form
+          [initial]="open.department.name"
+          [longest]="longestDepartmentName"
+          [saving]="panel.saving()"
+          [failure]="panel.failure()"
+          [blockedReason]="online() ? null : ('offline.action' | transloco)"
+          (input)="panel.edited()"
+          (abandon)="panel.requestClose()"
+          (save)="rename(open.department, $event)"
+        />
+      </app-form-panel>
+    }
+    @case ('new-promotion') {
+      <app-form-panel
+        [heading]="'structure.newPromotion' | transloco"
+        [closeLabel]="'common.close' | transloco"
+        [question]="'forms.discardQuestion' | transloco"
+        [discardLabel]="'forms.discard' | transloco"
+        [keepLabel]="'forms.keep' | transloco"
+        [dirty]="panel.dirty()"
+        [asking]="panel.asking()"
+        (dismiss)="panel.requestClose()"
+        (discard)="panel.close()"
+        (keep)="panel.keepEditing()"
+      >
+        <app-name-form
+          [longest]="longestPromotionName"
+          [hint]="'structure.hints.promotion' | transloco"
+          [saving]="panel.saving()"
+          [failure]="panel.failure()"
+          [blockedReason]="online() ? null : ('offline.action' | transloco)"
+          (input)="panel.edited()"
+          (abandon)="panel.requestClose()"
+          (save)="createPromotion($event)"
+        />
+      </app-form-panel>
+    }
+    @case ('new-class') {
+      <app-form-panel
+        [heading]="'structure.newClass' | transloco"
+        [closeLabel]="'common.close' | transloco"
+        [question]="'forms.discardQuestion' | transloco"
+        [discardLabel]="'forms.discard' | transloco"
+        [keepLabel]="'forms.keep' | transloco"
+        [dirty]="panel.dirty()"
+        [asking]="panel.asking()"
+        (dismiss)="panel.requestClose()"
+        (discard)="panel.close()"
+        (keep)="panel.keepEditing()"
+      >
+        <app-class-form
+          [saving]="panel.saving()"
+          [failure]="panel.failure()"
+          [blockedReason]="online() ? null : ('offline.action' | transloco)"
+          (input)="panel.edited()"
+          (abandon)="panel.requestClose()"
+          (save)="createClass($event)"
+        />
+      </app-form-panel>
+    }
+    @case ('edit-class') {
+      <app-form-panel
+        [heading]="'common.editNamed' | transloco: { name: open.schoolClass.name }"
+        [closeLabel]="'common.close' | transloco"
+        [question]="'forms.discardQuestion' | transloco"
+        [discardLabel]="'forms.discard' | transloco"
+        [keepLabel]="'forms.keep' | transloco"
+        [dirty]="panel.dirty()"
+        [asking]="panel.asking()"
+        (dismiss)="panel.requestClose()"
+        (discard)="panel.close()"
+        (keep)="panel.keepEditing()"
+      >
+        <app-class-form
+          [initial]="open.schoolClass"
+          [saving]="panel.saving()"
+          [failure]="panel.failure()"
+          [blockedReason]="online() ? null : ('offline.action' | transloco)"
+          (input)="panel.edited()"
+          (abandon)="panel.requestClose()"
+          (save)="updateClass(open.schoolClass, $event)"
+        />
+      </app-form-panel>
+    }
+    @case ('delete-class') {
+      <app-confirm-dialog
+        [heading]="'structure.confirm.class' | transloco: { name: open.schoolClass.name }"
+        [message]="'structure.confirm.message' | transloco"
+        [confirmLabel]="'common.delete' | transloco"
+        [cancelLabel]="'common.cancel' | transloco"
+        [pending]="panel.saving()"
+        [blockedReason]="online() ? null : ('offline.action' | transloco)"
+        (dismiss)="panel.requestClose()"
+        (accept)="deleteClass(open.schoolClass)"
+      >
+        @if (panel.failure(); as refusal) {
+          <app-rule-notice
+            [message]="refusal.message ?? (refusal.fallbackKey | transloco)"
+            [details]="refusal.details"
+          />
+        }
+      </app-confirm-dialog>
+    }
+    @case ('delete') {
+      <app-confirm-dialog
+        [heading]="'structure.confirm.department' | transloco: { name: open.department.name }"
+        [message]="'structure.confirm.message' | transloco"
+        [confirmLabel]="'common.delete' | transloco"
+        [cancelLabel]="'common.cancel' | transloco"
+        [pending]="panel.saving()"
+        [blockedReason]="online() ? null : ('offline.action' | transloco)"
+        (dismiss)="panel.requestClose()"
+        (accept)="delete(open.department)"
+      >
+        @if (panel.failure(); as refusal) {
+          <app-rule-notice
+            [message]="refusal.message ?? (refusal.fallbackKey | transloco)"
+            [details]="refusal.details"
+          />
+        }
+      </app-confirm-dialog>
+    }
+  }
+}

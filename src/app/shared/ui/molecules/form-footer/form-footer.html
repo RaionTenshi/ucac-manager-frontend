@@ -1,0 +1,17 @@
+@if (blockedReason(); as reason) {
+  <p class="mb-3 text-content-muted">{{ reason }}</p>
+}
+<div class="flex flex-wrap gap-3">
+  <button
+    appButton
+    type="submit"
+    class="grow"
+    [loading]="saving()"
+    [disabled]="blockedReason() !== null"
+  >
+    {{ submitLabel() }}
+  </button>
+  <button appButton variant="outline" [disabled]="saving()" (click)="abandon.emit()">
+    {{ cancelLabel() }}
+  </button>
+</div>

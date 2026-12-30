@@ -1,0 +1,44 @@
+<button
+  type="button"
+  ngMenuTrigger
+  class="flex cursor-pointer items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+  [menu]="menu"
+  [attr.aria-label]="label()"
+>
+  <app-initials-avatar [name]="name()" />
+</button>
+<div
+  class="absolute top-full right-0 z-10 mt-2 w-64 rounded-card bg-surface p-2 text-content shadow-raised"
+  [class.hidden]="!menu.visible()"
+>
+  <p class="truncate px-3 py-2 font-title font-semibold text-primary">{{ name() }}</p>
+  <div ngMenu #menu="ngMenu" [attr.aria-label]="label()" (itemSelected)="select($event)">
+    @for (option of languages(); track option.value) {
+      <div
+        ngMenuItem
+        role="menuitemradio"
+        class="flex min-h-11 cursor-pointer items-center gap-3 rounded-control px-3 focus-visible:outline-2 focus-visible:outline-primary"
+        [value]="option.value"
+        [searchTerm]="option.label"
+        [attr.aria-checked]="option.value === language()"
+        [attr.lang]="option.lang"
+      >
+        <app-icon
+          size="small"
+          [name]="option.value === language() ? 'check-circle' : 'translate'"
+          [class]="option.value === language() ? 'text-primary' : 'text-content-muted'"
+        />
+        {{ option.label }}
+      </div>
+    }
+    <div
+      ngMenuItem
+      class="mt-1 flex min-h-11 cursor-pointer items-center gap-3 border-t border-outline px-3 text-primary focus-visible:outline-2 focus-visible:outline-primary"
+      [value]="null"
+      [searchTerm]="logoutLabel()"
+    >
+      <app-icon name="sign-out" size="small" />
+      {{ logoutLabel() }}
+    </div>
+  </div>
+</div>

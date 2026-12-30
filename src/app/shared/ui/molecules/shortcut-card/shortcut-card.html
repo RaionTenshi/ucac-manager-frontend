@@ -1,0 +1,11 @@
+<a
+  class="flex h-full items-center gap-4 rounded-card bg-surface p-5 text-content shadow-card transition-shadow hover:shadow-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none"
+  [routerLink]="link()"
+>
+  <app-icon class="text-primary" size="large" [name]="icon()" />
+  <span class="min-w-0 grow">
+    <span class="block font-title text-xl font-semibold text-primary">{{ label() }}</span>
+    <span class="text-content-muted">{{ description() }}</span>
+  </span>
+  <app-icon class="text-primary" name="caret-right" size="small" />
+</a>

@@ -1,3 +1,58 @@
 import { Routes } from '@angular/router';
+import {
+  activeAccountGuard,
+  anonymousGuard,
+  disabledAccountGuard,
+  permissionGuard,
+} from '@core/auth/guards/access-guards';
+import { PERMISSIONS } from '@core/auth/models/permission';
 
-export const routes: Routes = [];
+/** `title` contient la clé d'un texte : `TranslatedTitle` le traduit. */
+export const routes: Routes = [
+  {
+    path: 'welcome',
+    title: 'welcome.pageTitle',
+    canActivate: [anonymousGuard],
+    loadComponent: () => import('@features/access/pages/welcome/welcome').then((m) => m.Welcome),
+  },
+  {
+    path: 'account-disabled',
+    title: 'accountDisabled.title',
+    canActivate: [disabledAccountGuard],
+    loadComponent: () =>
+      import('@features/access/pages/account-disabled/account-disabled').then(
+        (m) => m.AccountDisabled,
+      ),
+  },
+  {
+    path: '',
+    canActivate: [activeAccountGuard],
+    loadComponent: () => import('./shell/shell').then((m) => m.Shell),
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        title: 'navigation.home',
+        loadComponent: () => import('@features/home/pages/home/home').then((m) => m.Home),
+      },
+      {
+        path: 'structure',
+        canActivate: [permissionGuard(PERMISSIONS.viewStructure)],
+        loadChildren: () =>
+          import('@features/structure/structure.routes').then((m) => m.structureRoutes),
+      },
+      {
+        path: 'forbidden',
+        title: 'forbidden.title',
+        loadComponent: () =>
+          import('@features/access/pages/forbidden/forbidden').then((m) => m.Forbidden),
+      },
+      {
+        path: '**',
+        title: 'notFound.title',
+        loadComponent: () =>
+          import('@features/access/pages/not-found/not-found').then((m) => m.NotFound),
+      },
+    ],
+  },
+];

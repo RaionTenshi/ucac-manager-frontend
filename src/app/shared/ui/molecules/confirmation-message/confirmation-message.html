@@ -1,0 +1,5 @@
+<app-icon class="text-success" name="check-circle" />
+<p class="grow">{{ message() }}</p>
+<button appButton variant="outline" [attr.aria-label]="closeLabel()" (click)="dismiss.emit()">
+  <app-icon name="x" size="small" />
+</button>

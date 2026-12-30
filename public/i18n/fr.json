@@ -1,1 +1,209 @@
-{}
+{
+  "account": {
+    "login": "Se connecter",
+    "logout": "Se déconnecter",
+    "loading": "Connexion en cours…",
+    "unreachable": "Le service de connexion ne répond pas. Vérifiez votre connexion, puis réessayez."
+  },
+  "accountDisabled": {
+    "title": "Compte non actif",
+    "message": "Votre compte n'est pas actif dans l'application.",
+    "help": "Contactez l'administration de l'école."
+  },
+  "common": {
+    "retry": "Réessayer",
+    "close": "Fermer",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "edit": "Modifier",
+    "editNamed": "Modifier {{name}}",
+    "rename": "Renommer",
+    "delete": "Supprimer",
+    "deleteNamed": "Supprimer {{name}}",
+    "loading": "Chargement…",
+    "partial": "Seuls les {{shown}} premiers éléments sur {{total}} sont affichés."
+  },
+  "errors": {
+    "offline": "Le serveur ne répond pas. Vérifiez votre connexion, puis réessayez.",
+    "timeout": "Le serveur met trop de temps à répondre. Réessayez dans un instant.",
+    "unexpected": "Une erreur inattendue est survenue. Réessayez dans un instant."
+  },
+  "forbidden": {
+    "title": "Accès refusé",
+    "message": "Votre compte n'a pas le droit d'ouvrir cette page."
+  },
+  "forms": {
+    "required": "Ce champ est obligatoire.",
+    "maxLength": "{{maxLength}} caractères au plus.",
+    "min": "La valeur doit être au moins {{min}}.",
+    "max": "La valeur doit être au plus {{max}}.",
+    "integer": "Écrivez un nombre entier.",
+    "invalid": "Cette valeur n'est pas valable.",
+    "discardQuestion": "Abandonner les changements non enregistrés ?",
+    "discard": "Abandonner",
+    "keep": "Continuer la saisie"
+  },
+  "home": {
+    "greeting": "Bonjour, {{name}}",
+    "question": "Quel est le programme aujourd'hui ?",
+    "openYear": "Année ouverte",
+    "progress": "Avancement de l'année",
+    "day": "Jour {{day}} sur {{total}}",
+    "dates": "Du {{start}} au {{end}}",
+    "noOpenYear": "Aucune année n'est ouverte pour le moment.",
+    "shortcuts": "Raccourcis",
+    "structure": "Sites, départements, classes et promotions"
+  },
+  "language": {
+    "label": "Langue",
+    "changeFailed": "La langue n'a pas pu être changée. Vérifiez votre connexion, puis réessayez.",
+    "saveFailed": "La langue est changée ici, mais elle n'a pas pu être enregistrée dans votre compte."
+  },
+  "navigation": {
+    "home": "Tableau de bord",
+    "structure": "Structure",
+    "overview": "Vue d'ensemble",
+    "specialties": "Spécialités",
+    "menu": "Menu",
+    "profile": "Mon profil",
+    "skip": "Aller au contenu",
+    "breadcrumb": "Fil d'Ariane",
+    "backHome": "Retour à l'accueil"
+  },
+  "notFound": {
+    "title": "Page introuvable",
+    "message": "Cette page n'existe pas, ou son adresse est incomplète."
+  },
+  "offline": {
+    "banner": "Vous êtes hors ligne. Les enregistrements sont désactivés.",
+    "start": "Vous êtes hors ligne. Reconnectez-vous à Internet, puis réessayez.",
+    "action": "Impossible hors ligne : attendez le retour d'Internet."
+  },
+  "structure": {
+    "title": "Structure de l'école",
+    "overviewQuestion": "Comment l'école est-elle organisée ?",
+    "departmentQuestion": "Où en est chaque promotion ?",
+    "promotionQuestion": "Quel chemin cette promotion a-t-elle suivi ?",
+    "siteQuestion": "Où les étudiants peuvent-ils signer leur présence ?",
+    "specialtyQuestion": "Dans quelles classes choisit-on sa spécialité ?",
+    "departments": "Départements",
+    "department": "Département",
+    "departmentNamed": "Département {{name}}",
+    "openDepartment": "Ouvrir le département {{name}}",
+    "newDepartment": "Nouveau département",
+    "noDepartment": "Aucun département pour l'instant.",
+    "sites": "Sites",
+    "site": "Site",
+    "openSite": "Ouvrir le site {{name}}",
+    "newSite": "Nouveau site",
+    "noSite": "Aucun site pour l'instant.",
+    "timeZone": "Fuseau horaire : {{zone}}",
+    "classes": "Classes",
+    "newClass": "Nouvelle classe",
+    "noClass": "Aucune classe pour l'instant.",
+    "noClassHelp": "Le parcours est vide. Créez d'abord les classes, de la première à la dernière année.",
+    "deletedClass": "Classe supprimée",
+    "levelAndCycle": "Niveau {{level}} · Cycle {{cycle}}",
+    "cycle": "Cycle {{cycle}}",
+    "withSpecialties": "Avec spécialités",
+    "withoutSpecialties": "Pas de spécialité",
+    "choice": "Choix de la spécialité",
+    "promotion": "Promotion",
+    "promotionNamed": "Promotion {{name}}",
+    "newPromotion": "Nouvelle promotion",
+    "noPromotion": "Aucune promotion",
+    "deletedPromotion": "Promotion supprimée",
+    "unplaced": "Promotions sans classe cette année-là",
+    "allPlaced": "Toutes les promotions ont une classe.",
+    "path": "Parcours, de la première à la dernière classe",
+    "history": "Historique",
+    "neverPlaced": "Cette promotion n'a encore été placée dans aucune classe.",
+    "notReached": "Pas de passage",
+    "planned": "prévue",
+    "place": "Placer dans une classe",
+    "correct": "Corriger la classe",
+    "correctNamed": "Corriger la classe de {{year}}",
+    "withdraw": "Retirer",
+    "withdrawNamed": "Retirer le placement de {{year}}",
+    "chooseClass": "Choisissez une classe",
+    "obstacle": {
+      "level": "{{name}} : pas le niveau attendu",
+      "occupied": "{{name}} : déjà occupée par {{promotion}}"
+    },
+    "specialties": "Spécialités",
+    "existingSpecialties": "Les spécialités",
+    "newSpecialty": "Nouvelle spécialité",
+    "noSpecialty": "Aucune spécialité pour l'instant.",
+    "newBuilding": "Nouveau bâtiment",
+    "noBuilding": "Aucun bâtiment pour l'instant.",
+    "noBuildingHelp": "Aucun bâtiment. Un bâtiment dit où les étudiants doivent se trouver pour signer leur présence.",
+    "radius": "Signature à moins de {{meters}} m",
+    "position": {
+      "help": "Placez-vous dans le bâtiment pour remplir sa position automatiquement.",
+      "use": "Utiliser ma position",
+      "failed": "Votre position n'a pas pu être lue. Autorisez-la dans le navigateur, ou écrivez les coordonnées."
+    },
+    "deleted": "Supprimé",
+    "yearNamed": "Année {{year}}",
+    "noYear": "Aucune année",
+    "fields": {
+      "name": "Nom",
+      "timeZone": "Fuseau horaire",
+      "level": "Niveau",
+      "cycle": "Cycle",
+      "hasSpecialties": "On y choisit une spécialité",
+      "acronym": "Sigle",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "radius": "Rayon de signature, en mètres",
+      "year": "Année",
+      "class": "Classe"
+    },
+    "hints": {
+      "level": "Sa place dans le parcours : 1 pour la première classe. Il ne pourra plus changer.",
+      "levelLocked": "Le niveau ne change plus après la création : les promotions le suivent chaque année.",
+      "acronym": "Quelques lettres, par exemple « IN ».",
+      "promotion": "Par exemple « X2031 ».",
+      "radius": "La distance autour du bâtiment où la signature est acceptée.",
+      "levelImposed": "Une promotion monte d'une classe par an : ses autres années décident de la classe. Pour en changer, retirez d'abord ses autres placements."
+    },
+    "confirm": {
+      "message": "Cet élément n'apparaîtra plus dans l'app. Vous ne pourrez pas revenir en arrière.",
+      "site": "Supprimer le site {{name}} ?",
+      "department": "Supprimer le département {{name}} ?",
+      "class": "Supprimer la classe {{name}} ?",
+      "promotion": "Supprimer la promotion {{name}} ?",
+      "building": "Supprimer le bâtiment {{name}} ?",
+      "specialty": "Supprimer la spécialité {{name}} ?",
+      "withdraw": "Retirer le placement de {{year}} ?",
+      "withdrawMessage": "La promotion n'aura plus de classe cette année-là."
+    },
+    "done": {
+      "saved": "{{name}} : changements enregistrés",
+      "siteCreated": "Site {{name}} créé",
+      "siteDeleted": "Site {{name}} supprimé",
+      "departmentCreated": "Département {{name}} créé",
+      "departmentDeleted": "Département {{name}} supprimé",
+      "classCreated": "Classe {{name}} créée",
+      "classDeleted": "Classe {{name}} supprimée",
+      "promotionCreated": "Promotion {{name}} créée",
+      "promotionDeleted": "Promotion {{name}} supprimée",
+      "buildingCreated": "Bâtiment {{name}} créé",
+      "buildingDeleted": "Bâtiment {{name}} supprimé",
+      "specialtyCreated": "Spécialité {{name}} créée",
+      "specialtyDeleted": "Spécialité {{name}} supprimée",
+      "placed": "Promotion {{name}} placée",
+      "withdrawn": "Placement de {{name}} retiré"
+    }
+  },
+  "update": {
+    "ready": "Une nouvelle version est prête.",
+    "broken": "L'application doit être rechargée pour continuer.",
+    "reload": "Recharger"
+  },
+  "welcome": {
+    "pageTitle": "Bienvenue",
+    "title": "Bienvenue à UCAC-ICAM",
+    "message": "L'application de gestion de l'école. Connectez-vous avec le compte donné par l'administration."
+  }
+}

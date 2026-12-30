@@ -1,0 +1,233 @@
+@if (failure(); as failure) {
+  <app-error-state
+    [message]="failure.message ?? (failure.fallbackKey | transloco)"
+    [retryLabel]="'common.retry' | transloco"
+    (retry)="reload()"
+  />
+} @else if (view(); as view) {
+  @let editable = !view.site.deleted;
+  <app-content-page [title]="view.site.name" [subtitle]="'structure.siteQuestion' | transloco">
+    <app-breadcrumb
+      [label]="'navigation.breadcrumb' | transloco"
+      [parents]="[{ label: 'structure.title' | transloco, link: '/structure' }]"
+      [current]="view.site.name"
+    />
+    <ng-container ngProjectAs="[status]">
+      <p class="text-content-muted">
+        {{ 'structure.timeZone' | transloco: { zone: view.site.timeZone } }}
+      </p>
+      @if (!editable) {
+        <app-status-chip class="-ml-2" tone="inactive" icon="trash">{{
+          'structure.deleted' | transloco
+        }}</app-status-chip>
+      }
+    </ng-container>
+    @if (editable) {
+      <ng-container ngProjectAs="[actions]">
+        @if (canCreate() && view.buildings.items.length > 0) {
+          <button appButton (click)="panel.open({ kind: 'new-building' })">
+            <app-icon name="plus" size="small" />
+            {{ 'structure.newBuilding' | transloco }}
+          </button>
+        }
+        @if (canUpdate()) {
+          <button
+            appButton
+            variant="outline"
+            (click)="panel.open({ kind: 'edit', site: view.site })"
+          >
+            <app-icon name="pencil-simple" size="small" />
+            {{ 'common.edit' | transloco }}
+          </button>
+        }
+        @if (canDeleteSite()) {
+          <button
+            appButton
+            variant="danger"
+            (click)="panel.open({ kind: 'delete', site: view.site })"
+          >
+            <app-icon name="trash" size="small" />
+            {{ 'common.delete' | transloco }}
+          </button>
+        }
+      </ng-container>
+    }
+
+    <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      @for (building of view.buildings.items; track building.id) {
+        <app-building-card [building]="building" [largestRadius]="view.largestRadius">
+          @if (editable && canUpdate()) {
+            <button
+              appButton
+              variant="outline"
+              [attr.aria-label]="'common.editNamed' | transloco: { name: building.name }"
+              (click)="panel.open({ kind: 'edit-building', building })"
+            >
+              <app-icon name="pencil-simple" size="small" />
+              {{ 'common.edit' | transloco }}
+            </button>
+          }
+          @if (editable && canDeleteBuilding()) {
+            <button
+              appButton
+              variant="danger"
+              [attr.aria-label]="'common.deleteNamed' | transloco: { name: building.name }"
+              (click)="panel.open({ kind: 'delete-building', building })"
+            >
+              <app-icon name="trash" size="small" />
+              {{ 'common.delete' | transloco }}
+            </button>
+          }
+        </app-building-card>
+      } @empty {
+        <app-empty-state
+          class="col-span-full"
+          icon="building-office"
+          [message]="'structure.noBuildingHelp' | transloco"
+        >
+          @if (editable && canCreate()) {
+            <button appButton (click)="panel.open({ kind: 'new-building' })">
+              <app-icon name="plus" size="small" />
+              {{ 'structure.newBuilding' | transloco }}
+            </button>
+          }
+        </app-empty-state>
+      }
+    </div>
+    @if (view.buildings.total > view.buildings.items.length) {
+      <p class="mt-4 text-content-muted">
+        {{
+          'common.partial'
+            | transloco: { shown: view.buildings.items.length, total: view.buildings.total }
+        }}
+      </p>
+    }
+  </app-content-page>
+} @else {
+  <div class="mx-auto grid max-w-6xl gap-4 p-4 md:grid-cols-2 lg:p-8 xl:grid-cols-3">
+    @for (place of [1, 2, 3]; track place) {
+      <div class="rounded-card bg-surface p-5 shadow-card">
+        <app-skeleton class="h-8 w-40" />
+        <app-skeleton class="mx-auto mt-4 size-48" shape="circle" />
+      </div>
+    }
+  </div>
+}
+
+@if (panel.current(); as open) {
+  @switch (open.kind) {
+    @case ('edit') {
+      <app-form-panel
+        [heading]="'common.editNamed' | transloco: { name: open.site.name }"
+        [closeLabel]="'common.close' | transloco"
+        [question]="'forms.discardQuestion' | transloco"
+        [discardLabel]="'forms.discard' | transloco"
+        [keepLabel]="'forms.keep' | transloco"
+        [dirty]="panel.dirty()"
+        [asking]="panel.asking()"
+        (dismiss)="panel.requestClose()"
+        (discard)="panel.close()"
+        (keep)="panel.keepEditing()"
+      >
+        <app-site-form
+          [initial]="open.site"
+          [saving]="panel.saving()"
+          [failure]="panel.failure()"
+          [blockedReason]="online() ? null : ('offline.action' | transloco)"
+          (input)="panel.edited()"
+          (abandon)="panel.requestClose()"
+          (save)="updateSite(open.site, $event)"
+        />
+      </app-form-panel>
+    }
+    @case ('new-building') {
+      <app-form-panel
+        [heading]="'structure.newBuilding' | transloco"
+        [closeLabel]="'common.close' | transloco"
+        [question]="'forms.discardQuestion' | transloco"
+        [discardLabel]="'forms.discard' | transloco"
+        [keepLabel]="'forms.keep' | transloco"
+        [dirty]="panel.dirty()"
+        [asking]="panel.asking()"
+        (dismiss)="panel.requestClose()"
+        (discard)="panel.close()"
+        (keep)="panel.keepEditing()"
+      >
+        <app-building-form
+          [locate]="locate"
+          (fill)="panel.edited()"
+          [saving]="panel.saving()"
+          [failure]="panel.failure()"
+          [blockedReason]="online() ? null : ('offline.action' | transloco)"
+          (input)="panel.edited()"
+          (abandon)="panel.requestClose()"
+          (save)="createBuilding($event)"
+        />
+      </app-form-panel>
+    }
+    @case ('edit-building') {
+      <app-form-panel
+        [heading]="'common.editNamed' | transloco: { name: open.building.name }"
+        [closeLabel]="'common.close' | transloco"
+        [question]="'forms.discardQuestion' | transloco"
+        [discardLabel]="'forms.discard' | transloco"
+        [keepLabel]="'forms.keep' | transloco"
+        [dirty]="panel.dirty()"
+        [asking]="panel.asking()"
+        (dismiss)="panel.requestClose()"
+        (discard)="panel.close()"
+        (keep)="panel.keepEditing()"
+      >
+        <app-building-form
+          [initial]="open.building"
+          [locate]="locate"
+          (fill)="panel.edited()"
+          [saving]="panel.saving()"
+          [failure]="panel.failure()"
+          [blockedReason]="online() ? null : ('offline.action' | transloco)"
+          (input)="panel.edited()"
+          (abandon)="panel.requestClose()"
+          (save)="updateBuilding(open.building, $event)"
+        />
+      </app-form-panel>
+    }
+    @case ('delete-building') {
+      <app-confirm-dialog
+        [heading]="'structure.confirm.building' | transloco: { name: open.building.name }"
+        [message]="'structure.confirm.message' | transloco"
+        [confirmLabel]="'common.delete' | transloco"
+        [cancelLabel]="'common.cancel' | transloco"
+        [pending]="panel.saving()"
+        [blockedReason]="online() ? null : ('offline.action' | transloco)"
+        (dismiss)="panel.requestClose()"
+        (accept)="deleteBuilding(open.building)"
+      >
+        @if (panel.failure(); as refusal) {
+          <app-rule-notice
+            [message]="refusal.message ?? (refusal.fallbackKey | transloco)"
+            [details]="refusal.details"
+          />
+        }
+      </app-confirm-dialog>
+    }
+    @case ('delete') {
+      <app-confirm-dialog
+        [heading]="'structure.confirm.site' | transloco: { name: open.site.name }"
+        [message]="'structure.confirm.message' | transloco"
+        [confirmLabel]="'common.delete' | transloco"
+        [cancelLabel]="'common.cancel' | transloco"
+        [pending]="panel.saving()"
+        [blockedReason]="online() ? null : ('offline.action' | transloco)"
+        (dismiss)="panel.requestClose()"
+        (accept)="deleteSite(open.site)"
+      >
+        @if (panel.failure(); as refusal) {
+          <app-rule-notice
+            [message]="refusal.message ?? (refusal.fallbackKey | transloco)"
+            [details]="refusal.details"
+          />
+        }
+      </app-confirm-dialog>
+    }
+  }
+}

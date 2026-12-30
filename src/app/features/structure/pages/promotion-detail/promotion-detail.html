@@ -1,0 +1,218 @@
+@if (failure(); as failure) {
+  <app-error-state
+    [message]="failure.message ?? (failure.fallbackKey | transloco)"
+    [retryLabel]="'common.retry' | transloco"
+    (retry)="reload()"
+  />
+} @else if (view(); as view) {
+  <app-content-page
+    [title]="'structure.promotionNamed' | transloco: { name: view.promotion.name }"
+    [subtitle]="'structure.promotionQuestion' | transloco"
+  >
+    <app-breadcrumb
+      [label]="'navigation.breadcrumb' | transloco"
+      [parents]="[
+        { label: 'structure.title' | transloco, link: '/structure' },
+        { label: view.department.name, link: '/structure/departments/' + view.department.id },
+      ]"
+      [current]="view.promotion.name"
+    />
+    @if (view.promotion.deleted) {
+      <app-status-chip status class="-ml-2" tone="inactive" icon="trash">{{
+        'structure.deleted' | transloco
+      }}</app-status-chip>
+    }
+    @if (view.editable) {
+      <ng-container ngProjectAs="[actions]">
+        @if (canCreate() && view.freeYears[0]; as year) {
+          <button appButton (click)="openPlacement(year.id, false)">
+            <app-icon name="stairs" size="small" />
+            {{ 'structure.place' | transloco }}
+          </button>
+        }
+        @if (canUpdate()) {
+          <button
+            appButton
+            variant="outline"
+            (click)="panel.open({ kind: 'rename', promotion: view.promotion })"
+          >
+            <app-icon name="pencil-simple" size="small" />
+            {{ 'common.rename' | transloco }}
+          </button>
+        }
+        @if (canDelete()) {
+          <button
+            appButton
+            variant="danger"
+            (click)="panel.open({ kind: 'delete', promotion: view.promotion })"
+          >
+            <app-icon name="trash" size="small" />
+            {{ 'common.delete' | transloco }}
+          </button>
+        }
+      </ng-container>
+    }
+
+    @if (steps().length > 0) {
+      <app-level-path markIcon="clock" [label]="'structure.path' | transloco" [steps]="steps()" />
+    } @else {
+      <app-empty-state icon="stairs" [message]="'structure.noClassHelp' | transloco" />
+    }
+
+    <section class="mt-10">
+      <h2 class="mb-3 font-title text-2xl font-semibold">{{ 'structure.history' | transloco }}</h2>
+      <ul class="flex flex-col gap-3">
+        @for (passage of view.history; track passage.year.id) {
+          <li
+            class="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-card bg-surface p-4 shadow-card"
+          >
+            <span class="font-title text-xl font-bold text-primary tabular-nums">{{
+              passage.year.name
+            }}</span>
+            <span class="grow text-lg">
+              {{ passage.schoolClass?.name ?? ('structure.deletedClass' | transloco) }}
+              @if (passage.schoolClass?.deleted) {
+                <span class="text-content-muted">({{ 'structure.deleted' | transloco }})</span>
+              }
+            </span>
+            @if (view.editable && passage.year.state !== 'CLOSED') {
+              @if (canCreate() && canUpdate()) {
+                <button
+                  appButton
+                  variant="outline"
+                  [attr.aria-label]="
+                    'structure.correctNamed' | transloco: { year: passage.year.name }
+                  "
+                  (click)="openPlacement(passage.year.id, true)"
+                >
+                  <app-icon name="pencil-simple" size="small" />
+                  {{ 'structure.correct' | transloco }}
+                </button>
+              }
+              @if (canDelete()) {
+                <button
+                  appButton
+                  variant="danger"
+                  [attr.aria-label]="
+                    'structure.withdrawNamed' | transloco: { year: passage.year.name }
+                  "
+                  (click)="panel.open({ kind: 'withdraw', year: passage.year })"
+                >
+                  <app-icon name="trash" size="small" />
+                  {{ 'structure.withdraw' | transloco }}
+                </button>
+              }
+            }
+          </li>
+        } @empty {
+          <li class="text-content-muted">{{ 'structure.neverPlaced' | transloco }}</li>
+        }
+      </ul>
+    </section>
+  </app-content-page>
+} @else {
+  <div class="mx-auto flex max-w-6xl flex-col gap-3 p-4 lg:flex-row lg:items-end lg:p-8">
+    <app-skeleton class="h-16 lg:h-24 lg:flex-1" />
+    <app-skeleton class="h-16 lg:h-32 lg:flex-1" />
+    <app-skeleton class="h-16 lg:h-40 lg:flex-1" />
+    <app-skeleton class="h-16 lg:h-48 lg:flex-1" />
+    <app-skeleton class="h-16 lg:h-56 lg:flex-1" />
+  </div>
+}
+
+@if (panel.current(); as open) {
+  @switch (open.kind) {
+    @case ('place') {
+      <app-form-panel
+        [heading]="(open.correction ? 'structure.correct' : 'structure.place') | transloco"
+        [closeLabel]="'common.close' | transloco"
+        [question]="'forms.discardQuestion' | transloco"
+        [discardLabel]="'forms.discard' | transloco"
+        [keepLabel]="'forms.keep' | transloco"
+        [dirty]="panel.dirty()"
+        [asking]="panel.asking()"
+        (dismiss)="panel.requestClose()"
+        (discard)="panel.close()"
+        (keep)="panel.keepEditing()"
+      >
+        <app-placement-form
+          [years]="(open.correction ? view()?.openYears : view()?.freeYears) ?? []"
+          [initialYearId]="open.yearId"
+          [yearLocked]="open.correction"
+          [options]="classOptions()"
+          [levelImposed]="levelImposed()"
+          [saving]="panel.saving()"
+          [failure]="formFailure()"
+          [blockedReason]="online() ? null : ('offline.action' | transloco)"
+          (input)="panel.edited()"
+          (abandon)="panel.requestClose()"
+          (chooseYear)="chooseFormYear($event)"
+          (save)="place($event)"
+        />
+      </app-form-panel>
+    }
+    @case ('withdraw') {
+      <app-confirm-dialog
+        [heading]="'structure.confirm.withdraw' | transloco: { year: open.year.name }"
+        [message]="'structure.confirm.withdrawMessage' | transloco"
+        [confirmLabel]="'structure.withdraw' | transloco"
+        [cancelLabel]="'common.cancel' | transloco"
+        [pending]="panel.saving()"
+        [blockedReason]="online() ? null : ('offline.action' | transloco)"
+        (dismiss)="panel.requestClose()"
+        (accept)="withdraw(open.year)"
+      >
+        @if (panel.failure(); as refusal) {
+          <app-rule-notice
+            [message]="refusal.message ?? (refusal.fallbackKey | transloco)"
+            [details]="refusal.details"
+          />
+        }
+      </app-confirm-dialog>
+    }
+    @case ('rename') {
+      <app-form-panel
+        [heading]="'common.rename' | transloco"
+        [closeLabel]="'common.close' | transloco"
+        [question]="'forms.discardQuestion' | transloco"
+        [discardLabel]="'forms.discard' | transloco"
+        [keepLabel]="'forms.keep' | transloco"
+        [dirty]="panel.dirty()"
+        [asking]="panel.asking()"
+        (dismiss)="panel.requestClose()"
+        (discard)="panel.close()"
+        (keep)="panel.keepEditing()"
+      >
+        <app-name-form
+          [initial]="open.promotion.name"
+          [longest]="longestPromotionName"
+          [saving]="panel.saving()"
+          [failure]="panel.failure()"
+          [blockedReason]="online() ? null : ('offline.action' | transloco)"
+          (input)="panel.edited()"
+          (abandon)="panel.requestClose()"
+          (save)="rename($event)"
+        />
+      </app-form-panel>
+    }
+    @case ('delete') {
+      <app-confirm-dialog
+        [heading]="'structure.confirm.promotion' | transloco: { name: open.promotion.name }"
+        [message]="'structure.confirm.message' | transloco"
+        [confirmLabel]="'common.delete' | transloco"
+        [cancelLabel]="'common.cancel' | transloco"
+        [pending]="panel.saving()"
+        [blockedReason]="online() ? null : ('offline.action' | transloco)"
+        (dismiss)="panel.requestClose()"
+        (accept)="delete(open.promotion)"
+      >
+        @if (panel.failure(); as refusal) {
+          <app-rule-notice
+            [message]="refusal.message ?? (refusal.fallbackKey | transloco)"
+            [details]="refusal.details"
+          />
+        }
+      </app-confirm-dialog>
+    }
+  }
+}

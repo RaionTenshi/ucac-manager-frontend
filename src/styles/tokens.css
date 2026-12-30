@@ -1,0 +1,84 @@
+/* Toutes les valeurs du design. Changer une valeur ici la change dans toute l'app. */
+@theme static {
+  /* Retire les couleurs et les polices fournies par Tailwind */
+  --color-*: initial;
+  --font-*: initial;
+
+  /* 1. Marque : valeurs fixes, choisies par le développeur */
+  --color-primary: #6d0000;
+  --color-secondary: #270600;
+  --color-tertiary: #9d0000;
+  --color-grey: #858585;
+  --color-background: #f9f9f9;
+  --color-white: #ffffff;
+  --color-black: #000000;
+
+  /* 2. Rôles : ce que les composants utilisent. Le mode sombre changera ces valeurs */
+  --color-surface: var(--color-white);
+  --color-content: var(--color-black);
+  --color-content-muted: #666666;
+  --color-outline: var(--color-grey);
+  --color-on-primary: var(--color-white);
+  --color-on-secondary: var(--color-white);
+  --color-on-tertiary: var(--color-white);
+  --color-success: #1b6e3c;
+  --color-on-success: var(--color-white);
+  --color-warning: #8a5300;
+  --color-on-warning: var(--color-white);
+  --color-danger: #b3123c;
+  --color-on-danger: var(--color-white);
+  --color-info: #1f5673;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  /* 3. Graphiques et dessins SEULEMENT, jusqu'à heat-5.
+     Jamais sur un bouton, un fond, une carte, une bordure ou un texte. */
+
+  /* Partie vide d'une jauge, lignes d'un graphique, squelettes de chargement */
+  --color-track: #ece4e1;
+
+  /* Catégories d'un graphique : toujours dans cet ordre */
+  --color-chart-1: #9d0000;
+  --color-chart-2: #008a9c;
+  --color-chart-3: #c08400;
+  --color-chart-4: #4c63b6;
+  --color-chart-5: #d0608a;
+  --color-chart-6: #5a8a2c;
+
+  /* Intensité, de peu à beaucoup */
+  --color-heat-1: #e3a79b;
+  --color-heat-2: #cc6f60;
+  --color-heat-3: #b03a30;
+  --color-heat-4: #8a1008;
+  --color-heat-5: #4d0400;
+
+  /* 4. Polices, formes et ombres */
+  --font-title: 'Lora', serif;
+  --font-regular: 'Crimson Text', serif;
+
+  --radius-control: 0.5rem;
+  --radius-card: 1rem;
+  --shadow-card: 0 1px 2px rgb(39 6 0 / 0.06), 0 4px 16px rgb(39 6 0 / 0.06);
+  --shadow-raised: 0 8px 32px rgb(39 6 0 / 0.16);
+
+  /* 5. Animations partagées */
+  --animate-fade-in: fade-in 0.2s ease-out;
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  --animate-rise: rise 0.3s ease-out;
+  @keyframes rise {
+    from {
+      opacity: 0;
+      translate: 0 0.5rem;
+    }
+  }
+  --animate-live: live 2s ease-in-out infinite;
+  @keyframes live {
+    50% {
+      opacity: 0.4;
+    }
+  }
+}

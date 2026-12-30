@@ -1,0 +1,43 @@
+<form novalidate class="flex flex-col gap-4" (submit)="send($event)">
+  <app-form-field
+    required
+    [label]="'structure.fields.name' | transloco"
+    [error]="fields.name() | fieldError: nameRefusal()"
+  >
+    <input appTextInput autocomplete="off" [formField]="fields.name" />
+  </app-form-field>
+  <app-form-field
+    required
+    [label]="'structure.fields.level' | transloco"
+    [hint]="(initial() ? 'structure.hints.levelLocked' : 'structure.hints.level') | transloco"
+    [error]="fields.level() | fieldError: levelRefusal()"
+  >
+    <input appTextInput type="number" inputmode="numeric" [formField]="fields.level" />
+  </app-form-field>
+  <app-form-field
+    required
+    [label]="'structure.fields.cycle' | transloco"
+    [error]="fields.cycle() | fieldError"
+  >
+    <select appSelectInput [formField]="fields.cycle">
+      <option value="1">{{ 'structure.cycle' | transloco: { cycle: 1 } }}</option>
+      <option value="2">{{ 'structure.cycle' | transloco: { cycle: 2 } }}</option>
+    </select>
+  </app-form-field>
+  <app-form-field layout="inline" [label]="'structure.fields.hasSpecialties' | transloco">
+    <input appCheckbox type="checkbox" [formField]="fields.hasSpecialties" />
+  </app-form-field>
+  @if (refusal(); as refusal) {
+    <app-rule-notice
+      [message]="refusal.message ?? (refusal.fallbackKey | transloco)"
+      [details]="refusal.details"
+    />
+  }
+  <app-form-footer
+    [submitLabel]="'common.save' | transloco"
+    [cancelLabel]="'common.cancel' | transloco"
+    [saving]="saving()"
+    [blockedReason]="blockedReason()"
+    (abandon)="abandon.emit()"
+  />
+</form>

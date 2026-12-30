@@ -1,0 +1,67 @@
+<button
+  type="button"
+  class="fixed top-2 left-2 z-20 min-h-11 -translate-y-20 rounded-control bg-surface px-4 font-semibold text-primary shadow-raised focus:translate-y-0 focus-visible:outline-2 focus-visible:outline-primary"
+  (click)="page.focus()"
+>
+  {{ skipLabel() }}
+</button>
+<div class="flex min-h-dvh">
+  @if (sidebarShown()) {
+    <div class="sticky top-0 hidden h-dvh w-60 shrink-0 lg:block">
+      <app-sidebar [appName]="appName()" [label]="menuLabel()" [items]="items()" />
+    </div>
+  }
+  @if (menuOpened()) {
+    <dialog
+      appModalDialog
+      class="m-0 h-dvh max-h-none w-72 max-w-full animate-fade-in motion-reduce:animate-none"
+      [attr.aria-label]="menuLabel()"
+      (dismiss)="menuOpened.set(false)"
+    >
+      <div class="relative h-full">
+        <app-sidebar
+          [appName]="appName()"
+          [label]="menuLabel()"
+          [items]="items()"
+          (follow)="menuOpened.set(false)"
+        />
+        <button
+          appButton
+          variant="outline"
+          class="absolute top-3 right-3"
+          [attr.aria-label]="closeLabel()"
+          (click)="menuOpened.set(false)"
+        >
+          <app-icon name="x" size="small" />
+        </button>
+      </div>
+    </dialog>
+  }
+  <div class="flex min-w-0 grow flex-col">
+    <app-top-bar [title]="sectionTitle()">
+      <ng-container ngProjectAs="[menu]">
+        <button
+          type="button"
+          class="inline-flex size-11 cursor-pointer items-center justify-center rounded-control focus-visible:outline-2 focus-visible:outline-primary lg:hidden"
+          aria-haspopup="dialog"
+          [attr.aria-label]="menuLabel()"
+          (click)="menuOpened.set(true)"
+        >
+          <app-icon name="list" />
+        </button>
+        <button
+          type="button"
+          class="hidden size-11 cursor-pointer items-center justify-center rounded-control focus-visible:outline-2 focus-visible:outline-primary lg:inline-flex"
+          [attr.aria-expanded]="sidebarShown()"
+          [attr.aria-label]="menuLabel()"
+          (click)="toggleSidebar()"
+        >
+          <app-icon name="list" />
+        </button>
+      </ng-container>
+      <ng-container ngProjectAs="[profile]"><ng-content select="[profile]" /></ng-container>
+    </app-top-bar>
+    <ng-content select="[banners]" />
+    <main #page tabindex="-1" class="grow outline-none"><ng-content /></main>
+  </div>
+</div>

@@ -1,0 +1,23 @@
+<main>
+  <app-message-page
+    icon="graduation-cap"
+    [title]="'welcome.title' | transloco"
+    [message]="'welcome.message' | transloco"
+  >
+    <button appButton [loading]="leaving()" [disabled]="!online()" (click)="login()">
+      {{ 'account.login' | transloco }}
+    </button>
+    @if (failed()) {
+      <p class="text-danger" role="alert">{{ 'account.unreachable' | transloco }}</p>
+    }
+    <app-choice-switch
+      [label]="'language.label' | transloco"
+      [options]="languages"
+      [value]="language()"
+      (choose)="chooseLanguage($event)"
+    />
+    @if (languageProblem(); as problem) {
+      <p class="text-danger" role="alert">{{ problem | transloco }}</p>
+    }
+  </app-message-page>
+</main>

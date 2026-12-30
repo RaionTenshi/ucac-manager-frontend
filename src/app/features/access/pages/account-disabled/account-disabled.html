@@ -1,0 +1,13 @@
+<main>
+  <app-message-page
+    icon="lock"
+    [title]="'accountDisabled.title' | transloco"
+    [message]="failure()?.message ?? ('accountDisabled.message' | transloco)"
+  >
+    <p>{{ 'accountDisabled.help' | transloco }}</p>
+    <button appButton variant="outline" (click)="logout()">
+      <app-icon name="sign-out" size="small" />
+      {{ 'account.logout' | transloco }}
+    </button>
+  </app-message-page>
+</main>

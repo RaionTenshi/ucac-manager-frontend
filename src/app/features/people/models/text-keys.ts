@@ -1,6 +1,6 @@
 import { Situation } from '@core/auth/models/current-user';
+import { StatusLook } from '@shared/models/status-look';
 import { IconName } from '@shared/ui/atoms/icon/icon-names';
-import { StatusTone } from '@shared/ui/atoms/status-chip/status-chip';
 import { ContractState, ContractType } from './contract';
 import { ParentKind } from './family';
 import { ImportColumn } from './import-column';
@@ -50,13 +50,6 @@ export const GAP_KEYS: Readonly<Record<Gap, string>> = {
   OUTSIDE_POSITION: 'people.gap.outsidePosition',
   HOURLY_RATE: 'people.gap.hourlyRate',
 };
-
-/** Un état : son texte, sa couleur et son dessin, toujours les trois ensemble. */
-export interface StatusLook {
-  readonly key: string;
-  readonly tone: StatusTone;
-  readonly icon: IconName;
-}
 
 export const CONTRACT_STATE_LOOKS: Readonly<Record<ContractState, StatusLook>> = {
   ACTIVE: { key: 'people.contractState.active', tone: 'success', icon: 'check-circle' },

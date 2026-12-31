@@ -1,7 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { currentYearOf, progressOf } from '@core/academic-years/services/year-reading';
-import { PERMISSIONS } from '@core/auth/models/permission';
+import { Permission, PERMISSIONS } from '@core/auth/models/permission';
 import { CurrentAccount } from '@core/auth/services/current-account';
 import { firstFailureOf, valueOf } from '@core/http/services/resource-reading';
 import { LocalDatePipe } from '@shared/pipes/local-date-pipe';
@@ -36,6 +36,16 @@ export class Home {
   protected readonly canViewPeople = computed(
     () => this.account.has(PERMISSIONS.viewStudents) || this.account.has(PERMISSIONS.viewStaff),
   );
+  /** Le raccourci mène aux comptes, ou aux rôles pour celui qui ne peut voir qu'eux. */
+  protected readonly accountsLink = computed(() => {
+    const { inviteUsers, viewAccounts, assignRoles, createRoles, updateRoles } = PERMISSIONS;
+    const hasOne = (permissions: readonly Permission[]) =>
+      permissions.some((one) => this.account.has(one));
+    if (hasOne([inviteUsers, viewAccounts, assignRoles])) {
+      return '/accounts';
+    }
+    return hasOne([createRoles, updateRoles]) ? '/roles' : null;
+  });
   protected readonly failure = computed(() => firstFailureOf([this.years]));
   protected readonly loaded = computed(() => valueOf(this.years) !== null);
   /** L'année ouverte et son avancement. `null` s'il n'y en a pas. */

@@ -1,0 +1,18 @@
+<a
+  class="flex h-full items-center gap-4 rounded-card bg-surface p-4 text-content shadow-card transition-shadow hover:shadow-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none"
+  [routerLink]="['/accounts', account().id]"
+>
+  <app-initials-avatar [name]="account() | fullName" />
+  <span class="min-w-0 grow">
+    <span class="block font-title text-lg font-semibold wrap-anywhere text-primary">{{
+      account() | fullName
+    }}</span>
+    <span class="block wrap-anywhere text-content-muted">{{
+      account().email ?? ('accounts.noEmail' | transloco)
+    }}</span>
+    <app-status-chip class="-ml-2" [tone]="look().tone" [icon]="look().icon">{{
+      look().key | transloco
+    }}</app-status-chip>
+  </span>
+  <app-icon class="text-primary" name="caret-right" size="small" />
+</a>

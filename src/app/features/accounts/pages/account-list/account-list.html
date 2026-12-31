@@ -1,0 +1,131 @@
+<app-content-page
+  [title]="'accounts.list.title' | transloco"
+  [subtitle]="'accounts.list.question' | transloco"
+>
+  @if (rights.canInvite()) {
+    <ng-container ngProjectAs="[actions]">
+      <a appButtonLink routerLink="/accounts/invite">
+        <app-icon name="paper-plane-tilt" size="small" />
+        {{ 'accounts.invite.title' | transloco }}
+      </a>
+    </ng-container>
+  }
+  @if (isAloneAdministrator()) {
+    <p class="mb-6 flex items-start gap-3 rounded-card bg-surface p-4 shadow-card">
+      <app-icon class="text-warning" name="warning-circle" />
+      {{ 'accounts.list.aloneAdministrator' | transloco }}
+    </p>
+  }
+  @if (segments().length > 0) {
+    <app-segmented-bar
+      [label]="'accounts.list.states' | transloco"
+      [segments]="segments()"
+      [selected]="filters().state"
+      (choose)="chooseState($event)"
+    />
+  } @else if (!failure()) {
+    <app-skeleton class="h-20" />
+  }
+  <app-search-box
+    class="mt-6"
+    [label]="'accounts.list.search' | transloco"
+    [placeholder]="'accounts.list.searchPlaceholder' | transloco"
+    [value]="query()"
+    (find)="search($event)"
+  />
+  @if (roles().length > 0) {
+    <app-form-field class="mt-4 sm:max-w-xs" [label]="'accounts.fields.role' | transloco">
+      <select appSelectInput (change)="chooseRole(role.value)" #role>
+        <option value="" [selected]="filters().roleId === null">
+          {{ 'accounts.list.allRoles' | transloco }}
+        </option>
+        @for (one of roles(); track one.id) {
+          <option [value]="one.id" [selected]="one.id === filters().roleId">{{ one.name }}</option>
+        }
+      </select>
+    </app-form-field>
+  }
+
+  <section class="mt-8" aria-labelledby="results-title">
+    <h2 class="font-title text-2xl font-semibold" id="results-title" aria-live="polite">
+      @if (list(); as list) {
+        {{ 'accounts.list.count' | transloco: { total: list.total | localNumber } }}
+      } @else {
+        {{ 'accounts.list.title' | transloco }}
+      }
+    </h2>
+    @if (failure(); as failure) {
+      <app-error-state
+        [message]="failure.message ?? (failure.fallbackKey | transloco)"
+        [retryLabel]="'common.retry' | transloco"
+        (retry)="reload()"
+      />
+    } @else if (list(); as list) {
+      @if (list.items.length > 0) {
+        <ul class="mt-3 flex flex-col gap-3 lg:hidden">
+          @for (account of list.items; track account.id) {
+            <li><app-account-card [account]="account" /></li>
+          }
+        </ul>
+        <app-data-table
+          class="mt-3 hidden lg:block"
+          [caption]="'accounts.list.title' | transloco"
+          [columns]="columns()"
+        >
+          @for (account of list.items; track account.id) {
+            <tr appTableRow>
+              <th appTableCell scope="row">
+                <span class="flex items-center gap-3">
+                  <app-initials-avatar [name]="account | fullName" />
+                  <a appTextLink class="wrap-anywhere" [routerLink]="['/accounts', account.id]">{{
+                    account | fullName
+                  }}</a>
+                </span>
+              </th>
+              <td appTableCell class="wrap-anywhere">
+                {{ account.email ?? ('accounts.noEmail' | transloco) }}
+              </td>
+              <td appTableCell>
+                <app-status-chip
+                  class="-ml-2"
+                  [tone]="looks[account.state].tone"
+                  [icon]="looks[account.state].icon"
+                  >{{ looks[account.state].key | transloco }}</app-status-chip
+                >
+              </td>
+            </tr>
+          }
+        </app-data-table>
+      } @else {
+        <app-empty-state
+          icon="magnifying-glass"
+          [message]="(filtered() ? 'accounts.list.noMatch' : 'accounts.list.empty') | transloco"
+        >
+          @if (filtered()) {
+            <button appButton variant="outline" (click)="clear()">
+              {{ 'accounts.clear' | transloco }}
+            </button>
+          }
+        </app-empty-state>
+      }
+      <app-pagination
+        class="mt-6"
+        [label]="'common.pages.label' | transloco"
+        [previousLabel]="'common.pages.previous' | transloco"
+        [nextLabel]="'common.pages.next' | transloco"
+        [positionText]="
+          'common.pages.position' | transloco: { page: filters().page + 1, count: list.pageCount }
+        "
+        [page]="filters().page"
+        [pageCount]="list.pageCount"
+        (move)="update({ page: $event })"
+      />
+    } @else {
+      <div class="mt-3 flex flex-col gap-3">
+        <app-skeleton class="h-20" />
+        <app-skeleton class="h-20" />
+        <app-skeleton class="h-20" />
+      </div>
+    }
+  </section>
+</app-content-page>

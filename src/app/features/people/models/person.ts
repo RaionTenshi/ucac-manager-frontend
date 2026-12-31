@@ -1,13 +1,8 @@
 import { Situation } from '@core/auth/models/current-user';
+import { PersonName } from '@shared/models/person-name';
 
 export const SEXES = ['MALE', 'FEMALE'] as const;
 export type Sex = (typeof SEXES)[number];
-
-/** Dans les anciennes données, un nom peut manquer : voir `fullNameOf`. */
-export interface PersonName {
-  readonly firstName: string | null;
-  readonly lastName: string | null;
-}
 
 /** Une ligne d'une liste de personnes. */
 export interface PersonSummary extends PersonName {

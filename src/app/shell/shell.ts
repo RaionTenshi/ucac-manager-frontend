@@ -3,7 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { filter } from 'rxjs';
-import { PERMISSIONS } from '@core/auth/models/permission';
+import { Permission, PERMISSIONS } from '@core/auth/models/permission';
 import { CurrentAccount } from '@core/auth/services/current-account';
 import { LanguageChoice } from '@core/auth/services/language-choice';
 import { LoginSession } from '@core/auth/services/login-session';
@@ -11,7 +11,7 @@ import { Confirmation } from '@core/feedback/services/confirmation';
 import { LANGUAGE_NAMES, LANGUAGES } from '@shared/models/language';
 import { ConfirmationMessage } from '@shared/ui/molecules/confirmation-message/confirmation-message';
 import { ProfileMenu } from '@shared/ui/organisms/profile-menu/profile-menu';
-import { NavigationItem } from '@shared/ui/organisms/sidebar/navigation-item';
+import { NavigationItem, NavigationLink } from '@shared/ui/organisms/sidebar/navigation-item';
 import { AppFrame } from '@shared/ui/templates/app-frame/app-frame';
 
 /** Le cadre autour de toutes les pages d'un compte actif. */
@@ -84,11 +84,24 @@ export class Shell {
         ],
       });
     }
+    const accounts = this.accountLinks(text);
+    if (accounts[0]) {
+      items.push({
+        label: text('navigation.accounts'),
+        icon: 'user-gear',
+        link: accounts[0].link,
+        exact: false,
+        children: accounts,
+      });
+    }
     return items;
   });
   protected readonly sectionTitle = computed(() => {
     const path = pathOf(this.url());
-    const section = this.items().find((item) => item.link !== '/' && path.startsWith(item.link));
+    // Une partie du menu peut mener à deux adresses, comme « /accounts » et « /roles ».
+    const section = this.items().find((item) =>
+      [item, ...item.children].some(({ link }) => link !== '/' && path.startsWith(link)),
+    );
     return (section ?? this.items()[0])?.label ?? '';
   });
 
@@ -118,6 +131,24 @@ export class Shell {
 
   protected dismissConfirmation(): void {
     this.confirmation.dismiss();
+  }
+
+  /** Les comptes et les rôles ont chacun leurs droits : on peut voir les uns sans les autres. */
+  private accountLinks(text: (key: string) => string): readonly NavigationLink[] {
+    const { inviteUsers, viewAccounts, assignRoles, createRoles, updateRoles } = PERMISSIONS;
+    const hasOne = (...permissions: readonly Permission[]) =>
+      permissions.some((one) => this.account.has(one));
+    return [
+      ...(hasOne(inviteUsers, viewAccounts, assignRoles)
+        ? [{ label: text('accounts.list.title'), link: '/accounts', exact: true }]
+        : []),
+      ...(hasOne(inviteUsers)
+        ? [{ label: text('accounts.invite.title'), link: '/accounts/invite', exact: false }]
+        : []),
+      ...(hasOne(createRoles, updateRoles, assignRoles)
+        ? [{ label: text('accounts.roles.title'), link: '/roles', exact: false }]
+        : []),
+    ];
   }
 
   /** Sur une nouvelle page, le clavier et le lecteur d'écran repartent du contenu. */

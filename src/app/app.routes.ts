@@ -47,6 +47,15 @@ export const routes: Routes = [
         loadChildren: () => import('@features/people/people.routes').then((m) => m.peopleRoutes),
       },
       {
+        path: 'accounts',
+        loadChildren: () =>
+          import('@features/accounts/accounts.routes').then((m) => m.accountRoutes),
+      },
+      {
+        path: 'roles',
+        loadChildren: () => import('@features/accounts/roles.routes').then((m) => m.roleRoutes),
+      },
+      {
         path: 'forbidden',
         title: 'forbidden.title',
         loadComponent: () =>

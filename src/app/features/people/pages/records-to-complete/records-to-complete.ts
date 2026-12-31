@@ -5,8 +5,10 @@ import { PERMISSIONS } from '@core/auth/models/permission';
 import { CurrentAccount } from '@core/auth/services/current-account';
 import { Confirmation } from '@core/feedback/services/confirmation';
 import { PanelState } from '@core/forms/services/panel-state';
+import { LIST_SIZE } from '@core/http/services/list-params';
 import { firstFailureOf, reloadAll, valueOf } from '@core/http/services/resource-reading';
 import { NetworkStatus } from '@core/pwa/services/network-status';
+import { FullNamePipe } from '@shared/pipes/full-name-pipe';
 import { LocalNumberPipe } from '@shared/pipes/local-number-pipe';
 import { Button } from '@shared/ui/atoms/button/button';
 import { Icon } from '@shared/ui/atoms/icon/icon';
@@ -25,10 +27,8 @@ import { TermsForm } from '../../components/organisms/terms-form/terms-form';
 import { Contract, ContractDates, TermsValues } from '../../models/contract';
 import { CONTRACT_GAPS, Gap, IncompleteRecord, STUDENT_GAPS } from '../../models/incomplete-record';
 import { GAP_KEYS } from '../../models/text-keys';
-import { FullNamePipe } from '../../pipes/full-name-pipe';
 import { CompletionApi } from '../../services/completion-api';
 import { ContractApi } from '../../services/contract-api';
-import { LIST_SIZE } from '../../services/list-params';
 import { StudentApi } from '../../services/student-api';
 
 /** P6 : les valeurs qui manquent dans les anciennes données, à compléter une par une (MIG-02). */

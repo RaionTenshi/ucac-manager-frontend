@@ -4,9 +4,11 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { PERMISSIONS } from '@core/auth/models/permission';
 import { CurrentAccount } from '@core/auth/services/current-account';
+import { LIST_SIZE, ListRequest } from '@core/http/services/list-params';
 import { firstFailureOf, reloadAll, valueOf } from '@core/http/services/resource-reading';
 import { SchoolStructure } from '@core/school-structure/services/school-structure';
 import { localeOf } from '@shared/models/language';
+import { FullNamePipe } from '@shared/pipes/full-name-pipe';
 import { LocalDatePipe } from '@shared/pipes/local-date-pipe';
 import { LocalNumberPipe } from '@shared/pipes/local-number-pipe';
 import { Button } from '@shared/ui/atoms/button/button';
@@ -32,7 +34,6 @@ import { ContentPage } from '@shared/ui/templates/content-page/content-page';
 import { PersonCard } from '../../components/molecules/person-card/person-card';
 import { CONTRACT_STATES, CONTRACT_TYPES, ContractState } from '../../models/contract';
 import { CONTRACT_STATE_LOOKS, CONTRACT_TYPE_KEYS } from '../../models/text-keys';
-import { FullNamePipe } from '../../pipes/full-name-pipe';
 import { ContractApi } from '../../services/contract-api';
 import {
   addressOf,
@@ -40,6 +41,8 @@ import {
   DirectoryFilters,
   DirectoryView,
   filtersFrom,
+  Presence,
+  PRESENCES,
 } from '../../services/directory-filters';
 import {
   EVERYONE_COLUMNS,
@@ -49,7 +52,6 @@ import {
   STUDENT_COLUMNS,
   studentRow,
 } from '../../services/directory-rows';
-import { LIST_SIZE, ListRequest } from '../../services/list-params';
 import { PersonApi } from '../../services/person-api';
 import { StudentApi } from '../../services/student-api';
 
@@ -59,6 +61,11 @@ const VIEW_KEYS: Readonly<Record<DirectoryView, string>> = {
   students: 'people.directory.students',
   staff: 'people.directory.staff',
   everyone: 'people.directory.everyone',
+};
+
+const PRESENCE_PARTS: Readonly<Record<Presence, PartValue>> = {
+  current: 'CURRENT',
+  former: 'FORMER',
 };
 
 /** P1 : retrouver une personne. Les filtres sont dans l'adresse, jamais le nom cherché. */
@@ -127,7 +134,7 @@ export class Directory {
 
   private readonly students = this.studentApi.studentsResource(() =>
     this.requestFor('students', {
-      current: this.filters().current || null,
+      ...presenceParams(this.filters().presence),
       promotionId: this.filters().promotionId,
     }),
   );
@@ -143,8 +150,12 @@ export class Directory {
   );
 
   /** Une ligne suffit : seul le total nous intéresse. */
-  private readonly studentCount = this.studentApi.studentsResource(() => this.countRequest(null));
-  private readonly currentCount = this.studentApi.studentsResource(() => this.countRequest(true));
+  private readonly formerCount = this.studentApi.studentsResource(() =>
+    this.countRequest('former'),
+  );
+  private readonly currentCount = this.studentApi.studentsResource(() =>
+    this.countRequest('current'),
+  );
   private readonly staffCounts = CONTRACT_STATES.map((state) => ({
     state,
     page: this.contractApi.staffResource(() =>
@@ -186,8 +197,8 @@ export class Directory {
     return this.filters().view === 'staff' && items.length > 0 ? items : null;
   });
   protected readonly filtered = computed(() => {
-    const { current, promotionId, contractState, contractType } = this.filters();
-    return this.query() !== '' || current || !!(promotionId ?? contractState ?? contractType);
+    const { presence, promotionId, contractState, contractType } = this.filters();
+    return this.query() !== '' || !!(presence ?? promotionId ?? contractState ?? contractType);
   });
 
   protected readonly viewOptions = computed(() =>
@@ -211,23 +222,23 @@ export class Directory {
       }));
       return counts.every((one) => one.count !== undefined)
         ? counts.map(({ state, count = 0 }) =>
-            this.part(state, CONTRACT_STATE_LOOKS[state].key, count, true),
+            this.part(state, CONTRACT_STATE_LOOKS[state].key, count),
           )
         : [];
     }
-    const total = valueOf(this.studentCount)?.total;
+    const former = valueOf(this.formerCount)?.total;
     const current = valueOf(this.currentCount)?.total;
-    return this.filters().view === 'students' && total !== undefined && current !== undefined
+    return this.filters().view === 'students' && former !== undefined && current !== undefined
       ? [
-          this.part('CURRENT', 'people.directory.current', current, true),
-          // L'API ne sait pas donner seulement les anciens : on montre leur nombre.
-          this.part('FORMER', 'people.directory.former', Math.max(total - current, 0), false),
+          this.part('CURRENT', 'people.directory.current', current),
+          this.part('FORMER', 'people.directory.former', former),
         ]
       : [];
   });
-  protected readonly selectedSegment = computed<PartValue | null>(() =>
-    this.filters().current ? 'CURRENT' : this.filters().contractState,
-  );
+  protected readonly selectedSegment = computed<PartValue | null>(() => {
+    const { presence, contractState } = this.filters();
+    return presence === null ? contractState : PRESENCE_PARTS[presence];
+  });
 
   protected readonly contractTypes = CONTRACT_TYPES;
   protected readonly contractTypeKeys = CONTRACT_TYPE_KEYS;
@@ -254,7 +265,7 @@ export class Directory {
 
   protected chooseSegment(value: PartValue | null): void {
     void this.update({
-      current: value === 'CURRENT',
+      presence: PRESENCES.find((one) => PRESENCE_PARTS[one] === value) ?? null,
       contractState: CONTRACT_STATES.find((state) => state === value) ?? null,
     });
   }
@@ -307,24 +318,24 @@ export class Directory {
       : undefined;
   }
 
-  private countRequest(current: true | null): ListRequest | undefined {
+  private countRequest(presence: Presence): ListRequest | undefined {
     const { view, promotionId } = this.filters();
     return view === 'students'
-      ? { page: 0, size: 1, filters: { current, promotionId } }
+      ? { page: 0, size: 1, filters: { ...presenceParams(presence), promotionId } }
       : undefined;
   }
 
-  private part(
-    value: PartValue,
-    key: string,
-    count: number,
-    selectable: boolean,
-  ): Segment<PartValue> {
+  private part(value: PartValue, key: string, count: number): Segment<PartValue> {
     const countText = count.toLocaleString(localeOf(this.transloco.activeLang()));
-    return { value, label: this.text(key), count, countText, selectable };
+    return { value, label: this.text(key), count, countText, selectable: true };
   }
 
   private text(key: string): string {
     return this.transloco.translate(key, {}, this.transloco.activeLang());
   }
+}
+
+/** L'API a un filtre pour chacun. Un nouvel inscrit à une année prévue n'est ni l'un ni l'autre. */
+function presenceParams(presence: Presence | null) {
+  return { current: presence === 'current' || null, former: presence === 'former' || null };
 }

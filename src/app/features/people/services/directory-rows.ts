@@ -1,12 +1,13 @@
+import { PersonName } from '@shared/models/person-name';
+import { StatusLook } from '@shared/models/status-look';
 import { StaffMember } from '../models/contract';
-import { PersonName, PersonSummary } from '../models/person';
+import { PersonSummary } from '../models/person';
 import { StudentSummary } from '../models/student';
 import {
   CONTRACT_STATE_LOOKS,
   CONTRACT_TYPE_KEYS,
   SITUATION_ICONS,
   SITUATION_KEYS,
-  StatusLook,
   YEAR_RESULT_LOOKS,
 } from '../models/text-keys';
 

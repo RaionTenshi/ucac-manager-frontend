@@ -1,6 +1,9 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input, numberAttribute, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { ACCOUNT_STATE_LOOKS } from '@core/accounts/models/account-state-looks';
+import { PersonAccount } from '@core/accounts/services/person-account';
 import { PERMISSIONS } from '@core/auth/models/permission';
 import { CurrentAccount } from '@core/auth/services/current-account';
 import { calendarDayOf } from '@core/calendar/services/calendar-day';
@@ -9,11 +12,14 @@ import { PanelState } from '@core/forms/services/panel-state';
 import { ApiFailure } from '@core/http/models/api-failure';
 import { firstFailureOf, reloadAll, valueOf } from '@core/http/services/resource-reading';
 import { NetworkStatus } from '@core/pwa/services/network-status';
+import { FullNamePipe } from '@shared/pipes/full-name-pipe';
 import { LocalDatePipe } from '@shared/pipes/local-date-pipe';
 import { LocalTimePipe } from '@shared/pipes/local-time-pipe';
 import { Button } from '@shared/ui/atoms/button/button';
 import { Icon } from '@shared/ui/atoms/icon/icon';
 import { Skeleton } from '@shared/ui/atoms/skeleton/skeleton';
+import { StatusChip } from '@shared/ui/atoms/status-chip/status-chip';
+import { TextLink } from '@shared/ui/atoms/text-link/text-link';
 import { Breadcrumb } from '@shared/ui/molecules/breadcrumb/breadcrumb';
 import { EmptyState } from '@shared/ui/molecules/empty-state/empty-state';
 import { ErrorState } from '@shared/ui/molecules/error-state/error-state';
@@ -49,7 +55,6 @@ import {
 import { ExpertiseValues } from '../../models/expertise';
 import { FamilyLink, ParentKind, ParentLinkValues } from '../../models/family';
 import { Person, PersonValues } from '../../models/person';
-import { FullNamePipe } from '../../pipes/full-name-pipe';
 import { ContractApi, TerminationCheck } from '../../services/contract-api';
 import { CONTRACT_TYPE_KEYS } from '../../models/text-keys';
 import {
@@ -115,11 +120,14 @@ const PANEL_KEYS: Readonly<Record<RecordPanel['kind'], string>> = {
     PersonPicker,
     QualificationForm,
     RecordHeader,
+    RouterLink,
     Skeleton,
     SpanTimeline,
+    StatusChip,
     StoryTimeline,
     TerminationForm,
     TermsForm,
+    TextLink,
     TranslocoPipe,
   ],
   // La page écrit aussi des dates et des noms dans des phrases : elle se sert des mêmes pipes.
@@ -180,6 +188,21 @@ export class PersonRecord {
   protected readonly childList = this.familyApi.childrenResource(() =>
     this.idIf(this.showsChildren()),
   );
+
+  private readonly canViewAccounts = computed(() =>
+    [PERMISSIONS.inviteUsers, PERMISSIONS.viewAccounts, PERMISSIONS.assignRoles].some((one) =>
+      this.account.can(one, {}),
+    ),
+  );
+  private readonly personAccount = inject(PersonAccount).accountResource(() =>
+    this.idIf(this.canViewAccounts()),
+  );
+  /** L'état du compte. Quelqu'un sans compte est « non invité », comme dans la liste des comptes. */
+  protected readonly accountStatus = computed(() => {
+    const found = valueOf(this.personAccount);
+    const account = found?.items[0];
+    return found && { id: account?.id, look: ACCOUNT_STATE_LOOKS[account?.state ?? 'NOT_INVITED'] };
+  });
 
   protected readonly matricule = computed(() => valueOf(this.studentRecord)?.matricule ?? null);
   private readonly progressions = computed(() => valueOf(this.progressionList) ?? []);

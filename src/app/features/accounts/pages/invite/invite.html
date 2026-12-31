@@ -1,0 +1,283 @@
+<app-content-page
+  [title]="'accounts.invite.title' | transloco"
+  [subtitle]="'accounts.invite.question' | transloco"
+>
+  <app-breadcrumb
+    [label]="'navigation.breadcrumb' | transloco"
+    [parents]="[{ label: 'accounts.list.title' | transloco, link: '/accounts' }]"
+    [current]="'accounts.invite.title' | transloco"
+  />
+  <app-step-trail
+    class="mb-8"
+    [label]="'accounts.invite.steps' | transloco"
+    [steps]="[
+      'accounts.invite.choose' | transloco,
+      'accounts.invite.review' | transloco,
+      'accounts.invite.result' | transloco,
+    ]"
+    [current]="stepNumber()"
+  />
+
+  @switch (step()) {
+    @case ('choose') {
+      <app-choice-switch
+        class="block"
+        [label]="'accounts.invite.lists' | transloco"
+        [options]="viewOptions()"
+        [value]="filters().view"
+        (choose)="update({ view: $event })"
+      />
+      @if (filters().view === 'fix') {
+        <p class="mt-4 max-w-prose">{{ 'accounts.invite.fixHelp' | transloco }}</p>
+      }
+      <app-search-box
+        class="mt-4"
+        [label]="'accounts.list.search' | transloco"
+        [placeholder]="'accounts.list.searchPlaceholder' | transloco"
+        [value]="query()"
+        (find)="search($event)"
+      />
+      @if (rights.canViewStructure()) {
+        <div class="mt-4 flex flex-wrap items-end gap-4">
+          <app-form-field
+            class="grow sm:max-w-xs"
+            [label]="'accounts.fields.promotion' | transloco"
+          >
+            <select appSelectInput (change)="choosePromotion(promotion.value)" #promotion>
+              <option value="" [selected]="filters().promotionId === null">
+                {{ 'accounts.invite.everyone' | transloco }}
+              </option>
+              @for (one of promotions(); track one.id) {
+                <option [value]="one.id" [selected]="one.id === filters().promotionId">
+                  {{ one.name }}
+                </option>
+              }
+            </select>
+          </app-form-field>
+          @if (filters().view === 'ready' && filters().promotionId; as promotionId) {
+            <button
+              appButton
+              variant="outline"
+              [loading]="wholePromotion.saving()"
+              (click)="chooseWholePromotion(promotionId)"
+            >
+              <app-icon name="users" size="small" />
+              {{ 'accounts.invite.wholePromotion' | transloco }}
+            </button>
+          }
+        </div>
+      }
+      @if (wholePromotion.failure(); as failure) {
+        <app-rule-notice
+          class="mt-4"
+          [message]="failure.message ?? (failure.fallbackKey | transloco)"
+        />
+      }
+
+      <section class="mt-8" aria-labelledby="people-title">
+        <h2 class="mb-3 font-title text-2xl font-semibold" id="people-title" aria-live="polite">
+          @if (list(); as list) {
+            {{ 'accounts.invite.count' | transloco: { count: list.total } }}
+          } @else {
+            {{ 'accounts.invite.people' | transloco }}
+          }
+        </h2>
+        @if (failure(); as failure) {
+          <app-error-state
+            [message]="failure.message ?? (failure.fallbackKey | transloco)"
+            [retryLabel]="'common.retry' | transloco"
+            (retry)="reload()"
+          />
+        } @else if (list(); as list) {
+          @if (list.items.length > 0) {
+            <app-invitee-list
+              [people]="list.items"
+              [chosen]="chosenIds()"
+              (pick)="toggle($event)"
+              (togglePage)="togglePage($event)"
+            />
+          } @else {
+            <app-empty-state
+              icon="check-circle"
+              [message]="
+                (filtered()
+                  ? 'accounts.list.noMatch'
+                  : filters().view === 'fix'
+                    ? 'accounts.invite.nothingToFix'
+                    : 'accounts.invite.nobody'
+                ) | transloco
+              "
+            >
+              @if (filtered()) {
+                <button appButton variant="outline" (click)="clear()">
+                  {{ 'accounts.clear' | transloco }}
+                </button>
+              }
+            </app-empty-state>
+          }
+          <app-pagination
+            class="mt-6"
+            [label]="'common.pages.label' | transloco"
+            [previousLabel]="'common.pages.previous' | transloco"
+            [nextLabel]="'common.pages.next' | transloco"
+            [positionText]="
+              'common.pages.position'
+                | transloco: { page: filters().page + 1, count: list.pageCount }
+            "
+            [page]="filters().page"
+            [pageCount]="list.pageCount"
+            (move)="update({ page: $event })"
+          />
+        } @else {
+          <div class="grid gap-3 lg:grid-cols-2">
+            <app-skeleton class="h-20" />
+            <app-skeleton class="h-20" />
+            <app-skeleton class="h-20" />
+            <app-skeleton class="h-20" />
+          </div>
+        }
+      </section>
+      @if (chosenIds().size > 0) {
+        <app-action-bar [label]="'accounts.invite.choice' | transloco" [message]="chosenText()">
+          <button appButton variant="outline" (click)="emptyChoice()">
+            {{ 'accounts.invite.empty' | transloco }}
+          </button>
+          <button appButton (click)="step.set('review')">
+            {{ 'accounts.continue' | transloco }}
+          </button>
+        </app-action-bar>
+      }
+    }
+    @case ('review') {
+      <div class="max-w-2xl">
+        <h2 appFocusOnShow class="font-title text-2xl font-semibold">{{ chosenText() }}</h2>
+        <p class="mt-2 flex items-start gap-2">
+          <app-icon class="text-primary" name="envelope" size="small" />
+          {{ 'accounts.invite.realEmails' | transloco }}
+        </p>
+        @if (roles().length > 0) {
+          <app-form-field
+            class="mt-6"
+            [label]="'accounts.invite.role' | transloco"
+            [hint]="'accounts.invite.roleHint' | transloco"
+          >
+            <select appSelectInput (change)="chooseRole(role.value)" #role>
+              <option value="" [selected]="roleId() === null">
+                {{ 'accounts.invite.noRole' | transloco }}
+              </option>
+              @for (one of roles(); track one.id) {
+                <option [value]="one.id" [selected]="one.id === roleId()">{{ one.name }}</option>
+              }
+            </select>
+          </app-form-field>
+        }
+        @if (offlineReason(); as reason) {
+          <p class="mt-6 text-content-muted">{{ reason }}</p>
+        }
+        <div class="mt-6 flex flex-wrap gap-3">
+          <button appButton [disabled]="offlineReason() !== null" (click)="send()">
+            <app-icon name="paper-plane-tilt" size="small" />
+            {{
+              (chosenIds().size === 1 ? 'accounts.invite.sendOne' : 'accounts.invite.send')
+                | transloco: { count: chosenIds().size }
+            }}
+          </button>
+          <button appButton variant="outline" (click)="step.set('choose')">
+            {{ 'accounts.invite.back' | transloco }}
+          </button>
+        </div>
+      </div>
+    }
+    @case ('result') {
+      <div class="max-w-3xl">
+        @if (run.running()) {
+          <section class="rounded-card bg-surface p-5 shadow-card">
+            <h2 appFocusOnShow class="font-title text-2xl font-semibold">
+              {{ 'accounts.invite.sending' | transloco }}
+            </h2>
+            <app-progress-bar
+              class="mt-4"
+              [value]="run.done()"
+              [max]="run.total()"
+              [label]="'accounts.invite.sending' | transloco"
+              [valueText]="
+                'accounts.invite.progress' | transloco: { done: run.done(), total: run.total() }
+              "
+            />
+            <p class="mt-2 font-title tabular-nums" aria-live="polite">
+              {{ 'accounts.invite.progress' | transloco: { done: run.done(), total: run.total() } }}
+            </p>
+            <button
+              appButton
+              variant="outline"
+              class="mt-4"
+              [disabled]="run.stopping()"
+              (click)="run.stop()"
+            >
+              <app-icon name="x" size="small" />
+              {{
+                (run.stopping() ? 'accounts.invite.stopping' : 'accounts.invite.stop') | transloco
+              }}
+            </button>
+          </section>
+        } @else {
+          <h2 appFocusOnShow class="mb-4 font-title text-2xl font-semibold">
+            {{ 'accounts.invite.result' | transloco }}
+          </h2>
+          @if (run.failure(); as failure) {
+            <app-rule-notice
+              class="mb-4"
+              [message]="failure.message ?? (failure.fallbackKey | transloco)"
+              [details]="failure.details"
+            />
+          }
+          <app-invitation-report
+            [sentCount]="run.sentCount()"
+            [refusals]="run.refusals()"
+            [unknown]="run.unknown()"
+            [canRetry]="run.remaining().length === 0 && offlineReason() === null"
+            (inviteWithoutRole)="inviteWithoutRole($event)"
+          />
+          <div class="mt-8 flex flex-wrap items-center gap-3">
+            @if (run.remaining().length > 0) {
+              <p class="w-full">
+                {{ 'accounts.invite.notSent' | transloco: { count: run.remaining().length } }}
+              </p>
+              <button appButton [disabled]="offlineReason() !== null" (click)="run.resume()">
+                <app-icon name="paper-plane-tilt" size="small" />
+                {{ 'accounts.invite.resume' | transloco }}
+              </button>
+            }
+            <a
+              appButtonLink
+              routerLink="/accounts"
+              [variant]="run.remaining().length > 0 ? 'outline' : 'primary'"
+            >
+              {{ 'accounts.invite.toAccounts' | transloco }}
+            </a>
+            <button appButton variant="outline" (click)="startAgain()">
+              {{ 'accounts.invite.again' | transloco }}
+            </button>
+          </div>
+        }
+      </div>
+    }
+  }
+</app-content-page>
+
+@if (leaving.asking()) {
+  <app-confirm-dialog
+    icon="sign-out"
+    [heading]="
+      (run.running() ? 'accounts.invite.leaveSending' : 'forms.discardQuestion') | transloco
+    "
+    [message]="
+      (run.running() ? 'accounts.invite.leaveSendingEffect' : 'accounts.invite.leaveEffect')
+        | transloco
+    "
+    [confirmLabel]="'accounts.leave' | transloco"
+    [cancelLabel]="'accounts.stay' | transloco"
+    (dismiss)="leaving.answer(false)"
+    (accept)="leaving.answer(true)"
+  />
+}

@@ -4,6 +4,7 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { Confirmation } from '@core/feedback/services/confirmation';
 import { firstFailureOf, valueOf } from '@core/http/services/resource-reading';
 import { NetworkStatus } from '@core/pwa/services/network-status';
+import { FullNamePipe } from '@shared/pipes/full-name-pipe';
 import { LocalDatePipe } from '@shared/pipes/local-date-pipe';
 import { LocalNumberPipe } from '@shared/pipes/local-number-pipe';
 import { FocusOnShow } from '@shared/directives/focus-on-show';
@@ -21,7 +22,6 @@ import { IdentityForm } from '../../components/organisms/identity-form/identity-
 import { PersonPicker } from '../../components/organisms/person-picker/person-picker';
 import { ContractValues } from '../../models/contract';
 import { CONTRACT_TYPE_KEYS } from '../../models/text-keys';
-import { FullNamePipe } from '../../pipes/full-name-pipe';
 import { Arrival, DETAILS_STEP, PERSON_STEP, REVIEW_STEP } from '../../services/arrival';
 import { ContractApi } from '../../services/contract-api';
 import { PersonApi } from '../../services/person-api';

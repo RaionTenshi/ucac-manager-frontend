@@ -4,10 +4,10 @@ import { map, Observable } from 'rxjs';
 import { API_BASE_URL } from '@core/config/api-base-url';
 import { toPage } from '@core/http/mappers/page-mapper';
 import { Page } from '@core/http/models/page';
+import { listParams, ListRequest } from '@core/http/services/list-params';
 import { readItem, readNumber } from '@core/http/services/response-reader';
 import { toProgressions, toStudent, toStudentSummary } from '../mappers/student-mapper';
 import { Progression, Student, StudentRequest, StudentSummary } from '../models/student';
-import { ListRequest, listParams } from './list-params';
 
 /** Le serveur vérifie jusqu'à 500 lignes avant de répondre : 30 secondes ne suffiraient pas. */
 export const IMPORT_TIMEOUT_MS = 120_000;

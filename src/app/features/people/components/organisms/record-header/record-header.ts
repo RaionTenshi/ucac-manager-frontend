@@ -1,12 +1,12 @@
 import { Component, computed, input } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { fullNameOf } from '@shared/pipes/full-name-of';
+import { FullNamePipe } from '@shared/pipes/full-name-pipe';
 import { LocalDatePipe } from '@shared/pipes/local-date-pipe';
 import { Icon } from '@shared/ui/atoms/icon/icon';
 import { initialsOf } from '@shared/ui/atoms/initials-avatar/initials-of';
 import { Person } from '../../../models/person';
 import { SEX_KEYS, SITUATION_ICONS, SITUATION_KEYS } from '../../../models/text-keys';
-import { FullNamePipe } from '../../../pipes/full-name-pipe';
-import { fullNameOf } from '../../../services/person-name';
 
 /** Le haut d'une fiche, comme la page d'un album : qui est cette personne, et comment la joindre. */
 @Component({

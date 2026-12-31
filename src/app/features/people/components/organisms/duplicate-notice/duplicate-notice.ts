@@ -1,12 +1,12 @@
 import { booleanAttribute, Component, input, output } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ApiFailure } from '@core/http/models/api-failure';
+import { FullNamePipe } from '@shared/pipes/full-name-pipe';
 import { LocalDatePipe } from '@shared/pipes/local-date-pipe';
 import { Button } from '@shared/ui/atoms/button/button';
 import { Icon } from '@shared/ui/atoms/icon/icon';
 import { Person } from '../../../models/person';
 import { SITUATION_KEYS } from '../../../models/text-keys';
-import { FullNamePipe } from '../../../pipes/full-name-pipe';
 
 /** « Cette personne existe peut-être déjà » : rien n'est créé sans une réponse claire (USR-01). */
 @Component({

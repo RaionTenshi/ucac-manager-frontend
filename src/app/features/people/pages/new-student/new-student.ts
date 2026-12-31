@@ -6,6 +6,7 @@ import { firstFailureOf, reloadAll, valueOf } from '@core/http/services/resource
 import { NetworkStatus } from '@core/pwa/services/network-status';
 import { SchoolStructure } from '@core/school-structure/services/school-structure';
 import { FocusOnShow } from '@shared/directives/focus-on-show';
+import { FullNamePipe } from '@shared/pipes/full-name-pipe';
 import { Button } from '@shared/ui/atoms/button/button';
 import { Icon } from '@shared/ui/atoms/icon/icon';
 import { InitialsAvatar } from '@shared/ui/atoms/initials-avatar/initials-avatar';
@@ -22,7 +23,6 @@ import { EnrolmentForm } from '../../components/organisms/enrolment-form/enrolme
 import { IdentityForm } from '../../components/organisms/identity-form/identity-form';
 import { PersonPicker } from '../../components/organisms/person-picker/person-picker';
 import { EnrolmentValues } from '../../models/student';
-import { FullNamePipe } from '../../pipes/full-name-pipe';
 import { Arrival, DETAILS_STEP, PERSON_STEP, REVIEW_STEP } from '../../services/arrival';
 import { enrolmentYears, promotionChoices } from '../../services/enrolment-choices';
 import { PersonApi } from '../../services/person-api';

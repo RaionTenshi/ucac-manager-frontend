@@ -2,6 +2,7 @@ import { Component, input, output } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ApiFailure } from '@core/http/models/api-failure';
 import { Page } from '@core/http/models/page';
+import { FullNamePipe } from '@shared/pipes/full-name-pipe';
 import { LocalDatePipe } from '@shared/pipes/local-date-pipe';
 import { LocalNumberPipe } from '@shared/pipes/local-number-pipe';
 import { Button } from '@shared/ui/atoms/button/button';
@@ -12,7 +13,6 @@ import { ErrorState } from '@shared/ui/molecules/error-state/error-state';
 import { SearchBox } from '@shared/ui/molecules/search-box/search-box';
 import { PersonSummary } from '../../../models/person';
 import { SITUATION_KEYS } from '../../../models/text-keys';
-import { FullNamePipe } from '../../../pipes/full-name-pipe';
 
 /** Chercher quelqu'un parmi toutes les personnes, puis le choisir, ou en créer un nouveau. */
 @Component({

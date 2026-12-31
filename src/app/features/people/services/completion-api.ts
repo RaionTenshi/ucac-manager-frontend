@@ -3,10 +3,10 @@ import { inject, Service } from '@angular/core';
 import { API_BASE_URL } from '@core/config/api-base-url';
 import { toPage } from '@core/http/mappers/page-mapper';
 import { Page } from '@core/http/models/page';
+import { LIST_SIZE } from '@core/http/services/list-params';
 import { readItem, readNumber, readOptional } from '@core/http/services/response-reader';
-import { readName } from '../mappers/person-mapper';
+import { readName } from '@core/people/mappers/name-reader';
 import { Gap, IncompleteRecord, STUDENT_GAPS } from '../models/incomplete-record';
-import { LIST_SIZE } from './list-params';
 
 export interface CompletionRequest {
   readonly missing: Gap;

@@ -1,0 +1,241 @@
+@if (failure(); as failure) {
+  <app-error-state
+    [message]="failure.message ?? (failure.fallbackKey | transloco)"
+    [retryLabel]="'common.retry' | transloco"
+    (retry)="reload()"
+  />
+} @else if (role(); as role) {
+  <app-content-page [title]="null">
+    <app-breadcrumb
+      [label]="'navigation.breadcrumb' | transloco"
+      [parents]="[{ label: 'accounts.roles.title' | transloco, link: '/roles' }]"
+      [current]="role.name"
+    />
+    <section class="rounded-card bg-primary p-6 text-on-primary shadow-card lg:p-8">
+      <h1 class="font-title text-4xl font-bold wrap-anywhere lg:text-5xl">{{ role.name }}</h1>
+      <dl class="mt-6 flex flex-wrap gap-x-10 gap-y-4">
+        <div>
+          <dt>{{ 'accounts.role.rights' | transloco }}</dt>
+          <dd class="font-title text-3xl font-bold tabular-nums">
+            {{ role.allRights ? ('accounts.role.all' | transloco) : role.grants.length }}
+          </dd>
+        </div>
+        @if (widest(); as scope) {
+          <div>
+            <dt>{{ 'accounts.role.upTo' | transloco }}</dt>
+            <dd class="flex items-center gap-2 font-title text-2xl font-semibold">
+              <app-icon [name]="scope.icon" />
+              {{ scope.key | transloco }}
+            </dd>
+          </div>
+        }
+        @if (access.canAssign() && !role.deleted) {
+          <div>
+            <dt>{{ 'accounts.role.heldToday' | transloco }}</dt>
+            <dd class="font-title text-3xl font-bold tabular-nums">{{ currentCount() }}</dd>
+          </div>
+        }
+      </dl>
+      @if (role.staffOnly || role.deleted) {
+        <p class="mt-4 flex flex-wrap gap-x-6 gap-y-2">
+          @if (role.staffOnly) {
+            <span class="inline-flex items-center gap-2">
+              <app-icon name="briefcase" size="small" />
+              {{ 'accounts.role.staffOnly' | transloco }}
+            </span>
+          }
+          @if (role.deleted) {
+            <span class="inline-flex items-center gap-2">
+              <app-icon name="trash" size="small" />
+              {{ 'accounts.role.deleted' | transloco }}
+            </span>
+          }
+        </p>
+      }
+      <div class="mt-6 flex flex-wrap gap-3 empty:hidden">
+        @if (canUpdate()) {
+          <a appButtonLink variant="outline" [routerLink]="['/roles', role.id, 'permissions']">
+            <app-icon name="pencil-simple" size="small" />
+            {{ 'accounts.role.editRights' | transloco }}
+          </a>
+          <button appButton variant="outline" (click)="renaming.open('rename')">
+            {{ 'common.rename' | transloco }}
+          </button>
+        }
+        @if (canCopy()) {
+          <a
+            appButtonLink
+            variant="outline"
+            routerLink="/roles/new"
+            [queryParams]="{ from: role.id }"
+          >
+            <app-icon name="copy" size="small" />
+            {{ 'accounts.role.copy' | transloco }}
+          </a>
+        }
+        @if (canDelete()) {
+          <button appButton variant="outline" (click)="deleting.open('delete')">
+            <app-icon name="trash" size="small" />
+            {{ 'common.delete' | transloco }}
+          </button>
+        }
+      </div>
+    </section>
+
+    @if (isOwn()) {
+      <p class="mt-4 flex items-start gap-2 text-content-muted">
+        <app-icon name="lock" size="small" />
+        {{ 'accounts.role.own' | transloco }}
+      </p>
+    }
+
+    <section class="mt-10" aria-labelledby="rights-title">
+      <h2 class="mb-4 font-title text-2xl font-semibold" id="rights-title">
+        {{ 'accounts.role.whatItAllows' | transloco }}
+      </h2>
+      @if (role.allRights) {
+        <p class="flex items-start gap-3 rounded-card bg-surface p-5 shadow-card">
+          <app-icon class="text-primary" name="shield-check" />
+          {{ 'accounts.role.allRightsHelp' | transloco }}
+        </p>
+      } @else if (role.grants.length === 0) {
+        <app-empty-state icon="shield-check" [message]="'accounts.role.empty' | transloco" />
+      } @else if (rights(); as rights) {
+        @if (withoutEffect()) {
+          <p class="mb-4 flex items-start gap-2 text-warning">
+            <app-icon name="warning-circle" size="small" />
+            {{ 'accounts.role.withoutEffectHelp' | transloco }}
+          </p>
+        }
+        <app-rights-list [role]="role" [rights]="rights" [targets]="targets.lists()" />
+      } @else {
+        <app-skeleton class="h-48" />
+      }
+    </section>
+
+    @if (access.canAssign()) {
+      <section class="mt-10" aria-labelledby="holders-title">
+        <h2 class="mb-4 font-title text-2xl font-semibold" id="holders-title">
+          {{ 'accounts.holders.title' | transloco }}
+        </h2>
+        <div class="mb-4 flex flex-wrap items-end gap-4">
+          <app-choice-switch
+            [label]="'accounts.holders.when' | transloco"
+            [options]="holderViews()"
+            [value]="holderView()"
+            (choose)="holderView.set($event)"
+          />
+          @if (holderView() === 'year' && years().length > 0) {
+            <app-form-field [label]="'accounts.fields.year' | transloco">
+              <select appSelectInput (change)="chooseYear(year.value)" #year>
+                @for (one of years(); track one.id) {
+                  <option [value]="one.id" [selected]="one.id === yearId()">{{ one.name }}</option>
+                }
+              </select>
+            </app-form-field>
+          }
+        </div>
+        @if (holdersFailure(); as failure) {
+          <app-error-state
+            [message]="failure.message ?? (failure.fallbackKey | transloco)"
+            [retryLabel]="'common.retry' | transloco"
+            (retry)="holderList.reload()"
+          />
+        } @else if (holders(); as holders) {
+          <p class="mb-3 font-semibold" aria-live="polite">
+            {{ 'accounts.holders.count' | transloco: { count: holders.length } }}
+          </p>
+          @if (spans().length > 0) {
+            <app-span-timeline
+              class="mb-6"
+              [spans]="spans()"
+              [today]="today"
+              [todayLabel]="'accounts.today' | transloco"
+            />
+          }
+          <ul class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            @for (period of shownHolders(); track period.accountId + period.start) {
+              <li>
+                <app-period-card [period]="period">
+                  <a
+                    appTextLink
+                    heading
+                    class="wrap-anywhere"
+                    [routerLink]="['/accounts', period.accountId]"
+                    >{{ period | fullName }}</a
+                  >
+                </app-period-card>
+              </li>
+            }
+          </ul>
+          @if (holders.length === 0) {
+            <app-empty-state icon="users" [message]="'accounts.holders.none' | transloco" />
+          }
+          <app-pagination
+            class="mt-6"
+            [label]="'common.pages.label' | transloco"
+            [previousLabel]="'common.pages.previous' | transloco"
+            [nextLabel]="'common.pages.next' | transloco"
+            [positionText]="
+              'common.pages.position' | transloco: { page: page() + 1, count: pageCount() }
+            "
+            [page]="page()"
+            [pageCount]="pageCount()"
+            (move)="page.set($event)"
+          />
+        } @else {
+          <app-skeleton class="h-48" />
+        }
+      </section>
+    }
+  </app-content-page>
+
+  @if (renaming.current()) {
+    <app-form-panel
+      [heading]="'accounts.role.rename' | transloco"
+      [closeLabel]="'common.close' | transloco"
+      [question]="'forms.discardQuestion' | transloco"
+      [discardLabel]="'forms.discard' | transloco"
+      [keepLabel]="'forms.keep' | transloco"
+      [dirty]="renaming.dirty()"
+      [asking]="renaming.asking()"
+      (dismiss)="renaming.requestClose()"
+      (discard)="renaming.close()"
+      (keep)="renaming.keepEditing()"
+    >
+      <app-role-name-form
+        [initial]="role.name"
+        [saving]="renaming.saving()"
+        [failure]="renaming.failure()"
+        [blockedReason]="offlineReason()"
+        (input)="renaming.edited()"
+        (abandon)="renaming.requestClose()"
+        (save)="rename($event)"
+      />
+    </app-form-panel>
+  }
+  @if (deleting.current()) {
+    <app-confirm-dialog
+      [heading]="'accounts.deleteRole.question' | transloco: { name: role.name }"
+      [message]="'accounts.deleteRole.effect' | transloco"
+      [confirmLabel]="'common.delete' | transloco"
+      [cancelLabel]="'common.cancel' | transloco"
+      [pending]="deleting.saving()"
+      [blockedReason]="deleteReason()"
+      (dismiss)="deleting.requestClose()"
+      (accept)="delete()"
+    >
+      @if (deleting.failure(); as refusal) {
+        <app-rule-notice
+          [message]="refusal.message ?? (refusal.fallbackKey | transloco)"
+          [details]="refusal.details"
+        />
+      }
+    </app-confirm-dialog>
+  }
+} @else {
+  <app-content-page [title]="null">
+    <app-skeleton class="h-64" />
+    <app-skeleton class="mt-10 h-48" />
+  </app-content-page>
+}

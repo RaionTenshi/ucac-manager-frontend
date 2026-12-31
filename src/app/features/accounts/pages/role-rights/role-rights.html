@@ -1,0 +1,192 @@
+<app-content-page
+  [title]="
+    isNew()
+      ? ('accounts.roles.new' | transloco)
+      : ('accounts.rightsPage.title' | transloco: { name: role()?.name ?? '' })
+  "
+  [subtitle]="'accounts.rightsPage.question' | transloco"
+>
+  <app-breadcrumb
+    [label]="'navigation.breadcrumb' | transloco"
+    [parents]="[{ label: 'accounts.roles.title' | transloco, link: '/roles' }]"
+    [current]="isNew() ? ('accounts.roles.new' | transloco) : (role()?.name ?? '')"
+  />
+  @if (failure(); as failure) {
+    <app-error-state
+      [message]="failure.message ?? (failure.fallbackKey | transloco)"
+      [retryLabel]="'common.retry' | transloco"
+      (retry)="reload()"
+    />
+  } @else if (!ready()) {
+    <div class="flex flex-col gap-3">
+      <app-skeleton class="h-14" />
+      <app-skeleton class="h-14" />
+      <app-skeleton class="h-14" />
+    </div>
+  } @else if (lockedKey(); as key) {
+    <app-empty-state icon="lock" [message]="key | transloco" />
+  } @else {
+    <form novalidate (submit)="review($event)" (input)="edited()">
+      @if (isNew()) {
+        <div class="mb-8 flex max-w-2xl flex-col gap-4 rounded-card bg-surface p-5 shadow-card">
+          <app-form-field
+            required
+            [label]="'accounts.fields.roleName' | transloco"
+            [error]="fields.name() | fieldError: nameRefusal()"
+          >
+            <input appTextInput autocomplete="off" [formField]="fields.name" />
+          </app-form-field>
+          <app-form-field
+            layout="inline"
+            [label]="'accounts.role.staffOnly' | transloco"
+            [hint]="'accounts.rightsPage.staffOnlyHint' | transloco"
+          >
+            <input appCheckbox type="checkbox" [formField]="fields.staffOnly" />
+          </app-form-field>
+        </div>
+      }
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <h2 class="font-title text-2xl font-semibold">{{ 'accounts.role.rights' | transloco }}</h2>
+        <button appButton variant="outline" (click)="startCopy()">
+          <app-icon name="copy" size="small" />
+          {{ (startsFromCopy() ? 'accounts.copy.takeSource' : 'accounts.copy.action') | transloco }}
+        </button>
+      </div>
+      <app-search-box
+        class="mb-4"
+        [label]="'accounts.rightsPage.search' | transloco"
+        [placeholder]="'accounts.rightsPage.search' | transloco"
+        [value]="query()"
+        (find)="query.set($event)"
+      />
+      @if (outdated()) {
+        <app-rule-notice class="mb-4" [message]="'accounts.rightsPage.outdated' | transloco">
+          <button appButton variant="outline" (click)="readAgain()">
+            {{ 'accounts.rightsPage.readAgain' | transloco }}
+          </button>
+        </app-rule-notice>
+      }
+      @if (lastFailure(); as failure) {
+        @if (!nameRefusal()) {
+          <app-rule-notice
+            class="mb-4"
+            [message]="failure.message ?? (failure.fallbackKey | transloco)"
+          />
+        }
+      }
+      @if (aside(); as aside) {
+        <div class="mb-4 rounded-card bg-surface p-4 shadow-card" role="status">
+          <p class="flex items-start gap-2 font-semibold">
+            <app-icon class="text-info" name="info" size="small" />
+            {{ aside.key | transloco }}
+          </p>
+          <ul class="mt-2 list-disc pl-10">
+            @for (code of aside.codes; track code) {
+              <li>{{ code | rightText: rights() }}</li>
+            }
+          </ul>
+        </div>
+      }
+      <div class="flex flex-col gap-3">
+        @for (group of groups(); track group.domain.prefix) {
+          <app-disclosure-section
+            [icon]="group.domain.icon"
+            [label]="group.domain.key | transloco"
+            [summary]="countIn(group)"
+            [open]="isOpen(group)"
+            (openChange)="setOpen(group.domain.prefix, $event)"
+          >
+            <app-domain-rights
+              [rights]="group.items"
+              [choices]="draft().choices()"
+              [targets]="targets.lists()"
+              [mayGive]="mayGive"
+              [refused]="refused()"
+              [missing]="missing()"
+              [blocked]="panel.saving()"
+              (check)="draft().check($event)"
+              (uncheck)="draft().uncheck($event)"
+              (chooseScope)="draft().setScope($event.code, $event.scope)"
+              (chooseTarget)="draft().setTarget($event.code, $event.targetId)"
+              (spread)="spread(group, $event)"
+            />
+          </app-disclosure-section>
+        } @empty {
+          <app-empty-state
+            icon="magnifying-glass"
+            [message]="'accounts.rightsPage.noMatch' | transloco"
+          />
+        }
+      </div>
+      <app-action-bar [label]="'accounts.rightsPage.changes' | transloco" [message]="status()">
+        <button appButton type="submit" [disabled]="nothingToSave()">
+          {{ 'accounts.rightsPage.review' | transloco }}
+        </button>
+      </app-action-bar>
+    </form>
+  }
+</app-content-page>
+
+@if (panel.current(); as open) {
+  <app-form-panel
+    [heading]="
+      (open === 'copy' ? 'accounts.copy.action' : 'accounts.rightsPage.reviewTitle') | transloco
+    "
+    [closeLabel]="'common.close' | transloco"
+    [question]="'forms.discardQuestion' | transloco"
+    [discardLabel]="'forms.discard' | transloco"
+    [keepLabel]="'forms.keep' | transloco"
+    (dismiss)="panel.requestClose()"
+  >
+    @if (open === 'copy') {
+      <app-copy-rights-form
+        [roles]="copySources()"
+        [promotions]="targets.lists().PROMOTION"
+        (abandon)="panel.requestClose()"
+        (take)="copy($event)"
+      />
+    } @else {
+      <form novalidate (submit)="$event.preventDefault(); save()">
+        <app-changes-summary
+          [changes]="draft().changes()"
+          [rights]="rights()"
+          [targets]="targets.lists()"
+        />
+        @if (draft().grants().length === 0) {
+          <p class="mt-4">{{ 'accounts.rightsPage.noRight' | transloco }}</p>
+        }
+        @if (holderCount(); as count) {
+          <p class="mt-4 flex items-start gap-2 font-semibold">
+            <app-icon class="text-primary" name="users" size="small" />
+            {{ 'accounts.rightsPage.holders' | transloco: { count } }}
+          </p>
+        }
+        @if (panel.failure(); as refusal) {
+          <app-rule-notice
+            class="mt-4"
+            [message]="refusal.message ?? (refusal.fallbackKey | transloco)"
+            [details]="refusal.details"
+          />
+        }
+        <app-form-footer
+          [submitLabel]="'common.save' | transloco"
+          [cancelLabel]="'accounts.rightsPage.backToRights' | transloco"
+          [saving]="panel.saving()"
+          [blockedReason]="offlineReason()"
+          (abandon)="panel.requestClose()"
+        />
+      </form>
+    }
+  </app-form-panel>
+}
+@if (leaving.asking()) {
+  <app-confirm-dialog
+    icon="sign-out"
+    [heading]="'forms.discardQuestion' | transloco"
+    [message]="'accounts.rightsPage.leaveEffect' | transloco"
+    [confirmLabel]="'accounts.leave' | transloco"
+    [cancelLabel]="'accounts.stay' | transloco"
+    (dismiss)="leaving.answer(false)"
+    (accept)="leaving.answer(true)"
+  />
+}

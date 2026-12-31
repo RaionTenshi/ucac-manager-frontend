@@ -28,4 +28,40 @@ describe('SchoolStructure', () => {
     expect(classes.value()).toEqual({ items: [], total: 0 });
     server.verify();
   });
+
+  it('should gather the promotions of every department, once they are all read', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: API_BASE_URL, useValue: '/api' },
+      ],
+    });
+    const server = TestBed.inject(HttpTestingController);
+    const { items } = TestBed.runInInjectionContext(() =>
+      TestBed.inject(SchoolStructure).everyPromotion(() => true),
+    );
+    const next = async () => {
+      await new Promise((resolve) => setTimeout(resolve));
+      TestBed.tick();
+    };
+    TestBed.tick();
+    const department = (id: number) => ({ id, name: `D${id}` });
+    server
+      .expectOne('/api/departments?size=100')
+      .flush({ items: [department(1), department(2)], total: 2 });
+    await next();
+    const promotion = (id: number, departmentId: number) => ({ id, departmentId, name: `X${id}` });
+    server
+      .expectOne('/api/departments/1/promotions?size=100')
+      .flush({ items: [promotion(4, 1)], total: 1 });
+    await next();
+    expect(items()).toBeNull();
+    server
+      .expectOne('/api/departments/2/promotions?size=100')
+      .flush({ items: [promotion(5, 2)], total: 1 });
+    await next();
+    expect(items()?.map((one) => one.id)).toEqual([4, 5]);
+    server.verify();
+  });
 });

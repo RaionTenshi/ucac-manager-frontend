@@ -5,8 +5,8 @@ import {
   readNumber,
   readOneOf,
 } from '@core/http/services/response-reader';
+import { readName } from '@core/people/mappers/name-reader';
 import { FamilyLink, PARENT_KINDS } from '../models/family';
-import { readName } from './person-mapper';
 
 /** Les parents d'un étudiant. */
 export function toParents(value: unknown): readonly FamilyLink[] {

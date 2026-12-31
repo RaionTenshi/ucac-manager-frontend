@@ -1,0 +1,40 @@
+<a
+  class="flex h-full flex-col gap-2 rounded-card bg-surface p-5 text-content shadow-card transition-shadow hover:shadow-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none"
+  [routerLink]="['/roles', role().id]"
+>
+  <span class="font-title text-xl font-semibold wrap-anywhere text-primary">{{ role().name }}</span>
+  <span class="flex items-baseline gap-2">
+    @if (role().allRights) {
+      <span class="font-semibold">{{ 'accounts.role.allRights' | transloco }}</span>
+    } @else {
+      <span class="font-title text-3xl font-bold tabular-nums">{{ role().grants.length }}</span>
+      {{
+        (role().grants.length === 1 ? 'accounts.role.rightWord' : 'accounts.role.rightsWord')
+          | transloco
+      }}
+    }
+  </span>
+  @if (scope(); as widest) {
+    <span class="inline-flex items-center gap-2">
+      <app-icon class="text-primary" size="small" [name]="widest.icon" />
+      {{ widest.key | transloco }}
+    </span>
+  }
+  <span class="-ml-2 flex flex-wrap empty:hidden">
+    @if (withoutEffect()) {
+      <app-status-chip tone="warning" icon="warning-circle">{{
+        'accounts.role.withoutEffect' | transloco
+      }}</app-status-chip>
+    }
+    @if (role().staffOnly) {
+      <app-status-chip tone="inactive" icon="briefcase">{{
+        'accounts.role.staffOnly' | transloco
+      }}</app-status-chip>
+    }
+    @if (role().deleted) {
+      <app-status-chip tone="inactive" icon="trash">{{
+        'accounts.role.deleted' | transloco
+      }}</app-status-chip>
+    }
+  </span>
+</a>

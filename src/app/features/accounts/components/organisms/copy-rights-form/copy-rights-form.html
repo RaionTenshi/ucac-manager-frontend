@@ -1,0 +1,37 @@
+<form novalidate class="flex flex-col gap-4" (submit)="send($event)">
+  <p>{{ 'accounts.copy.help' | transloco }}</p>
+  <app-form-field
+    required
+    [label]="'accounts.fields.role' | transloco"
+    [error]="fields.roleId() | fieldError"
+  >
+    <select appSelectInput [formField]="fields.roleId">
+      <option value="">
+        {{ (roles() ? 'accounts.give.choose' : 'common.loading') | transloco }}
+      </option>
+      @for (role of roles(); track role.id) {
+        <option [value]="role.id">{{ role.name }}</option>
+      }
+    </select>
+  </app-form-field>
+  @if (asksPromotion()) {
+    <app-form-field
+      required
+      [label]="'accounts.fields.promotion' | transloco"
+      [hint]="'accounts.copy.promotionHint' | transloco"
+      [error]="fields.promotionId() | fieldError"
+    >
+      <select appSelectInput [formField]="fields.promotionId">
+        <option value="">{{ 'accounts.rightsPage.chooseTarget' | transloco }}</option>
+        @for (one of promotions(); track one.id) {
+          <option [value]="one.id">{{ one.name }}</option>
+        }
+      </select>
+    </app-form-field>
+  }
+  <app-form-footer
+    [submitLabel]="'accounts.copy.take' | transloco"
+    [cancelLabel]="'common.cancel' | transloco"
+    (abandon)="abandon.emit()"
+  />
+</form>

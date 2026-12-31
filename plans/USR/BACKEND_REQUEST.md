@@ -2,7 +2,7 @@
 
 30 décembre 2026. Écrit à partir de `docs/api/openapi.json` et du code du backend, commit `8100dac`.
 
-**Vérifié le 30 décembre, commit `1445e55` : les demandes B1 à B7 sont faites.** B8 est nouvelle et facultative. Le texte ci-dessous est gardé pour mémoire.
+**Vérifié le 30 décembre, commit `1445e55` : les demandes B1 à B7 sont faites.** B8 est faite aussi, commit `9bb858f`. Le texte ci-dessous est gardé pour mémoire.
 
 ## En bref
 
@@ -15,7 +15,7 @@
 | B5 | Ajouter le type et la fin du contrat à la liste du personnel | USR-06 | Non | **Fait** |
 | B6 | Ajouter les situations à la liste des personnes | USR-03 | Non | **Fait** |
 | B7 | Dire quels champs des réponses sont toujours présents | QLT-06 | Non | **Fait** |
-| B8 | Lister seulement les anciens étudiants | Confort, aucune règle | Non, facultatif | À faire |
+| B8 | Lister seulement les anciens étudiants | Confort, aucune règle | Non, facultatif | **Fait** |
 
 Les noms d'adresses et de champs sont des **propositions**. Le frontend suivra ceux de `openapi.json`.
 
@@ -81,3 +81,5 @@ Champs qui peuvent être `null`, d'après les données actuelles : `birthDate`, 
 **Problème.** `GET /students?current=true` donne les étudiants actuels, et sans `current`, tous. Rien ne donne seulement les anciens. L'annuaire montre donc leur nombre, mais on ne peut pas appuyer dessus pour voir la liste.
 
 **Demande.** Un filtre `former=true`, qui ne donne que les étudiants sans place dans l'année ouverte. (`current=false` ne peut pas servir : c'est déjà la valeur par défaut, qui donne tout le monde.) Rien n'est bloqué en attendant.
+
+**Réponse du backend** : `GET /students?former=true`. Ce sont les étudiants qui ont été dans une année ouverte, et qui n'étudient pas maintenant. Un nouveau, inscrit seulement dans l'année en préparation, n'est ni actuel ni ancien.

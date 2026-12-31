@@ -1,0 +1,60 @@
+@if (selectable()) {
+  <label
+    class="mb-3 inline-flex min-h-11 cursor-pointer items-center gap-3 rounded-control px-4 font-semibold"
+  >
+    <input
+      appCheckbox
+      type="checkbox"
+      [checked]="allChosen()"
+      (change)="togglePage.emit(!allChosen())"
+    />
+    {{ 'accounts.invite.wholePage' | transloco }}
+  </label>
+}
+<ul class="grid gap-3 lg:grid-cols-2">
+  @for (person of people(); track person.personId) {
+    <li>
+      @if (person.obstacle; as obstacle) {
+        <div
+          class="flex h-full flex-wrap items-center gap-x-4 gap-y-1 rounded-card bg-surface p-4 shadow-card"
+        >
+          <app-initials-avatar [name]="person | fullName" />
+          <div class="min-w-0 grow basis-40">
+            <p class="font-title text-lg font-semibold wrap-anywhere">{{ person | fullName }}</p>
+            @if (person.email; as email) {
+              <p class="wrap-anywhere text-content-muted">{{ email }}</p>
+            }
+            <app-status-chip
+              class="-ml-2"
+              [tone]="looks[obstacle].tone"
+              [icon]="looks[obstacle].icon"
+              >{{ looks[obstacle].key | transloco }}</app-status-chip
+            >
+          </div>
+          <a appTextLink [routerLink]="['/people', person.personId]">
+            {{ 'accounts.invite.fix' | transloco }}
+            <span class="sr-only">{{ person | fullName }}</span>
+          </a>
+        </div>
+      } @else {
+        <label
+          class="flex h-full cursor-pointer items-center gap-4 rounded-card border bg-surface p-4 shadow-card"
+          [class]="chosen().has(person.personId) ? 'border-primary' : 'border-surface'"
+        >
+          <input
+            appCheckbox
+            type="checkbox"
+            [checked]="chosen().has(person.personId)"
+            (change)="pick.emit(person)"
+          />
+          <span class="min-w-0 grow">
+            <span class="block font-title text-lg font-semibold wrap-anywhere">{{
+              person | fullName
+            }}</span>
+            <span class="block wrap-anywhere text-content-muted">{{ person.email }}</span>
+          </span>
+        </label>
+      }
+    </li>
+  }
+</ul>

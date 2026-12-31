@@ -6,6 +6,7 @@ import {
   readOptional,
   readString,
 } from '@core/http/services/response-reader';
+import { readName } from '@core/people/mappers/name-reader';
 import {
   BlockingSession,
   Contract,
@@ -15,7 +16,6 @@ import {
   StaffMember,
   VacataireTerms,
 } from '../models/contract';
-import { readName } from './person-mapper';
 
 const readType = readOneOf(CONTRACT_TYPES);
 const readState = readOneOf(CONTRACT_STATES);

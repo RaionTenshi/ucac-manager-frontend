@@ -1,0 +1,49 @@
+@if (changes().added.length > 0) {
+  <section>
+    <h3 class="flex items-center gap-2 font-title font-semibold text-success">
+      <app-icon name="plus" size="small" />
+      {{ 'accounts.changes.added' | transloco: { count: changes().added.length } }}
+    </h3>
+    <ul class="mt-1 list-disc pl-6">
+      @for (grant of changes().added; track grant.permission) {
+        <li>
+          {{ grant.permission | rightText: rights() }} :
+          <strong class="font-semibold">{{ grant | scopeText: targets() }}</strong>
+        </li>
+      }
+    </ul>
+  </section>
+}
+@if (changes().changed.length > 0) {
+  <section>
+    <h3 class="flex items-center gap-2 font-title font-semibold text-info">
+      <app-icon name="pencil-simple" size="small" />
+      {{ 'accounts.changes.changed' | transloco: { count: changes().changed.length } }}
+    </h3>
+    <ul class="mt-1 list-disc pl-6">
+      @for (one of changes().changed; track one.to.permission) {
+        <li>
+          {{ one.to.permission | rightText: rights() }} :
+          {{
+            'accounts.changes.fromTo'
+              | transloco
+                : { from: one.from | scopeText: targets(), to: one.to | scopeText: targets() }
+          }}
+        </li>
+      }
+    </ul>
+  </section>
+}
+@if (changes().removed.length > 0) {
+  <section>
+    <h3 class="flex items-center gap-2 font-title font-semibold text-danger">
+      <app-icon name="minus" size="small" />
+      {{ 'accounts.changes.removed' | transloco: { count: changes().removed.length } }}
+    </h3>
+    <ul class="mt-1 list-disc pl-6">
+      @for (grant of changes().removed; track grant.permission) {
+        <li>{{ grant.permission | rightText: rights() }}</li>
+      }
+    </ul>
+  </section>
+}

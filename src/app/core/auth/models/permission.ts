@@ -12,6 +12,13 @@ export const PERMISSIONS = {
   updateStaff: 'PERSONNEL.MODIFIER',
   manageExpertise: 'ENSEIGNEMENT.GERER_DOMAINES',
   viewProgressions: 'PROGRESSION.VOIR',
+  inviteUsers: 'UTILISATEUR.CREER',
+  viewAccounts: 'UTILISATEUR.MODIFIER',
+  switchAccounts: 'UTILISATEUR.ACTIVER_DESACTIVER',
+  createRoles: 'ROLE.CREER',
+  updateRoles: 'ROLE.MODIFIER',
+  deleteRoles: 'ROLE.SUPPRIMER',
+  assignRoles: 'ROLE.AFFECTER',
 } as const;
 
 export type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];

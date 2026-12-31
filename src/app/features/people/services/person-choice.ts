@@ -1,7 +1,8 @@
 import { computed, signal } from '@angular/core';
 import { Page } from '@core/http/models/page';
 import { firstFailureOf, valueOf } from '@core/http/services/resource-reading';
-import { PersonName, PersonReference, PersonSummary, PersonValues } from '../models/person';
+import { PersonName } from '@shared/models/person-name';
+import { PersonReference, PersonSummary, PersonValues } from '../models/person';
 import { PersonApi } from './person-api';
 
 /** Quelques résultats suffisent : au-delà, il faut préciser la recherche. */

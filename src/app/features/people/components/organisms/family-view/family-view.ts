@@ -1,6 +1,7 @@
 import { booleanAttribute, Component, computed, input, output, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { FullNamePipe } from '@shared/pipes/full-name-pipe';
 import { Button } from '@shared/ui/atoms/button/button';
 import { Icon } from '@shared/ui/atoms/icon/icon';
 import { InitialsAvatar } from '@shared/ui/atoms/initials-avatar/initials-avatar';
@@ -9,7 +10,6 @@ import { TextLink } from '@shared/ui/atoms/text-link/text-link';
 import { EmptyState } from '@shared/ui/molecules/empty-state/empty-state';
 import { FamilyLink } from '../../../models/family';
 import { PARENT_KIND_KEYS } from '../../../models/text-keys';
-import { FullNamePipe } from '../../../pipes/full-name-pipe';
 import { familyOrder } from '../../../services/family-rules';
 
 /** Les parents d'un étudiant, ou les enfants d'un parent. Chacun mène à sa propre fiche. */

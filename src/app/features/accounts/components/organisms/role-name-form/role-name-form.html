@@ -1,0 +1,24 @@
+<form novalidate class="flex flex-col gap-4" (submit)="send($event)">
+  <app-form-field
+    required
+    [label]="'accounts.fields.roleName' | transloco"
+    [error]="fields.name() | fieldError: nameRefusal()"
+  >
+    <input appTextInput autocomplete="off" [formField]="fields.name" />
+  </app-form-field>
+  @if (failure(); as refusal) {
+    @if (!nameRefusal()) {
+      <app-rule-notice
+        [message]="refusal.message ?? (refusal.fallbackKey | transloco)"
+        [details]="refusal.details"
+      />
+    }
+  }
+  <app-form-footer
+    [submitLabel]="'common.save' | transloco"
+    [cancelLabel]="'common.cancel' | transloco"
+    [saving]="saving()"
+    [blockedReason]="blockedReason()"
+    (abandon)="abandon.emit()"
+  />
+</form>

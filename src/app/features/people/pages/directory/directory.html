@@ -229,11 +229,11 @@
       }
       <app-pagination
         class="mt-6"
-        [label]="'people.pages.label' | transloco"
-        [previousLabel]="'people.pages.previous' | transloco"
-        [nextLabel]="'people.pages.next' | transloco"
+        [label]="'common.pages.label' | transloco"
+        [previousLabel]="'common.pages.previous' | transloco"
+        [nextLabel]="'common.pages.next' | transloco"
         [positionText]="
-          'people.pages.position' | transloco: { page: filters().page + 1, count: list.pageCount }
+          'common.pages.position' | transloco: { page: filters().page + 1, count: list.pageCount }
         "
         [page]="filters().page"
         [pageCount]="list.pageCount"

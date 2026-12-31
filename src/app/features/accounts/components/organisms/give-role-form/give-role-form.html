@@ -1,0 +1,48 @@
+<form novalidate class="flex flex-col gap-4" (submit)="send($event)">
+  <app-form-field
+    required
+    [label]="'accounts.fields.role' | transloco"
+    [hint]="someRefused() ? ('accounts.give.refusedHint' | transloco) : null"
+    [error]="fields.roleId() | fieldError"
+  >
+    <select appSelectInput [formField]="fields.roleId">
+      <option value="">
+        {{ (roles() ? 'accounts.give.choose' : 'common.loading') | transloco }}
+      </option>
+      @for (role of roles(); track role.id) {
+        <option [value]="role.id" [disabled]="!role.mayGive">{{ role.name }}</option>
+      }
+    </select>
+  </app-form-field>
+  @if (withoutDates()) {
+    <p>{{ 'accounts.give.administrator' | transloco }}</p>
+  } @else {
+    <app-form-field
+      required
+      [label]="'accounts.fields.firstDay' | transloco"
+      [error]="fields.firstDay() | fieldError"
+    >
+      <input appTextInput type="date" [formField]="fields.firstDay" />
+    </app-form-field>
+    <app-form-field
+      [label]="'accounts.fields.lastDay' | transloco"
+      [hint]="'accounts.give.lastDayHint' | transloco"
+      [error]="fields.lastDay() | fieldError"
+    >
+      <input appTextInput type="date" [formField]="fields.lastDay" />
+    </app-form-field>
+  }
+  @if (failure(); as refusal) {
+    <app-rule-notice
+      [message]="refusal.message ?? (refusal.fallbackKey | transloco)"
+      [details]="refusal.details"
+    />
+  }
+  <app-form-footer
+    [submitLabel]="'accounts.give.action' | transloco"
+    [cancelLabel]="'common.cancel' | transloco"
+    [saving]="saving()"
+    [blockedReason]="blockedReason()"
+    (abandon)="abandon.emit()"
+  />
+</form>

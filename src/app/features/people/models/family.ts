@@ -1,4 +1,5 @@
-import { PersonName, PersonReference } from './person';
+import { PersonName } from '@shared/models/person-name';
+import { PersonReference } from './person';
 
 export const PARENT_KINDS = ['FATHER', 'MOTHER', 'GUARDIAN'] as const;
 /** Ce que le parent est pour l'étudiant : père, mère ou tuteur. */

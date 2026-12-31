@@ -6,8 +6,8 @@ import {
   readOptional,
   readString,
 } from '@core/http/services/response-reader';
+import { readName } from '@core/people/mappers/name-reader';
 import { Departure, Progression, Student, StudentSummary, YEAR_RESULTS } from '../models/student';
-import { readName } from './person-mapper';
 
 export function toStudentSummary(value: unknown): StudentSummary {
   const item = readItem(value);

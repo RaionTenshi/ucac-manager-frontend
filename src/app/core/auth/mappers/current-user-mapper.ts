@@ -9,7 +9,7 @@ import {
 } from '@core/http/services/response-reader';
 import { DEFAULT_LANGUAGE, isLanguage } from '@shared/models/language';
 import { CurrentUser, Situation } from '../models/current-user';
-import { Grant, Scope, SCOPES } from '../models/grant';
+import { toGrant } from './grant-mapper';
 
 const SITUATIONS: readonly Situation[] = ['STUDENT', 'STAFF', 'PARENT'];
 
@@ -36,21 +36,4 @@ function toSituation(value: unknown): Situation {
     throw new InvalidResponseError('Situation inconnue.');
   }
   return situation;
-}
-
-function toGrant(value: unknown): Grant {
-  const item = readItem(value);
-  return {
-    permission: readString(item, 'permission'),
-    scope: toScope(readString(item, 'scope')),
-    targetId: readOptional(item, 'targetId', readNumber),
-  };
-}
-
-function toScope(value: string): Scope {
-  const scope = SCOPES.find((one) => one === value);
-  if (!scope) {
-    throw new InvalidResponseError('Portée inconnue.');
-  }
-  return scope;
 }

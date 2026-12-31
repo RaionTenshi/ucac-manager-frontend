@@ -282,7 +282,7 @@ protected toggleSidebar(): void {
 - `src/app/shell/shell.ts`, ligne 42 : le nom dans le menu du profil.
 - `src/app/features/structure/pages/department-detail/department-detail.ts`, ligne 133 : qui est où cette année-là.
 
-**Le code expliqué :** (`src/app/features/home/pages/home/home.ts`, à partir de la ligne 42)
+**Le code expliqué :** (`src/app/features/home/pages/home/home.ts`, à partir de la ligne 52)
 
 ```ts
 protected readonly openYear = computed(() => {
@@ -627,10 +627,10 @@ deleteSite(id: number): Observable<Site> {
 **Pourquoi on en a besoin ici ?** Quand on choisit une autre année, la page doit relire les placements de cette année, sans code en plus.
 
 **Où le trouver ?**
-- `src/app/core/school-structure/services/school-structure.ts`, ligne 67 : les placements d'une année.
+- `src/app/core/school-structure/services/school-structure.ts`, ligne 84 : les placements d'une année.
 - `src/app/core/http/services/resource-reading.ts`, ligne 6 : lire la valeur sans danger.
 
-**Le code expliqué :** (`src/app/core/school-structure/services/school-structure.ts`, à partir de la ligne 70)
+**Le code expliqué :** (`src/app/core/school-structure/services/school-structure.ts`, à partir de la ligne 87)
 
 ```ts
 return httpResource(

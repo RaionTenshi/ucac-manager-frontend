@@ -5,7 +5,7 @@ export interface SearchOption {
 }
 
 /** « Béninoise » et « beninoise » doivent se trouver l'une l'autre. */
-function plain(text: string): string {
+export function plain(text: string): string {
   return text
     .normalize('NFD')
     .replace(/\p{Diacritic}/gu, '')

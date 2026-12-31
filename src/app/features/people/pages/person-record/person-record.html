@@ -25,6 +25,21 @@
         </button>
       }
     </app-record-header>
+    @if (accountStatus(); as status) {
+      <p
+        class="mt-4 flex flex-wrap items-center gap-x-4 rounded-card bg-surface px-4 py-2 shadow-card"
+      >
+        <span>{{ 'people.record.account' | transloco }}</span>
+        <app-status-chip [tone]="status.look.tone" [icon]="status.look.icon">{{
+          status.look.key | transloco
+        }}</app-status-chip>
+        @if (status.id; as accountId) {
+          <a appTextLink [routerLink]="['/accounts', accountId]">{{
+            'people.record.openAccount' | transloco
+          }}</a>
+        }
+      </p>
+    }
 
     <div class="mt-8 grid items-start gap-10 lg:grid-cols-2">
       <section aria-labelledby="story-title">

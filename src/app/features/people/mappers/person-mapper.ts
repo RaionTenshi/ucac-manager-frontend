@@ -7,19 +7,13 @@ import {
   readOptional,
   readString,
 } from '@core/http/services/response-reader';
+import { readName } from '@core/people/mappers/name-reader';
 import { Labelled } from '../models/labelled';
-import { Person, PersonName, PersonSummary, SEXES } from '../models/person';
+import { Person, PersonSummary, SEXES } from '../models/person';
 
 const SITUATIONS: readonly Situation[] = ['STUDENT', 'STAFF', 'PARENT'];
 
 type Item = ReturnType<typeof readItem>;
-
-export function readName(item: Item): PersonName {
-  return {
-    firstName: readOptional(item, 'firstName', readString),
-    lastName: readOptional(item, 'lastName', readString),
-  };
-}
 
 export function toPersonSummary(value: unknown): PersonSummary {
   const item = readItem(value);

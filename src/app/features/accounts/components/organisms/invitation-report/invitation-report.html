@@ -1,0 +1,62 @@
+<p class="flex items-center gap-3 rounded-card bg-surface p-5 shadow-card">
+  <app-icon class="text-success" name="check-circle" size="large" />
+  <span class="font-title text-2xl font-semibold">{{
+    (sentCount() === 1 ? 'accounts.report.sentOne' : 'accounts.report.sent')
+      | transloco: { count: sentCount() }
+  }}</span>
+</p>
+@if (refusals().length > 0) {
+  <h3 class="mt-8 font-title text-xl font-semibold">
+    {{ 'accounts.report.toReview' | transloco: { count: refusals().length } }}
+  </h3>
+  <ul class="mt-3 flex flex-col gap-3">
+    @for (one of refusals(); track one.person.personId) {
+      <li class="rounded-card bg-surface p-4 shadow-card">
+        <p class="font-title text-lg font-semibold wrap-anywhere">{{ one.person | fullName }}</p>
+        <p class="flex items-start gap-2">
+          <app-icon class="text-warning" name="warning-circle" size="small" />
+          {{ one.result.errorMessage ?? ('errors.unexpected' | transloco) }}
+        </p>
+        <!-- Le compte existe : c'est là qu'on renvoie l'email. Sinon, la cause est sur la fiche. -->
+        @if (one.result.accountId; as accountId) {
+          <a appTextLink [routerLink]="['/accounts', accountId]">
+            {{ 'accounts.report.openAccount' | transloco }}
+            <span class="sr-only">{{ one.person | fullName }}</span>
+          </a>
+        } @else {
+          <a appTextLink [routerLink]="['/people', one.person.personId]">
+            {{ 'accounts.report.openRecord' | transloco }}
+            <span class="sr-only">{{ one.person | fullName }}</span>
+          </a>
+        }
+      </li>
+    }
+  </ul>
+  @if (roleAlreadyPlanned(); as people) {
+    @if (people.length > 0) {
+      <div class="mt-4 flex flex-wrap items-center gap-3">
+        <p class="grow basis-60">{{ 'accounts.report.planned' | transloco }}</p>
+        <button
+          appButton
+          variant="outline"
+          [disabled]="!canRetry()"
+          (click)="inviteWithoutRole.emit(people)"
+        >
+          <app-icon name="paper-plane-tilt" size="small" />
+          {{ 'accounts.report.withoutRole' | transloco: { count: people.length } }}
+        </button>
+      </div>
+    }
+  }
+}
+@if (unknown().length > 0) {
+  <h3 class="mt-8 font-title text-xl font-semibold">
+    {{ 'accounts.report.unknown' | transloco: { count: unknown().length } }}
+  </h3>
+  <p class="mt-1">{{ 'accounts.report.unknownHelp' | transloco }}</p>
+  <ul class="mt-3 columns-1 gap-6 sm:columns-2">
+    @for (person of unknown(); track person.personId) {
+      <li class="wrap-anywhere">{{ person | fullName }}</li>
+    }
+  </ul>
+}

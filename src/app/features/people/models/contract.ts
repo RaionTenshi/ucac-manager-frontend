@@ -1,4 +1,5 @@
-import { PersonName, PersonReference } from './person';
+import { PersonName } from '@shared/models/person-name';
+import { PersonReference } from './person';
 
 export const CONTRACT_TYPES = ['PERMANENT', 'VACATAIRE'] as const;
 export type ContractType = (typeof CONTRACT_TYPES)[number];

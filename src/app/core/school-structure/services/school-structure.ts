@@ -1,10 +1,11 @@
 import { httpResource, HttpResourceRef } from '@angular/common/http';
-import { inject, Service } from '@angular/core';
+import { computed, inject, Service, Signal } from '@angular/core';
 import { toAcademicYears } from '@core/academic-years/mappers/academic-year-mapper';
 import { AcademicYear } from '@core/academic-years/models/academic-year';
 import { API_BASE_URL } from '@core/config/api-base-url';
 import { PAGE_SIZE, toPage } from '@core/http/mappers/page-mapper';
 import { Page } from '@core/http/models/page';
+import { valueOf } from '@core/http/services/resource-reading';
 import { readList } from '@core/http/services/response-reader';
 import {
   toDepartment,
@@ -18,6 +19,9 @@ import { Placement } from '../models/placement';
 import { Promotion } from '../models/promotion';
 import { SchoolClass } from '../models/school-class';
 import { Site } from '../models/site';
+
+/** Bien plus que l'école n'en a. Une lecture dont la place reste vide ne part jamais. */
+const MOST_DEPARTMENTS = 20;
 
 const toPlacements = (response: unknown) => readList(response, toPlacement);
 
@@ -61,6 +65,19 @@ export class SchoolStructure {
     return httpResource(() => this.departmentList(departmentId(), 'promotions'), {
       parse: toPage(toPromotion),
     });
+  }
+
+  /** Les promotions de toute l'école. L'API les donne département par département. */
+  everyPromotion(needed: () => boolean): { readonly items: Signal<readonly Promotion[] | null> } {
+    const departments = this.departmentsResource(needed);
+    const lists = Array.from({ length: MOST_DEPARTMENTS }, (_one, place) =>
+      this.promotionsResource(() => valueOf(departments)?.items[place]?.id),
+    );
+    const items = computed(() => {
+      const read = valueOf(departments)?.items.map((_one, place) => valueOf(lists[place] ?? null));
+      return read?.every((page) => page !== null) ? read.flatMap((page) => page.items) : null;
+    });
+    return { items };
   }
 
   /** Quelle promotion est dans quelle classe, pour toute l'école, une année. */

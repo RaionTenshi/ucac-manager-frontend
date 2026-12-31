@@ -1,0 +1,63 @@
+<app-form-field class="mb-4 md:hidden" [label]="columnLabel()">
+  <select appSelectInput (change)="showColumn(column.value)" #column>
+    @for (one of comparison().columns; track one.id) {
+      <option [value]="$index" [selected]="$index === shownColumn()">{{ one.label }}</option>
+    }
+  </select>
+</app-form-field>
+<div class="overflow-x-auto rounded-card bg-surface shadow-card">
+  <table class="w-full text-left">
+    <caption class="sr-only">
+      {{
+        caption()
+      }}
+    </caption>
+    <thead>
+      <tr class="border-b border-outline">
+        <th class="px-4 py-3 font-title font-semibold text-primary" scope="col">
+          {{ rowHeading() }}
+        </th>
+        @for (one of comparison().columns; track one.id) {
+          <th
+            class="px-4 py-3 font-title font-semibold wrap-break-word text-primary"
+            scope="col"
+            [class.max-md:hidden]="$index !== shownColumn()"
+          >
+            {{ one.label }}
+          </th>
+        }
+      </tr>
+    </thead>
+    @for (group of comparison().groups; track group.label) {
+      <tbody>
+        <tr class="border-b border-outline">
+          <th
+            class="px-4 pt-5 pb-2 font-title font-semibold"
+            scope="colgroup"
+            [attr.colspan]="comparison().columns.length + 1"
+          >
+            {{ group.label }}
+          </th>
+        </tr>
+        @for (row of group.rows; track row.id) {
+          <tr class="border-b border-outline last:border-b-0">
+            <th class="px-4 py-2 font-regular font-normal" scope="row">{{ row.label }}</th>
+            @for (cell of row.cells; track $index) {
+              <td class="px-4 py-2" [class.max-md:hidden]="$index !== shownColumn()">
+                @if (cell) {
+                  <span class="inline-flex items-center gap-2 font-semibold">
+                    <app-icon class="text-primary" size="small" [name]="cell.icon" />
+                    {{ cell.label }}
+                  </span>
+                } @else {
+                  <span aria-hidden="true">—</span>
+                  <span class="sr-only">{{ emptyCell() }}</span>
+                }
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    }
+  </table>
+</div>

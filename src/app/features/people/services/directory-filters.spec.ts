@@ -18,12 +18,17 @@ describe('directory filters', () => {
   it('should ignore what is unknown, and what belongs to another list', () => {
     expect(filtersFrom({ view: 'x', state: 'ACTIVE', promotion: '-1', page: '0' }, all)).toEqual({
       view: 'students',
-      current: false,
+      presence: null,
       promotionId: null,
       contractState: null,
       contractType: null,
       page: 0,
     });
+  });
+
+  it('should keep former students in the address, for students only', () => {
+    expect(filtersFrom({ presence: 'former' }, all).presence).toBe('former');
+    expect(filtersFrom({ view: 'staff', presence: 'former' }, all).presence).toBeNull();
   });
 
   it('should not open a list without the right to see it', () => {

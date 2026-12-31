@@ -1,0 +1,24 @@
+<div class="gap-6 lg:columns-2">
+  @for (group of groups(); track group.domain.prefix) {
+    <section class="mb-6 break-inside-avoid rounded-card bg-surface p-5 shadow-card">
+      <h3 class="flex items-center gap-3 font-title text-lg font-semibold">
+        <app-icon class="text-primary" [name]="group.domain.icon" />
+        {{ group.domain.key | transloco }}
+      </h3>
+      <ul class="mt-2">
+        @for (item of group.items; track item.grant.permission) {
+          <li class="border-t border-outline py-3 first:border-t-0">
+            <p>{{ item.grant.permission | rightText: rights() }}</p>
+            <app-scope-tag [grant]="item.grant" [targets]="targets()" />
+            @if (item.use !== 'useful') {
+              <app-status-chip class="ml-2" tone="warning" icon="warning-circle">{{
+                (item.use === 'unused' ? 'accounts.role.unused' : 'accounts.role.wrongScope')
+                  | transloco
+              }}</app-status-chip>
+            }
+          </li>
+        }
+      </ul>
+    </section>
+  }
+</div>

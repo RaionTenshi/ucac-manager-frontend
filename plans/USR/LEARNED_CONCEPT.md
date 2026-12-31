@@ -23,10 +23,10 @@ Le module 1 a construit l'école. Maintenant, des gens y entrent.
 **Pourquoi on en a besoin ici ?** Les personnes ont besoin des promotions et des sites, qui étaient dans `features/structure`. Une partie n'a pas le droit d'en importer une autre. La **lecture** de la structure a donc déménagé dans `core/school-structure`. Copier le code aurait donné deux versions, qui finiraient par être différentes.
 
 **Où le trouver ?**
-- `src/app/core/school-structure/services/school-structure.ts`, ligne 29 : le service commun de lecture.
+- `src/app/core/school-structure/services/school-structure.ts`, ligne 33 : le service commun de lecture.
 - `src/app/features/structure/services/department-api.ts`, ligne 21 : ce qui est resté : modifier un département.
 
-**Le code expliqué :** (`src/app/core/school-structure/services/school-structure.ts`, à partir de la ligne 67)
+**Le code expliqué :** (`src/app/core/school-structure/services/school-structure.ts`, à partir de la ligne 84)
 
 ```ts
 yearPlacementsResource(
@@ -55,7 +55,7 @@ yearPlacementsResource(
 **Pourquoi on en a besoin ici ?** Choisir une personne arrive à trois endroits : nouvel étudiant, nouveau membre du personnel, nouveau parent. Chacun doit avoir sa propre recherche en cours. Avec un seul cahier pour tous, la recherche de l'un apparaîtrait chez l'autre.
 
 **Où le trouver ?**
-- `src/app/features/people/services/person-choice.ts`, ligne 21 : le cahier « choisir quelqu'un ».
+- `src/app/features/people/services/person-choice.ts`, ligne 22 : le cahier « choisir quelqu'un ».
 - `src/app/features/people/services/arrival.ts`, ligne 19 : le cahier « une arrivée ».
 - `src/app/features/people/pages/new-staff/new-staff.ts`, ligne 67 : l'endroit où on ouvre un cahier neuf.
 
@@ -83,10 +83,10 @@ readonly step = computed(() => {
 **Pourquoi on en a besoin ici ?** Un *pipe* (un outil qui écrit une date ou un nom dans l'écran) sert parfois aussi dans le code, pour écrire « 12 janvier, de 08:00 à 10:00 ». La page le met dans sa trousse et peut alors le demander avec `inject`.
 
 **Où le trouver ?**
-- `src/app/features/people/pages/person-record/person-record.ts`, ligne 126 : la trousse de la fiche.
+- `src/app/features/people/pages/person-record/person-record.ts`, ligne 134 : la trousse de la fiche.
 - `src/app/features/people/services/story-text.ts`, ligne 22 : un outil qui se sert des autres.
 
-**Le code expliqué :** (`src/app/features/people/pages/person-record/person-record.ts`, à partir de la ligne 126)
+**Le code expliqué :** (`src/app/features/people/pages/person-record/person-record.ts`, à partir de la ligne 134)
 
 ```ts
 providers: [FullNamePipe, LocalDatePipe, LocalTimePipe, StoryText],
@@ -108,9 +108,9 @@ providers: [FullNamePipe, LocalDatePipe, LocalTimePipe, StoryText],
 **Où le trouver ?**
 - `src/app/features/people/services/life-story.ts`, ligne 5 : les moments d'une vie.
 - `src/app/features/people/services/story-text.ts`, ligne 37 : lire l'étiquette avant d'ouvrir.
-- `src/app/features/people/models/person.ts`, ligne 49 : une personne connue **ou** une nouvelle, jamais les deux.
+- `src/app/features/people/models/person.ts`, ligne 44 : une personne connue **ou** une nouvelle, jamais les deux.
 
-**Le code expliqué :** (`src/app/features/people/models/person.ts`, à partir de la ligne 49)
+**Le code expliqué :** (`src/app/features/people/models/person.ts`, à partir de la ligne 44)
 
 ```ts
 export type PersonReference = { readonly personId: number } | { readonly person: PersonValues };
@@ -130,7 +130,7 @@ export type PersonReference = { readonly personId: number } | { readonly person:
 
 **Où le trouver ?**
 - `src/app/features/people/models/text-keys.ts`, ligne 44 : les textes de ce qui manque.
-- `src/app/features/people/models/text-keys.ts`, ligne 61 : texte, couleur et dessin d'un état.
+- `src/app/features/people/models/text-keys.ts`, ligne 54 : texte, couleur et dessin d'un état.
 
 **Le code expliqué :** (`src/app/features/people/models/text-keys.ts`, à partir de la ligne 38)
 
@@ -210,11 +210,11 @@ export function addDays(day: string, count: number): string {
 **Pourquoi on en a besoin ici ?** Il y a plus de 1 700 personnes. Tout envoyer serait long et cher sur un téléphone avec peu de réseau.
 
 **Où le trouver ?**
-- `src/app/features/people/services/list-params.ts`, ligne 13 : ce qu'on demande : la page, la taille, les filtres.
+- `src/app/core/http/services/list-params.ts`, ligne 13 : ce qu'on demande : la page, la taille, les filtres.
 - `src/app/shared/ui/molecules/pagination/pagination.ts`, ligne 12 : les boutons « Précédent » et « Suivant ».
-- `src/app/features/people/pages/directory/directory.ts`, ligne 180 : le nombre de pages.
+- `src/app/features/people/pages/directory/directory.ts`, ligne 191 : le nombre de pages.
 
-**Le code expliqué :** (`src/app/features/people/services/list-params.ts`, à partir de la ligne 13)
+**Le code expliqué :** (`src/app/core/http/services/list-params.ts`, à partir de la ligne 13)
 
 ```ts
 export function listParams(request: ListRequest): Record<string, string | number | boolean> {
@@ -291,21 +291,21 @@ this.typed
 **Pourquoi on en a besoin ici ?** La page et les filtres sont dans l'adresse, pour pouvoir revenir en arrière. Le nom cherché, lui, est une donnée personnelle : il reste dans la mémoire de la page. Le titre de l'onglet dit « Fiche », jamais le nom.
 
 **Où le trouver ?**
-- `src/app/features/people/services/directory-filters.ts`, ligne 42 : ce qu'on écrit dans l'adresse.
-- `src/app/features/people/pages/directory/directory.ts`, ligne 126 : le nom, en mémoire.
+- `src/app/features/people/services/directory-filters.ts`, ligne 45 : ce qu'on écrit dans l'adresse.
+- `src/app/features/people/pages/directory/directory.ts`, ligne 133 : le nom, en mémoire.
 - `src/app/features/people/people.routes.ts`, ligne 54 : le titre sans nom.
 
-**Le code expliqué :** (`src/app/features/people/services/directory-filters.ts`, à partir de la ligne 42)
+**Le code expliqué :** (`src/app/features/people/services/directory-filters.ts`, à partir de la ligne 45)
 
 ```ts
 export function addressOf(filters: DirectoryFilters): Record<string, string | null> {
   return {
     view: filters.view,
-    current: filters.current ? 'true' : null,
+    presence: filters.presence,
     promotion: filters.promotionId === null ? null : String(filters.promotionId),
     state: filters.contractState,
     type: filters.contractType,
-    page: filters.page === 0 ? null : String(filters.page + 1),
+    page: pageTo(filters.page),
   };
 }
 ```
@@ -584,7 +584,7 @@ const place = (time: number) => ((time - from) / (to - from)) * 100;
 **Pourquoi on en a besoin ici ?** Un tableau de cinq colonnes ne tient pas sur 360 points de large.
 
 **Où le trouver ?**
-- `src/app/features/people/services/directory-rows.ts`, ligne 20 : une seule forme de ligne pour les trois listes.
+- `src/app/features/people/services/directory-rows.ts`, ligne 21 : une seule forme de ligne pour les trois listes.
 - `src/app/features/people/pages/directory/directory.html`, ligne 172 : le tableau, seulement sur un grand écran.
 - `src/app/shared/ui/organisms/data-table/data-table.html`, ligne 1 : s'il est encore trop large, il défile dans son cadre.
 
@@ -636,11 +636,11 @@ constructor() {
 **Pourquoi on en a besoin ici ?** Chacun peut lire sa propre fiche. Deux pages presque pareilles seraient deux fois plus de travail et d'erreurs. La page regarde donc les droits pour chaque morceau.
 
 **Où le trouver ?**
-- `src/app/features/people/pages/person-record/person-record.ts`, ligne 146 : est-ce ma fiche ?
-- `src/app/features/people/pages/person-record/person-record.ts`, ligne 510 : ne pas demander ce qu'on n'a pas le droit de lire.
-- `src/app/shell/shell.ts`, ligne 109 : « Ma fiche » dans le menu du profil.
+- `src/app/features/people/pages/person-record/person-record.ts`, ligne 154 : est-ce ma fiche ?
+- `src/app/features/people/pages/person-record/person-record.ts`, ligne 533 : ne pas demander ce qu'on n'a pas le droit de lire.
+- `src/app/shell/shell.ts`, ligne 122 : « Ma fiche » dans le menu du profil.
 
-**Le code expliqué :** (`src/app/features/people/pages/person-record/person-record.ts`, à partir de la ligne 164)
+**Le code expliqué :** (`src/app/features/people/pages/person-record/person-record.ts`, à partir de la ligne 172)
 
 ```ts
 private readonly studentRecord = this.studentApi.studentResource(() =>
@@ -660,7 +660,7 @@ Suivons une vraie action : **inscrire Amina, une nouvelle étudiante**.
 
 1. **La route.** L'utilisateur appuie sur « Nouvel étudiant ». La garde vérifie le droit de créer, puis la page se charge : `src/app/features/people/people.routes.ts`, ligne 22.
 2. **La recherche.** Il tape « Abena ». La zone attend un silence, puis prévient : `src/app/shared/ui/molecules/search-box/search-box.ts`, ligne 33. `PersonChoice` garde le mot et le service demande la liste : `src/app/features/people/services/person-api.ts`, ligne 23.
-3. **Personne ne correspond.** Le bouton « Créer une nouvelle personne » apparaît seulement après la recherche. Il appelle `startNew` : `src/app/features/people/services/person-choice.ts`, ligne 67.
+3. **Personne ne correspond.** Le bouton « Créer une nouvelle personne » apparaît seulement après la recherche. Il appelle `startNew` : `src/app/features/people/services/person-choice.ts`, ligne 68.
 4. **L'identité.** Le formulaire vérifie les champs et annonce les valeurs : `src/app/features/people/components/organisms/identity-form/identity-form.ts`, ligne 127. Rien ne part encore.
 5. **L'inscription.** La page propose les années ouvertes ou prévues, et les promotions qui ont une classe : `src/app/features/people/services/enrolment-choices.ts`, ligne 18. `review` garde le tout et montre le résumé : `src/app/features/people/services/arrival.ts`, ligne 46.
 6. **L'envoi.** « Inscrire l'étudiant » appelle `send` : `src/app/features/people/pages/new-student/new-student.ts`, ligne 138. `Arrival` prend la personne et l'inscription, et n'envoie qu'une fois.
@@ -724,6 +724,7 @@ Un fichier `.spec.ts` contient des tests. Un fichier `.html` est l'écran du fic
 | `school-structure/models/site.ts` | La forme d'un site. |
 | `school-structure/services/school-structure.spec.ts` | Teste `school-structure.ts`. |
 | `school-structure/services/school-structure.ts` | Lit la structure de l'école, pour toutes les parties. |
+| `http/services/list-params.ts` | Écrit la page, la taille et les filtres d'une demande. Rangé ici depuis le module 3. |
 
 ### `src/app/features`
 
@@ -801,7 +802,6 @@ Un fichier `.spec.ts` contient des tests. Un fichier `.html` est l'écran du fic
 | `people/pages/student-import/student-import.spec.ts` | Teste `student-import.ts`. |
 | `people/pages/student-import/student-import.ts` | La page « Import Excel ». |
 | `people/people.routes.ts` | Les adresses du module et leurs droits. |
-| `people/pipes/full-name-pipe.ts` | Écrit un nom, ou « Nom à compléter ». |
 | `people/services/arrival.spec.ts` | Teste `arrival.ts`. |
 | `people/services/arrival.ts` | Les trois étapes d'une arrivée. |
 | `people/services/completion-api.ts` | Demande les dossiers incomplets. |
@@ -822,11 +822,9 @@ Un fichier `.spec.ts` contient des tests. Un fichier `.html` est l'écran du fic
 | `people/services/import-sheet.ts` | Vérifie un fichier et range ses erreurs. |
 | `people/services/life-story.spec.ts` | Teste `life-story.ts`. |
 | `people/services/life-story.ts` | Met dans l'ordre les moments d'une vie à l'école. |
-| `people/services/list-params.ts` | Écrit la page, la taille et les filtres d'une demande. |
 | `people/services/people-apis.spec.ts` | Teste les adresses et les contenus envoyés au serveur. |
 | `people/services/person-api.ts` | Lit et modifie les personnes. |
 | `people/services/person-choice.ts` | Choisir une personne connue, ou une nouvelle. |
-| `people/services/person-name.ts` | Écrit un nom complet, même s'il manque un morceau. |
 | `people/services/skill-api.ts` | Lit et modifie les diplômes et les domaines. |
 | `people/services/story-text.ts` | Écrit chaque moment d'une vie dans la langue affichée. |
 | `people/services/student-api.ts` | Lit, crée et importe des étudiants. |
@@ -901,6 +899,8 @@ Un fichier `.spec.ts` contient des tests. Un fichier `.html` est l'écran du fic
 | `ui/organisms/story-timeline/story-timeline.ts` | La frise d'une vie. |
 | `ui/templates/content-page/content-page.html` | L'écran de `content-page.ts`. |
 | `ui/templates/content-page/content-page.ts` | Le modèle d'une page. Le titre peut être écrit par la page. |
+| `pipes/full-name-pipe.ts` | Écrit un nom, ou « Nom à compléter ». Rangé ici depuis le module 3. |
+| `pipes/full-name-of.ts` | Écrit un nom complet, même s'il manque un morceau. Rangé ici depuis le module 3. |
 
 ## 5. Vérifie que tu as compris
 

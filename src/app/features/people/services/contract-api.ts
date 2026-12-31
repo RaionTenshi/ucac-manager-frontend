@@ -4,6 +4,7 @@ import { map, Observable } from 'rxjs';
 import { API_BASE_URL } from '@core/config/api-base-url';
 import { PAGE_SIZE, toPage } from '@core/http/mappers/page-mapper';
 import { Page } from '@core/http/models/page';
+import { listParams, ListRequest } from '@core/http/services/list-params';
 import { readItem, readList } from '@core/http/services/response-reader';
 import {
   toBlockingSessions,
@@ -26,7 +27,6 @@ import {
 } from '../models/contract';
 import { Labelled } from '../models/labelled';
 import { Person } from '../models/person';
-import { ListRequest, listParams } from './list-params';
 
 /** Ce qu'il faut pour savoir quelles séances resteraient après la fin d'un contrat. */
 export interface TerminationCheck {

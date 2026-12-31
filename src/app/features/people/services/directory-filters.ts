@@ -1,13 +1,17 @@
+import { pageFrom, pageTo, wholeNumber } from '@core/routing/address-number';
 import { CONTRACT_STATES, CONTRACT_TYPES, ContractState, ContractType } from '../models/contract';
 
 export const DIRECTORY_VIEWS = ['students', 'staff', 'everyone'] as const;
 export type DirectoryView = (typeof DIRECTORY_VIEWS)[number];
 
+export const PRESENCES = ['current', 'former'] as const;
+export type Presence = (typeof PRESENCES)[number];
+
 /** Ce que l'annuaire montre. Tout est dans l'adresse, sauf le nom cherché : il est personnel. */
 export interface DirectoryFilters {
   readonly view: DirectoryView;
-  /** Seulement les étudiants actuels. */
-  readonly current: boolean;
+  /** Les étudiants actuels, ou les anciens. `null` : les deux. */
+  readonly presence: Presence | null;
   readonly promotionId: number | null;
   readonly contractState: ContractState | null;
   readonly contractType: ContractType | null;
@@ -27,14 +31,13 @@ export function filtersFrom(
   const isStaff = view === 'staff';
   return {
     view,
-    current: isStudents && params['current'] === 'true',
+    presence: isStudents ? (PRESENCES.find((one) => one === params['presence']) ?? null) : null,
     promotionId: isStudents ? wholeNumber(params['promotion'], 1) : null,
     contractState: isStaff
       ? (CONTRACT_STATES.find((one) => one === params['state']) ?? null)
       : null,
     contractType: isStaff ? (CONTRACT_TYPES.find((one) => one === params['type']) ?? null) : null,
-    // Dans l'adresse, la première page s'écrit 1, comme pour un humain.
-    page: (wholeNumber(params['page'], 1) ?? 1) - 1,
+    page: pageFrom(params['page']),
   };
 }
 
@@ -42,15 +45,10 @@ export function filtersFrom(
 export function addressOf(filters: DirectoryFilters): Record<string, string | null> {
   return {
     view: filters.view,
-    current: filters.current ? 'true' : null,
+    presence: filters.presence,
     promotion: filters.promotionId === null ? null : String(filters.promotionId),
     state: filters.contractState,
     type: filters.contractType,
-    page: filters.page === 0 ? null : String(filters.page + 1),
+    page: pageTo(filters.page),
   };
-}
-
-function wholeNumber(text: string | undefined, smallest: number): number | null {
-  const value = Number(text);
-  return text && Number.isSafeInteger(value) && value >= smallest ? value : null;
 }

@@ -1,0 +1,207 @@
+@if (failure(); as failure) {
+  <app-error-state
+    [message]="failure.message ?? (failure.fallbackKey | transloco)"
+    [retryLabel]="'common.retry' | transloco"
+    (retry)="reload()"
+  />
+} @else if (account(); as account) {
+  <app-content-page [title]="null">
+    <app-breadcrumb
+      [label]="'navigation.breadcrumb' | transloco"
+      [parents]="[{ label: 'accounts.list.title' | transloco, link: '/accounts' }]"
+      [current]="account | fullName"
+    />
+    <app-account-header [account]="account">
+      @if (canSendAgain()) {
+        <button appButton variant="outline" (click)="question.open({ kind: 'sendAgain' })">
+          <app-icon name="paper-plane-tilt" size="small" />
+          {{ 'accounts.sendAgain.action' | transloco }}
+        </button>
+      }
+      @if (canDeactivate()) {
+        <button appButton variant="outline" (click)="panel.open('deactivate')">
+          <app-icon name="prohibit" size="small" />
+          {{ 'accounts.deactivate.action' | transloco }}
+        </button>
+      }
+      @if (canReactivate()) {
+        <button appButton variant="outline" (click)="question.open({ kind: 'reactivate' })">
+          <app-icon name="arrow-clockwise" size="small" />
+          {{ 'accounts.reactivate.action' | transloco }}
+        </button>
+      }
+    </app-account-header>
+
+    @if (rights.canAssign()) {
+      <section class="mt-10" aria-labelledby="roles-title">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <h2 class="font-title text-2xl font-semibold" id="roles-title">
+            {{ 'accounts.detail.roles' | transloco }}
+          </h2>
+          @if (!isOwn()) {
+            <button appButton (click)="panel.open('giveRole')">
+              <app-icon name="plus" size="small" />
+              {{ 'accounts.give.action' | transloco }}
+            </button>
+          }
+        </div>
+        @if (isOwn()) {
+          <p class="mb-4 flex items-start gap-2 text-content-muted">
+            <app-icon name="lock" size="small" />
+            {{ 'accounts.detail.ownRoles' | transloco }}
+          </p>
+        }
+        @if (periodsFailure(); as failure) {
+          <app-error-state
+            [message]="failure.message ?? (failure.fallbackKey | transloco)"
+            [retryLabel]="'common.retry' | transloco"
+            (retry)="periodList.reload()"
+          />
+        } @else if (openPeriods(); as open) {
+          @if (spans().length > 0) {
+            <app-span-timeline
+              class="mb-6"
+              [spans]="spans()"
+              [today]="today"
+              [todayLabel]="'accounts.today' | transloco"
+            />
+          }
+          @if (open.length > 0) {
+            <ul class="grid gap-4 md:grid-cols-2">
+              @for (period of open; track period.roleId + period.start) {
+                <li>
+                  <app-period-card
+                    [period]="period"
+                    [accountDeactivated]="account.state === 'DEACTIVATED'"
+                  >
+                    <a appTextLink heading [routerLink]="['/roles', period.roleId]">{{
+                      period.roleName
+                    }}</a>
+                    @if (!isOwn()) {
+                      <button appButton variant="outline" (click)="askEnd(period)">
+                        <app-icon name="x" size="small" />
+                        {{
+                          (period.state === 'PLANNED'
+                            ? 'accounts.endRole.cancel'
+                            : 'accounts.endRole.action'
+                          ) | transloco
+                        }}
+                        <span class="sr-only">{{ period.roleName }}</span>
+                      </button>
+                    }
+                  </app-period-card>
+                </li>
+              }
+            </ul>
+          } @else {
+            <app-empty-state icon="shield-check" [message]="'accounts.detail.noRole' | transloco" />
+          }
+          @if (pastPeriods().length > 0) {
+            <button
+              appButton
+              variant="outline"
+              class="mt-6"
+              [attr.aria-expanded]="showsPast()"
+              (click)="showsPast.set(!showsPast())"
+            >
+              {{
+                (showsPast() ? 'accounts.detail.hidePast' : 'accounts.detail.showPast')
+                  | transloco: { count: pastPeriods().length }
+              }}
+            </button>
+            @if (showsPast()) {
+              <ul class="mt-4 grid gap-4 md:grid-cols-2">
+                @for (period of pastPeriods(); track period.roleId + period.start) {
+                  <li>
+                    <app-period-card [period]="period">
+                      <a appTextLink heading [routerLink]="['/roles', period.roleId]">{{
+                        period.roleName
+                      }}</a>
+                    </app-period-card>
+                  </li>
+                }
+              </ul>
+            }
+          }
+        } @else {
+          <app-skeleton class="h-48" />
+        }
+      </section>
+    }
+  </app-content-page>
+} @else {
+  <app-content-page [title]="null">
+    <app-skeleton class="h-64" />
+    <app-skeleton class="mt-10 h-48" />
+  </app-content-page>
+}
+
+@if (panel.current(); as open) {
+  <app-form-panel
+    [heading]="
+      (open === 'giveRole' ? 'accounts.give.action' : 'accounts.deactivate.title') | transloco
+    "
+    [closeLabel]="'common.close' | transloco"
+    [question]="'forms.discardQuestion' | transloco"
+    [discardLabel]="'forms.discard' | transloco"
+    [keepLabel]="'forms.keep' | transloco"
+    [dirty]="panel.dirty()"
+    [asking]="panel.asking()"
+    (dismiss)="panel.requestClose()"
+    (discard)="panel.close()"
+    (keep)="panel.keepEditing()"
+  >
+    @if (open === 'giveRole') {
+      <app-give-role-form
+        [roles]="roleChoices()"
+        [saving]="panel.saving()"
+        [failure]="giveFailure()"
+        [blockedReason]="offlineReason()"
+        (input)="panel.edited()"
+        (abandon)="panel.requestClose()"
+        (save)="giveRole($event)"
+      />
+    } @else {
+      <app-deactivation-form
+        [name]="name()"
+        [own]="isOwn()"
+        [saving]="panel.saving()"
+        [failure]="panel.failure()"
+        [blockedReason]="offlineReason()"
+        (input)="panel.edited()"
+        (abandon)="panel.requestClose()"
+        (save)="deactivate($event)"
+      />
+    }
+  </app-form-panel>
+}
+
+@if (question.current(); as open) {
+  @if (wording(); as words) {
+    <app-confirm-dialog
+      [variant]="open.kind === 'endRole' ? 'danger' : 'primary'"
+      [icon]="
+        open.kind === 'endRole'
+          ? 'x'
+          : open.kind === 'reactivate'
+            ? 'arrow-clockwise'
+            : 'paper-plane-tilt'
+      "
+      [heading]="words.action"
+      [message]="words.effect"
+      [confirmLabel]="words.action"
+      [cancelLabel]="'common.cancel' | transloco"
+      [pending]="question.saving()"
+      [blockedReason]="offlineReason()"
+      (dismiss)="question.requestClose()"
+      (accept)="accept()"
+    >
+      @if (question.failure(); as refusal) {
+        <app-rule-notice
+          [message]="refusal.message ?? (refusal.fallbackKey | transloco)"
+          [details]="refusal.details"
+        />
+      }
+    </app-confirm-dialog>
+  }
+}

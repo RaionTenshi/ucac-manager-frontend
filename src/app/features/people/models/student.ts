@@ -1,4 +1,5 @@
-import { PersonName, PersonReference } from './person';
+import { PersonName } from '@shared/models/person-name';
+import { PersonReference } from './person';
 
 export const YEAR_RESULTS = ['ENROLLED', 'PROMOTED', 'REPEATING', 'GRADUATED', 'LEFT'] as const;
 /** Ce que devient un étudiant à la fin d'une année. `ENROLLED` : l'année n'est pas décidée. */

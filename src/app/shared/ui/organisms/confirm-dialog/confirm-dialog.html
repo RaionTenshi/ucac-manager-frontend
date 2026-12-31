@@ -26,8 +26,8 @@
       </button>
       <button
         appButton
-        variant="danger"
         class="grow"
+        [variant]="variant()"
         [loading]="pending()"
         [disabled]="blockedReason() !== null"
         (click)="accept.emit()"

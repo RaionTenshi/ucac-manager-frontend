@@ -1,4 +1,4 @@
-import { PersonName } from './person';
+import { PersonName } from '@shared/models/person-name';
 
 export const STUDENT_GAPS = ['MATRICULE', 'PROGRESSION'] as const;
 export type StudentGap = (typeof STUDENT_GAPS)[number];

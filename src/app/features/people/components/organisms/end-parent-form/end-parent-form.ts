@@ -4,12 +4,12 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { sendForm } from '@core/forms/services/send-form';
 import { ApiFailure } from '@core/http/models/api-failure';
 import { FieldErrorPipe } from '@shared/pipes/field-error-pipe';
+import { FullNamePipe } from '@shared/pipes/full-name-pipe';
 import { SelectInput } from '@shared/ui/atoms/select-input/select-input';
 import { FormField as LabelledField } from '@shared/ui/molecules/form-field/form-field';
 import { FormFooter } from '@shared/ui/molecules/form-footer/form-footer';
 import { RuleNotice } from '@shared/ui/molecules/rule-notice/rule-notice';
 import { FamilyLink } from '../../../models/family';
-import { FullNamePipe } from '../../../pipes/full-name-pipe';
 
 /** Retirer un parent. Si c'est le contact principal, il faut dire qui prend sa place. */
 @Component({

@@ -24,7 +24,7 @@ import { ContentPage } from '@shared/ui/templates/content-page/content-page';
 import { ImportErrorSheet } from '../../components/organisms/import-error-sheet/import-error-sheet';
 import { IMPORT_COLUMNS } from '../../models/import-column';
 import { IMPORT_COLUMN_KEYS } from '../../models/text-keys';
-import { enrolmentYears } from '../../services/enrolment-choices';
+import { enrolmentYears } from '@core/enrolment/services/enrolment-choices';
 import { faultySheetOf, FileProblem, fileProblemOf } from '../../services/import-sheet';
 import { StudentApi } from '../../services/student-api';
 

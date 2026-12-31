@@ -19,8 +19,9 @@ export interface LongList<T> {
  */
 export function longList<T>(
   needed: () => boolean,
-  url: string,
+  url: string | (() => string),
   toOne: (value: unknown) => T,
+  filters: () => Readonly<Record<string, number>> = () => ({}),
 ): LongList<T> {
   const resources: HttpResourceRef<Page<T> | undefined>[] = [];
   const isNeeded = (page: number) =>
@@ -28,7 +29,13 @@ export function longList<T>(
   for (let page = 0; page < MOST_PAGES; page++) {
     resources.push(
       httpResource(
-        () => (isNeeded(page) ? { url, params: { page, size: PAGE_SIZE } } : undefined),
+        () =>
+          isNeeded(page)
+            ? {
+                url: typeof url === 'string' ? url : url(),
+                params: { ...filters(), page, size: PAGE_SIZE },
+              }
+            : undefined,
         { parse: toPage(toOne) },
       ),
     );

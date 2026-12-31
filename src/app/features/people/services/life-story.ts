@@ -1,5 +1,5 @@
+import { Progression, YearResult } from '@core/progressions/models/progression';
 import { Contract, ContractType } from '../models/contract';
-import { Progression, YearResult } from '../models/student';
 
 /** Un moment de la vie d'une personne à l'école. `date` est `null` si on ne la connaît pas. */
 export type LifeEvent =
@@ -68,7 +68,7 @@ function progressionEvents(progression: Progression): readonly LifeEvent[] {
       className,
       promotionName,
       siteName,
-      trainingPath,
+      trainingPath: trainingPath?.name ?? null,
       result,
     },
   ];

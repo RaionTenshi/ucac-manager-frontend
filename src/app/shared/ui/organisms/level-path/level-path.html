@@ -6,7 +6,9 @@
     <li class="flex min-w-0 gap-3 lg:flex-1 lg:flex-col lg:gap-2">
       <div class="order-2 min-w-0 grow py-2 lg:order-1 lg:px-1 lg:text-center">
         <p class="font-title text-2xl font-bold text-primary">{{ step.name }}</p>
-        <p class="text-content-muted">{{ step.detail }}</p>
+        @if (step.detail) {
+          <p class="text-content-muted">{{ step.detail }}</p>
+        }
         @if (step.marks.length > 0) {
           <ul class="mt-2 flex flex-wrap gap-2 lg:justify-center">
             @for (mark of step.marks; track mark.id) {
@@ -24,13 +26,17 @@
                   </a>
                 } @else {
                   <span
-                    class="inline-flex min-h-11 items-center gap-2 rounded-control bg-surface px-3 font-semibold shadow-card"
+                    class="inline-flex min-h-11 items-center gap-2 rounded-control bg-surface px-3 py-2 font-semibold"
+                    [class]="mark.gap ? 'border border-dashed border-outline' : 'shadow-card'"
                   >
-                    <app-icon class="text-primary" size="small" [name]="markIcon()" />
-                    {{ mark.label }}
-                    @if (mark.note) {
-                      <span class="text-content-muted">({{ mark.note }})</span>
-                    }
+                    <app-icon class="text-primary" size="small" [name]="mark.icon ?? markIcon()" />
+                    <span class="flex min-w-0 flex-wrap gap-x-2 text-left">
+                      <!-- Un bloc passe à la ligne entier : « 2024-2025 » ne se coupe pas en deux. -->
+                      <span>{{ mark.label }}</span>
+                      @if (mark.note) {
+                        <span class="text-content-muted">({{ mark.note }})</span>
+                      }
+                    </span>
                   </span>
                 }
               </li>
@@ -43,7 +49,7 @@
       <div
         class="order-1 shrink-0 rounded-control lg:order-2 lg:w-full"
         aria-hidden="true"
-        [class]="stairClass(index)"
+        [class]="stairClass(index, step.reached ?? true)"
       ></div>
     </li>
   }

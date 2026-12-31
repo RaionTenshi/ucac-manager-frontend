@@ -26,7 +26,7 @@ Le module 1 a construit l'école. Maintenant, des gens y entrent.
 - `src/app/core/school-structure/services/school-structure.ts`, ligne 33 : le service commun de lecture.
 - `src/app/features/structure/services/department-api.ts`, ligne 21 : ce qui est resté : modifier un département.
 
-**Le code expliqué :** (`src/app/core/school-structure/services/school-structure.ts`, à partir de la ligne 84)
+**Le code expliqué :** (`src/app/core/school-structure/services/school-structure.ts`, à partir de la ligne 81)
 
 ```ts
 yearPlacementsResource(
@@ -83,10 +83,10 @@ readonly step = computed(() => {
 **Pourquoi on en a besoin ici ?** Un *pipe* (un outil qui écrit une date ou un nom dans l'écran) sert parfois aussi dans le code, pour écrire « 12 janvier, de 08:00 à 10:00 ». La page le met dans sa trousse et peut alors le demander avec `inject`.
 
 **Où le trouver ?**
-- `src/app/features/people/pages/person-record/person-record.ts`, ligne 134 : la trousse de la fiche.
-- `src/app/features/people/services/story-text.ts`, ligne 22 : un outil qui se sert des autres.
+- `src/app/features/people/pages/person-record/person-record.ts`, ligne 135 : la trousse de la fiche.
+- `src/app/features/people/services/story-text.ts`, ligne 23 : un outil qui se sert des autres.
 
-**Le code expliqué :** (`src/app/features/people/pages/person-record/person-record.ts`, à partir de la ligne 134)
+**Le code expliqué :** (`src/app/features/people/pages/person-record/person-record.ts`, à partir de la ligne 135)
 
 ```ts
 providers: [FullNamePipe, LocalDatePipe, LocalTimePipe, StoryText],
@@ -107,7 +107,7 @@ providers: [FullNamePipe, LocalDatePipe, LocalTimePipe, StoryText],
 
 **Où le trouver ?**
 - `src/app/features/people/services/life-story.ts`, ligne 5 : les moments d'une vie.
-- `src/app/features/people/services/story-text.ts`, ligne 37 : lire l'étiquette avant d'ouvrir.
+- `src/app/features/people/services/story-text.ts`, ligne 38 : lire l'étiquette avant d'ouvrir.
 - `src/app/features/people/models/person.ts`, ligne 44 : une personne connue **ou** une nouvelle, jamais les deux.
 
 **Le code expliqué :** (`src/app/features/people/models/person.ts`, à partir de la ligne 44)
@@ -129,10 +129,10 @@ export type PersonReference = { readonly personId: number } | { readonly person:
 **Pourquoi on en a besoin ici ?** L'API donne des mots comme `START_DATE`. Il faut un texte français et anglais pour chacun. Si on en oublie un, le code ne se construit pas : l'utilisateur ne verra jamais un trou.
 
 **Où le trouver ?**
-- `src/app/features/people/models/text-keys.ts`, ligne 44 : les textes de ce qui manque.
-- `src/app/features/people/models/text-keys.ts`, ligne 54 : texte, couleur et dessin d'un état.
+- `src/app/features/people/models/text-keys.ts`, ligne 43 : les textes de ce qui manque.
+- `src/app/features/people/models/text-keys.ts`, ligne 53 : texte, couleur et dessin d'un état.
 
-**Le code expliqué :** (`src/app/features/people/models/text-keys.ts`, à partir de la ligne 38)
+**Le code expliqué :** (`src/app/features/people/models/text-keys.ts`, à partir de la ligne 37)
 
 ```ts
 export const PARENT_KIND_KEYS: Readonly<Record<ParentKind, string>> = {
@@ -244,7 +244,7 @@ export function listParams(request: ListRequest): Record<string, string | number
 - `src/app/core/http/services/long-list.ts`, ligne 20 : lire autant de pages qu'il faut.
 - `src/app/features/people/services/person-api.ts`, ligne 51 : les nationalités.
 
-**Le code expliqué :** (`src/app/core/http/services/long-list.ts`, à partir de la ligne 26)
+**Le code expliqué :** (`src/app/core/http/services/long-list.ts`, à partir de la ligne 27)
 
 ```ts
 const isNeeded = (page: number) =>
@@ -382,7 +382,7 @@ export function duplicateIdsOf(failure: ApiFailure): readonly number[] {
 
 **Où le trouver ?**
 - `src/app/features/people/services/contract-api.ts`, ligne 84 : demander les séances qui restent.
-- `src/app/shared/ui/molecules/readiness-checklist/readiness-checklist.ts`, ligne 12 : les montrer.
+- `src/app/shared/ui/molecules/readiness-checklist/readiness-checklist.ts`, ligne 15 : les montrer.
 - `src/app/features/people/components/organisms/termination-form/termination-form.ts`, ligne 72 : fermer le bouton, avec la raison.
 
 **Le code expliqué :** (`src/app/features/people/components/organisms/termination-form/termination-form.ts`, à partir de la ligne 72)
@@ -456,10 +456,10 @@ departmentId: textOf(untracked(this.initialDepartmentId)),
 **Pourquoi on en a besoin ici ?** D'habitude, on envoie du texte au serveur (du JSON). Un fichier Excel n'est pas du texte : il lui faut un colis.
 
 **Où le trouver ?**
-- `src/app/features/people/services/student-api.ts`, ligne 60 : préparer et envoyer le colis.
+- `src/app/features/people/services/student-api.ts`, ligne 51 : préparer et envoyer le colis.
 - `src/app/features/people/services/import-sheet.ts`, ligne 45 : refuser tout de suite un mauvais fichier.
 
-**Le code expliqué :** (`src/app/features/people/services/student-api.ts`, à partir de la ligne 61)
+**Le code expliqué :** (`src/app/features/people/services/student-api.ts`, à partir de la ligne 52)
 
 ```ts
 const body = new FormData();
@@ -636,11 +636,11 @@ constructor() {
 **Pourquoi on en a besoin ici ?** Chacun peut lire sa propre fiche. Deux pages presque pareilles seraient deux fois plus de travail et d'erreurs. La page regarde donc les droits pour chaque morceau.
 
 **Où le trouver ?**
-- `src/app/features/people/pages/person-record/person-record.ts`, ligne 154 : est-ce ma fiche ?
-- `src/app/features/people/pages/person-record/person-record.ts`, ligne 533 : ne pas demander ce qu'on n'a pas le droit de lire.
-- `src/app/shell/shell.ts`, ligne 122 : « Ma fiche » dans le menu du profil.
+- `src/app/features/people/pages/person-record/person-record.ts`, ligne 155 : est-ce ma fiche ?
+- `src/app/features/people/pages/person-record/person-record.ts`, ligne 540 : ne pas demander ce qu'on n'a pas le droit de lire.
+- `src/app/shell/shell.ts`, ligne 136 : « Ma fiche » dans le menu du profil.
 
-**Le code expliqué :** (`src/app/features/people/pages/person-record/person-record.ts`, à partir de la ligne 172)
+**Le code expliqué :** (`src/app/features/people/pages/person-record/person-record.ts`, à partir de la ligne 173)
 
 ```ts
 private readonly studentRecord = this.studentApi.studentResource(() =>
@@ -662,9 +662,9 @@ Suivons une vraie action : **inscrire Amina, une nouvelle étudiante**.
 2. **La recherche.** Il tape « Abena ». La zone attend un silence, puis prévient : `src/app/shared/ui/molecules/search-box/search-box.ts`, ligne 33. `PersonChoice` garde le mot et le service demande la liste : `src/app/features/people/services/person-api.ts`, ligne 23.
 3. **Personne ne correspond.** Le bouton « Créer une nouvelle personne » apparaît seulement après la recherche. Il appelle `startNew` : `src/app/features/people/services/person-choice.ts`, ligne 68.
 4. **L'identité.** Le formulaire vérifie les champs et annonce les valeurs : `src/app/features/people/components/organisms/identity-form/identity-form.ts`, ligne 127. Rien ne part encore.
-5. **L'inscription.** La page propose les années ouvertes ou prévues, et les promotions qui ont une classe : `src/app/features/people/services/enrolment-choices.ts`, ligne 18. `review` garde le tout et montre le résumé : `src/app/features/people/services/arrival.ts`, ligne 46.
+5. **L'inscription.** La page propose les années ouvertes ou prévues, et les promotions qui ont une classe : `src/app/core/enrolment/services/enrolment-choices.ts`, ligne 23. `review` garde le tout et montre le résumé : `src/app/features/people/services/arrival.ts`, ligne 46.
 6. **L'envoi.** « Inscrire l'étudiant » appelle `send` : `src/app/features/people/pages/new-student/new-student.ts`, ligne 138. `Arrival` prend la personne et l'inscription, et n'envoie qu'une fois.
-7. **Le serveur.** Le service écrit la demande : `src/app/features/people/services/student-api.ts`, ligne 50. Les intercepteurs du module 1 ajoutent le jeton et la langue.
+7. **Le serveur.** Le service écrit la demande : `src/app/features/people/services/student-api.ts`, ligne 41. Les intercepteurs du module 1 ajoutent le jeton et la langue.
 8. **Un doublon ?** Si le serveur trouve quelqu'un qui ressemble, il refuse avec un code. L'app lit cette fiche et demande : `src/app/features/people/services/duplicate-check.ts`, ligne 41.
 9. **La réponse.** Si tout va bien, `toStudent` vérifie la réponse : `src/app/features/people/mappers/student-mapper.ts`, ligne 22.
 10. **L'écran.** Un message confirme, puis la page d'Amina s'ouvre : `src/app/features/people/pages/new-student/new-student.ts`, ligne 142.
@@ -776,7 +776,7 @@ Un fichier `.spec.ts` contient des tests. Un fichier `.html` est l'écran du fic
 | `people/mappers/family-mapper.ts` | Vérifie les liens de famille. |
 | `people/mappers/people-mappers.spec.ts` | Teste les quatre fichiers de vérification. |
 | `people/mappers/person-mapper.ts` | Vérifie une personne. |
-| `people/mappers/student-mapper.ts` | Vérifie un étudiant et ses années. |
+| `people/mappers/student-mapper.ts` | Vérifie un étudiant. Ses années sont vérifiées dans `core/progressions` depuis le module 4. |
 | `people/models/contract.ts` | Les formes d'un contrat. |
 | `people/models/expertise.ts` | La forme d'un domaine d'expertise. |
 | `people/models/family.ts` | La forme d'un lien de famille. |
@@ -784,7 +784,7 @@ Un fichier `.spec.ts` contient des tests. Un fichier `.html` est l'écran du fic
 | `people/models/incomplete-record.ts` | Ce qui peut manquer dans un dossier. |
 | `people/models/labelled.ts` | Un numéro avec son nom, pour les listes de choix. |
 | `people/models/person.ts` | Les formes d'une personne. |
-| `people/models/student.ts` | Les formes d'un étudiant et de ses années. |
+| `people/models/student.ts` | La forme d'un étudiant. Celle de ses années est dans `core/progressions` depuis le module 4. |
 | `people/models/text-keys.ts` | Le texte, la couleur et le dessin de chaque mot de l'API. |
 | `people/pages/directory/directory.html` | L'écran de `directory.ts`. |
 | `people/pages/directory/directory.ts` | La page « Annuaire ». |
@@ -813,8 +813,7 @@ Un fichier `.spec.ts` contient des tests. Un fichier `.html` est l'écran du fic
 | `people/services/directory-rows.spec.ts` | Teste `directory-rows.ts`. |
 | `people/services/directory-rows.ts` | Donne la même forme aux lignes des trois listes. |
 | `people/services/duplicate-check.ts` | Lit les fiches qui ressemblent. |
-| `people/services/enrolment-choices.spec.ts` | Teste `enrolment-choices.ts`. |
-| `people/services/enrolment-choices.ts` | Les années et les promotions où l'on peut inscrire. |
+| `core/enrolment/services/enrolment-choices.ts` et son test | Les années et les promotions où l'on peut inscrire. Déplacé par le module 4. |
 | `people/services/family-api.ts` | Lit et modifie les liens de famille. |
 | `people/services/family-rules.spec.ts` | Teste `family-rules.ts`. |
 | `people/services/family-rules.ts` | Les règles de famille : un père, une mère, un contact principal. |
@@ -828,7 +827,7 @@ Un fichier `.spec.ts` contient des tests. Un fichier `.html` est l'écran du fic
 | `people/services/skill-api.ts` | Lit et modifie les diplômes et les domaines. |
 | `people/services/story-text.ts` | Écrit chaque moment d'une vie dans la langue affichée. |
 | `people/services/student-api.ts` | Lit, crée et importe des étudiants. |
-| `people/services/student-target.ts` | Dit où est un étudiant, pour vérifier un droit limité. |
+| `core/progressions/services/path-reading.ts` | Dit où est un étudiant, pour vérifier un droit limité. Déplacé par le module 4. |
 | `people/services/terms-rules.spec.ts` | Teste `terms-rules.ts`. |
 | `people/services/terms-rules.ts` | Les règles des champs d'un vacataire. |
 | `structure/components/molecules/class-card/class-card.ts` | Carte d'une classe. Adresse d'un import changée. |
@@ -917,7 +916,7 @@ Un fichier `.spec.ts` contient des tests. Un fichier `.html` est l'écran du fic
 
 **Exercice 1 : changer une durée.** Ouvre `src/app/features/people/services/contract-rules.ts`, ligne 6. Mets 1 à la place de 30 et lance `npx ng test --watch=false`. Regarde quel test échoue et lis son nom. Remets 30.
 
-**Exercice 2 : voir TypeScript t'aider.** Dans `src/app/features/people/models/text-keys.ts`, ligne 40, efface cette ligne. Lance `npx ng build` et lis le message : il dit quel mot manque. Remets la ligne.
+**Exercice 2 : voir TypeScript t'aider.** Dans `src/app/features/people/models/text-keys.ts`, ligne 39, efface cette ligne. Lance `npx ng build` et lis le message : il dit quel mot manque. Remets la ligne.
 
 **Réponses**
 

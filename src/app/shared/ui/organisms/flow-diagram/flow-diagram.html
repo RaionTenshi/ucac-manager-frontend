@@ -1,0 +1,46 @@
+<p class="flex shrink-0 flex-col justify-center text-center">
+  <span class="font-title text-4xl font-bold text-primary tabular-nums sm:text-5xl">{{
+    sourceText()
+  }}</span>
+  <span class="text-content-muted">{{ sourceLabel() }}</span>
+</p>
+<div class="relative min-w-10 grow">
+  <svg
+    class="absolute inset-0 size-full animate-fade-in motion-reduce:animate-none"
+    preserveAspectRatio="none"
+    aria-hidden="true"
+    [attr.viewBox]="viewBox()"
+  >
+    @for (band of layout().bands; track band.index) {
+      <path [class]="colorOf(band.index).band" [attr.d]="band.path" />
+    }
+  </svg>
+</div>
+<ul class="grid shrink-0 auto-rows-fr gap-y-2" [attr.aria-label]="label()">
+  @for (branch of branches(); track branch.value) {
+    <li>
+      <button
+        type="button"
+        class="flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-control border bg-surface px-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        [class]="
+          branch.value === selected()
+            ? 'border-primary text-primary shadow-card'
+            : 'border-outline text-content'
+        "
+        [attr.aria-pressed]="branch.value === selected()"
+        (click)="choose.emit(branch.value === selected() ? null : branch.value)"
+      >
+        <span
+          class="size-3 shrink-0 rounded-full"
+          aria-hidden="true"
+          [class]="colorOf($index).dot"
+        ></span>
+        <span class="font-title text-2xl font-bold tabular-nums">{{ branch.countText }}</span>
+        <span class="grow">{{ branch.label }}</span>
+        @if (branch.value === selected()) {
+          <app-icon name="check-circle" size="small" />
+        }
+      </button>
+    </li>
+  }
+</ul>

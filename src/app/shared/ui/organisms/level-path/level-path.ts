@@ -6,11 +6,11 @@ import { PathStep } from './path-step';
 
 /** Taille et teinte des marches : de plus en plus haut, de plus en plus foncé. */
 const STAIR_CLASSES = [
-  'w-4 bg-heat-1 lg:h-8',
-  'w-7 bg-heat-2 lg:h-16',
-  'w-10 bg-heat-3 lg:h-24',
-  'w-13 bg-heat-4 lg:h-32',
-  'w-16 bg-heat-5 lg:h-40',
+  { size: 'w-4 lg:h-8', color: 'bg-heat-1' },
+  { size: 'w-7 lg:h-16', color: 'bg-heat-2' },
+  { size: 'w-10 lg:h-24', color: 'bg-heat-3' },
+  { size: 'w-13 lg:h-32', color: 'bg-heat-4' },
+  { size: 'w-16 lg:h-40', color: 'bg-heat-5' },
 ] as const;
 
 /**
@@ -30,7 +30,8 @@ export class LevelPath {
   readonly markIcon = input.required<IconName>();
 
   /** Au-delà de cinq marches, les suivantes gardent la plus grande taille. */
-  protected stairClass(index: number): string {
-    return STAIR_CLASSES[Math.min(index, STAIR_CLASSES.length - 1)] ?? '';
+  protected stairClass(index: number, reached: boolean): string {
+    const stair = STAIR_CLASSES[Math.min(index, STAIR_CLASSES.length - 1)] ?? STAIR_CLASSES[0];
+    return `${stair.size} ${reached ? stair.color : 'bg-track'}`;
   }
 }

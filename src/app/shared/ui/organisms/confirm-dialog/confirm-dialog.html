@@ -10,6 +10,17 @@
     <h2 class="font-title text-2xl font-semibold text-primary" [id]="headingId">{{ heading() }}</h2>
     <p class="mt-3" [id]="messageId">{{ message() }}</p>
     <div class="mt-4 empty:hidden"><ng-content /></div>
+    @if (acknowledgement(); as text) {
+      <label class="mt-4 flex min-h-11 cursor-pointer items-center gap-3 font-semibold">
+        <input
+          appCheckbox
+          type="checkbox"
+          [checked]="acknowledged()"
+          (change)="acknowledged.set(!acknowledged())"
+        />
+        {{ text }}
+      </label>
+    }
     @if (blockedReason(); as reason) {
       <p class="mt-3 text-content-muted">{{ reason }}</p>
     }
@@ -29,7 +40,7 @@
         class="grow"
         [variant]="variant()"
         [loading]="pending()"
-        [disabled]="blockedReason() !== null"
+        [disabled]="blockedReason() !== null || (acknowledgement() !== null && !acknowledged())"
         (click)="accept.emit()"
       >
         <app-icon size="small" [name]="icon()" />

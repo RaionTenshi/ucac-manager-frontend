@@ -1,0 +1,22 @@
+<a
+  class="block h-full rounded-card bg-surface p-4 shadow-card transition-shadow hover:shadow-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none"
+  [routerLink]="['/years', yearId(), 'results']"
+  [queryParams]="{ promotion: progress().promotionId }"
+>
+  <span class="block font-title text-lg font-semibold text-primary">{{
+    'years.promotionInClass'
+      | transloco: { promotion: progress().promotionName, class: progress().className }
+  }}</span>
+  <app-progress-bar
+    class="my-2"
+    [value]="progress().decided"
+    [max]="progress().total"
+    [label]="'years.list.decided' | transloco"
+    [valueText]="
+      'years.list.decidedOf' | transloco: { decided: progress().decided, total: progress().total }
+    "
+  />
+  <span class="tabular-nums">{{
+    'years.list.decidedOf' | transloco: { decided: progress().decided, total: progress().total }
+  }}</span>
+</a>

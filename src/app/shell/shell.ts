@@ -3,7 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { filter } from 'rxjs';
-import { Permission, PERMISSIONS } from '@core/auth/models/permission';
+import { Permission, PERMISSIONS, YEAR_PERMISSIONS } from '@core/auth/models/permission';
 import { CurrentAccount } from '@core/auth/services/current-account';
 import { LanguageChoice } from '@core/auth/services/language-choice';
 import { LoginSession } from '@core/auth/services/login-session';
@@ -69,6 +69,20 @@ export class Shell {
             ? [{ label: text('people.import.title'), link: '/people/import', exact: false }]
             : []),
           { label: text('people.completion.title'), link: '/people/to-complete', exact: false },
+        ],
+      });
+    }
+    if (YEAR_PERMISSIONS.some((one) => this.account.has(one))) {
+      items.push({
+        label: text('navigation.years'),
+        icon: 'calendar-check',
+        link: '/years',
+        exact: false,
+        children: [
+          { label: text('years.list.title'), link: '/years', exact: true },
+          ...(this.account.has(PERMISSIONS.viewProgressions)
+            ? [{ label: text('years.results.menu'), link: '/years/results', exact: false }]
+            : []),
         ],
       });
     }

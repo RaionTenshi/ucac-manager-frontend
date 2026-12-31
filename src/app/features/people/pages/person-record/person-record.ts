@@ -11,6 +11,8 @@ import { Confirmation } from '@core/feedback/services/confirmation';
 import { PanelState } from '@core/forms/services/panel-state';
 import { ApiFailure } from '@core/http/models/api-failure';
 import { firstFailureOf, reloadAll, valueOf } from '@core/http/services/resource-reading';
+import { studentTargetOf, withoutReasons } from '@core/progressions/services/path-reading';
+import { StudentPath } from '@core/progressions/services/student-path';
 import { NetworkStatus } from '@core/pwa/services/network-status';
 import { FullNamePipe } from '@shared/pipes/full-name-pipe';
 import { LocalDatePipe } from '@shared/pipes/local-date-pipe';
@@ -72,7 +74,6 @@ import { PersonChoice } from '../../services/person-choice';
 import { SkillApi } from '../../services/skill-api';
 import { StoryText } from '../../services/story-text';
 import { StudentApi } from '../../services/student-api';
-import { studentTargetOf } from '../../services/student-target';
 
 type RecordPanel =
   | { readonly kind: 'identity' | 'addParent' | 'qualifications' | 'expertise' }
@@ -172,7 +173,7 @@ export class PersonRecord {
   private readonly studentRecord = this.studentApi.studentResource(() =>
     this.idIf(this.isStudent() && (this.viewsStudents() || this.isSelf())),
   );
-  private readonly progressionList = this.studentApi.progressionsResource(() =>
+  private readonly progressionList = inject(StudentPath).pathResource(() =>
     this.idIf(
       this.isStudent() && (this.account.has(PERMISSIONS.viewProgressions) || this.isSelf()),
     ),
@@ -205,7 +206,13 @@ export class PersonRecord {
   });
 
   protected readonly matricule = computed(() => valueOf(this.studentRecord)?.matricule ?? null);
-  private readonly progressions = computed(() => valueOf(this.progressionList) ?? []);
+  private readonly progressions = computed(() => {
+    const path = valueOf(this.progressionList) ?? [];
+    const seesReasons = this.account.can(PERMISSIONS.viewProgressions, studentTargetOf(path));
+    return seesReasons ? path : withoutReasons(path);
+  });
+  /** Le parcours complet a sa page, dans le module « Années ». */
+  protected readonly hasPath = computed(() => this.progressions().length > 0);
   protected readonly contracts = computed(() => {
     const contracts = valueOf(this.contractList);
     return contracts && latestFirst(contracts);

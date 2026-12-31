@@ -6,7 +6,6 @@ import { ParentKind } from './family';
 import { ImportColumn } from './import-column';
 import { Gap } from './incomplete-record';
 import { Sex } from './person';
-import { YearResult } from './student';
 
 /*
  * Le texte à traduire pour chaque mot que donne l'API. Des tableaux complets, et jamais une clé
@@ -55,14 +54,6 @@ export const CONTRACT_STATE_LOOKS: Readonly<Record<ContractState, StatusLook>> =
   ACTIVE: { key: 'people.contractState.active', tone: 'success', icon: 'check-circle' },
   PLANNED: { key: 'people.contractState.planned', tone: 'info', icon: 'clock' },
   ENDED: { key: 'people.contractState.ended', tone: 'inactive', icon: 'x' },
-};
-
-export const YEAR_RESULT_LOOKS: Readonly<Record<YearResult, StatusLook>> = {
-  ENROLLED: { key: 'people.result.enrolled', tone: 'success', icon: 'check-circle' },
-  PROMOTED: { key: 'people.result.promoted', tone: 'success', icon: 'stairs' },
-  REPEATING: { key: 'people.result.repeating', tone: 'warning', icon: 'arrow-clockwise' },
-  GRADUATED: { key: 'people.result.graduated', tone: 'success', icon: 'graduation-cap' },
-  LEFT: { key: 'people.result.left', tone: 'inactive', icon: 'sign-out' },
 };
 
 export const IMPORT_COLUMN_KEYS: Readonly<Record<ImportColumn, string>> = {

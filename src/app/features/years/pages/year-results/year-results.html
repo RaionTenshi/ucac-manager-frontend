@@ -1,0 +1,290 @@
+@if (failure(); as failure) {
+  <app-error-state
+    [message]="failure.message ?? (failure.fallbackKey | transloco)"
+    [retryLabel]="'common.retry' | transloco"
+    (retry)="reload()"
+  />
+} @else {
+  <app-content-page
+    [title]="'years.results.title' | transloco"
+    [subtitle]="'years.results.question' | transloco"
+  >
+    <app-breadcrumb
+      [label]="'navigation.breadcrumb' | transloco"
+      [parents]="[{ label: 'years.list.title' | transloco, link: '/years' }]"
+      [current]="year()?.name ?? ('years.results.title' | transloco)"
+    />
+
+    @if (yearsLoaded() && !year()) {
+      <app-empty-state icon="calendar-blank" [message]="'years.results.noYear' | transloco">
+        <a appButtonLink routerLink="/years">{{ 'years.results.seeYears' | transloco }}</a>
+      </app-empty-state>
+    } @else if (promotions(); as list) {
+      @if (promotion(); as promotion) {
+        @if (!isOpen()) {
+          <p class="mb-4 flex items-center gap-2 text-content-muted">
+            <app-icon name="lock" size="small" />
+            {{ 'years.results.readOnly' | transloco: { year: year()?.name } }}
+          </p>
+        }
+        <app-form-field class="block sm:max-w-md" [label]="'years.results.promotion' | transloco">
+          <select appSelectInput (change)="choosePromotion(choice.value)" #choice>
+            @for (one of list; track one.promotionId) {
+              <option
+                [value]="one.promotionId"
+                [selected]="one.promotionId === promotion.promotionId"
+              >
+                @if (one.undecided > 0) {
+                  {{
+                    'years.results.promotionUndecided'
+                      | transloco
+                        : {
+                            promotion: one.promotionName,
+                            class: one.className,
+                            count: one.undecided,
+                          }
+                  }}
+                } @else {
+                  {{
+                    'years.promotionInClass'
+                      | transloco: { promotion: one.promotionName, class: one.className }
+                  }}
+                }
+              </option>
+            }
+          </select>
+        </app-form-field>
+
+        <section
+          class="mt-6 rounded-card bg-surface p-4 shadow-card lg:p-6"
+          aria-labelledby="flow-title"
+        >
+          <h2 class="mb-4 font-title text-xl font-semibold" id="flow-title">
+            {{
+              'years.promotionInClass'
+                | transloco: { promotion: promotion.promotionName, class: promotion.className }
+            }}
+          </h2>
+          <app-flow-diagram
+            [label]="'years.results.filterByResult' | transloco"
+            [sourceLabel]="promotion.className"
+            [sourceText]="promotion.total | localNumber"
+            [branches]="branches()"
+            [selected]="filters().result"
+            (choose)="update({ result: $event })"
+          />
+          <app-disclosure-section
+            class="mt-4"
+            icon="list-checks"
+            [label]="'years.results.table' | transloco"
+          >
+            <app-data-table [caption]="'years.results.table' | transloco" [columns]="columns()">
+              @for (branch of branches(); track branch.value) {
+                <tr appTableRow>
+                  <th appTableCell scope="row">{{ branch.label }}</th>
+                  <td appTableCell class="tabular-nums">{{ branch.countText }}</td>
+                </tr>
+              }
+            </app-data-table>
+          </app-disclosure-section>
+        </section>
+
+        <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+          @if (lineFilters().length > 1) {
+            <app-choice-switch
+              [label]="'years.results.filter' | transloco"
+              [options]="lineFilters()"
+              [value]="filters().only"
+              (choose)="update({ only: $event })"
+            />
+          }
+          @if (confirmable().length > 0) {
+            <button appButton variant="outline" (click)="askConfirmation(confirmable())">
+              <app-icon name="check-circle" size="small" />
+              {{ 'years.results.confirmAll' | transloco: { count: confirmable().length } }}
+            </button>
+          }
+        </div>
+
+        <div class="mt-4">
+          @if (lineFailure(); as failure) {
+            <app-error-state
+              [message]="failure.message ?? (failure.fallbackKey | transloco)"
+              [retryLabel]="'common.retry' | transloco"
+              (retry)="reload()"
+            />
+          } @else if (lines()) {
+            @if (shownLines().length > 0) {
+              <app-result-columns
+                [lines]="shownLines()"
+                [chosen]="chosen()"
+                (pick)="toggle($event)"
+                (pickAll)="toggleAll($event)"
+                (choosePath)="choosePath($event)"
+              />
+            } @else {
+              <app-empty-state icon="student" [message]="'years.results.noMatch' | transloco">
+                <button appButton variant="outline" (click)="update({ result: null, only: 'all' })">
+                  {{ 'years.results.showAll' | transloco }}
+                </button>
+              </app-empty-state>
+            }
+          } @else {
+            <div class="grid gap-3 lg:grid-cols-3">
+              <app-skeleton class="h-20" />
+              <app-skeleton class="h-20" />
+              <app-skeleton class="h-20" />
+            </div>
+          }
+        </div>
+
+        @if (chosenLines().length > 0) {
+          <app-action-bar
+            [label]="'years.results.decide' | transloco"
+            [message]="'years.results.chosen' | transloco: { count: chosenLines().length }"
+          >
+            @if (chosenHasLeft()) {
+              <p class="text-content-muted">{{ 'years.results.leftOnlyConfirm' | transloco }}</p>
+            } @else {
+              <select
+                appSelectInput
+                class="min-w-0 grow basis-40"
+                [attr.aria-label]="'years.results.newResult' | transloco"
+                (change)="chooseResult(newResult.value)"
+                #newResult
+              >
+                <option value="" [selected]="chosenResult() === null">
+                  {{ 'years.results.newResult' | transloco }}
+                </option>
+                @for (result of results(); track result) {
+                  <option [value]="result" [selected]="result === chosenResult()">
+                    {{ looks[result].key | transloco }}
+                  </option>
+                }
+              </select>
+              <button appButton [disabled]="chosenResult() === null" (click)="askDecision()">
+                {{ 'years.results.decide' | transloco }}
+              </button>
+            }
+            @if (chosenToConfirm().length > 0) {
+              <button appButton variant="outline" (click)="askConfirmation(chosenToConfirm())">
+                {{ 'years.results.confirm' | transloco }}
+              </button>
+            }
+            <button appButton variant="outline" (click)="clearChoice()">
+              {{ 'common.cancel' | transloco }}
+            </button>
+          </app-action-bar>
+        }
+      } @else {
+        <app-empty-state icon="student" [message]="'years.list.noStudents' | transloco" />
+      }
+    } @else {
+      <div class="flex flex-col gap-6">
+        <app-skeleton class="h-12 sm:max-w-md" />
+        <app-skeleton class="h-72" />
+        <app-skeleton class="h-40" />
+      </div>
+    }
+  </app-content-page>
+}
+
+@if (panel.current(); as open) {
+  @switch (open.kind) {
+    @case ('decide') {
+      <app-confirm-dialog
+        variant="primary"
+        icon="check-circle"
+        [heading]="
+          'years.results.decideHeading'
+            | transloco
+              : {
+                  count: open.studentIds.length,
+                  class: promotion()?.className,
+                  result: (looks[open.result].key | transloco),
+                }
+        "
+        [message]="'years.results.decideMessage' | transloco"
+        [confirmLabel]="'years.results.decide' | transloco"
+        [cancelLabel]="'common.cancel' | transloco"
+        [pending]="panel.saving()"
+        [blockedReason]="online() ? null : ('offline.action' | transloco)"
+        (dismiss)="panel.requestClose()"
+        (accept)="decide(open.studentIds, open.result)"
+      >
+        @if (panel.failure(); as refusal) {
+          <app-rule-notice
+            class="max-h-72 overflow-y-auto"
+            [message]="refusal.message ?? (refusal.fallbackKey | transloco)"
+            [details]="refusals()"
+          />
+        }
+      </app-confirm-dialog>
+    }
+    @case ('confirm') {
+      <app-confirm-dialog
+        variant="primary"
+        icon="check-circle"
+        [heading]="'years.results.confirmHeading' | transloco: { count: toConfirmNow().length }"
+        [message]="'years.results.confirmMessage' | transloco"
+        [confirmLabel]="'years.results.confirm' | transloco"
+        [cancelLabel]="'common.cancel' | transloco"
+        [pending]="panel.saving()"
+        [blockedReason]="
+          !online()
+            ? ('offline.action' | transloco)
+            : toConfirmNow().length === 0
+              ? ('years.results.nothingToConfirm' | transloco)
+              : null
+        "
+        (dismiss)="panel.requestClose()"
+        (accept)="confirm()"
+      >
+        <ul class="mb-4 flex flex-col gap-1">
+          @for (one of confirmSummary(); track one.result) {
+            <li class="flex items-center gap-2">
+              <app-icon class="text-primary" size="small" [name]="looks[one.result].icon" />
+              <span class="font-title text-xl font-bold tabular-nums">{{
+                one.count | localNumber
+              }}</span>
+              {{ one.label }}
+            </li>
+          }
+        </ul>
+        @if (panel.failure(); as refusal) {
+          <app-rule-notice [message]="refusal.message ?? (refusal.fallbackKey | transloco)">
+            <p>{{ 'years.results.partlyConfirmed' | transloco }}</p>
+          </app-rule-notice>
+        }
+      </app-confirm-dialog>
+    }
+    @case ('path') {
+      <app-form-panel
+        [heading]="'years.path.choosePath' | transloco"
+        [closeLabel]="'common.close' | transloco"
+        [question]="'forms.discardQuestion' | transloco"
+        [discardLabel]="'forms.discard' | transloco"
+        [keepLabel]="'forms.keep' | transloco"
+        [dirty]="panel.dirty()"
+        [asking]="panel.asking()"
+        (dismiss)="panel.requestClose()"
+        (discard)="panel.close()"
+        (keep)="panel.keepEditing()"
+      >
+        <app-training-path-form
+          [studentName]="open.line | fullName"
+          [studentId]="open.line.personId"
+          [current]="open.line.trainingPath"
+          [paths]="trainingPaths()"
+          [submitLabel]="nextStudent() ? 'years.path.saveAndNext' : 'common.save'"
+          [saving]="panel.saving()"
+          [failure]="pathFailure()"
+          [blockedReason]="online() ? null : ('offline.action' | transloco)"
+          (input)="panel.edited()"
+          (abandon)="panel.requestClose()"
+          (save)="savePath(open.line, $event)"
+        />
+      </app-form-panel>
+    }
+  }
+}

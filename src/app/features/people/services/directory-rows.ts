@@ -1,3 +1,4 @@
+import { YEAR_RESULT_LOOKS } from '@core/progressions/models/year-result-looks';
 import { PersonName } from '@shared/models/person-name';
 import { StatusLook } from '@shared/models/status-look';
 import { StaffMember } from '../models/contract';
@@ -8,7 +9,6 @@ import {
   CONTRACT_TYPE_KEYS,
   SITUATION_ICONS,
   SITUATION_KEYS,
-  YEAR_RESULT_LOOKS,
 } from '../models/text-keys';
 
 /** Une case : un texte tel quel, une clé à traduire ou un jour à écrire. `null` : rien à montrer. */

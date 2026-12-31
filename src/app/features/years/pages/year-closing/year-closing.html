@@ -1,0 +1,184 @@
+@if (failure(); as failure) {
+  <app-error-state
+    [message]="failure.message ?? (failure.fallbackKey | transloco)"
+    [retryLabel]="'common.retry' | transloco"
+    (retry)="reload()"
+  />
+} @else {
+  <app-content-page
+    [title]="'years.closing.title' | transloco"
+    [subtitle]="'years.closing.question' | transloco"
+  >
+    <app-breadcrumb
+      [label]="'navigation.breadcrumb' | transloco"
+      [parents]="[{ label: 'years.list.title' | transloco, link: '/years' }]"
+      [current]="year()?.name ?? ('years.closing.title' | transloco)"
+    />
+
+    @if (yearMissing()) {
+      <app-empty-state icon="calendar-blank" [message]="'years.unknownYear' | transloco">
+        <a appButtonLink routerLink="/years">{{ 'years.results.seeYears' | transloco }}</a>
+      </app-empty-state>
+    } @else if (year(); as year) {
+      @switch (year.state) {
+        @case ('CLOSED') {
+          <app-empty-state
+            icon="lock"
+            [message]="'years.closing.closed' | transloco: { year: year.name }"
+          >
+            @if (next(); as next) {
+              <a appButtonLink [routerLink]="['/years', next.id, 'prepare']">
+                <app-icon name="calendar-check" size="small" />
+                {{ 'years.closing.seeNext' | transloco: { year: next.name } }}
+              </a>
+            } @else {
+              <a appButtonLink routerLink="/years">{{ 'years.closing.createNext' | transloco }}</a>
+            }
+          </app-empty-state>
+        }
+        @case ('PLANNED') {
+          <app-empty-state
+            icon="clock"
+            [message]="'years.closing.notOpen' | transloco: { year: year.name }"
+          >
+            <a appButtonLink routerLink="/years">{{ 'years.results.seeYears' | transloco }}</a>
+          </app-empty-state>
+        }
+        @default {
+          @if (check(); as check) {
+            <app-readiness-checklist
+              full
+              [verdict]="
+                (blocked() ? 'years.closing.blocked' : 'years.closing.ready')
+                  | transloco: { year: year.name }
+              "
+              [items]="items()"
+            />
+            <button
+              appButton
+              class="mt-6 w-full sm:w-auto"
+              [disabled]="blocked() || !online()"
+              (click)="panel.open(year)"
+            >
+              <app-icon name="lock" size="small" />
+              {{ 'years.step.close' | transloco: { year: year.name } }}
+            </button>
+            @if (!online()) {
+              <p class="mt-2 text-content-muted">{{ 'offline.action' | transloco }}</p>
+            }
+
+            @if (check.students.items.length > 0) {
+              <section class="mt-10" aria-labelledby="blocking-title">
+                <h2 class="mb-3 font-title text-2xl font-semibold" id="blocking-title">
+                  {{ 'years.closing.students' | transloco }}
+                </h2>
+                <ul class="grid gap-3 md:grid-cols-2">
+                  @for (student of check.students.items; track student.personId) {
+                    <li
+                      class="flex flex-wrap items-center justify-between gap-x-4 rounded-card bg-surface p-4 shadow-card"
+                    >
+                      <div class="min-w-0">
+                        <p class="font-semibold wrap-anywhere">{{ student | fullName }}</p>
+                        <p class="text-content-muted">
+                          {{
+                            'years.promotionInClass'
+                              | transloco
+                                : { promotion: student.promotionName, class: student.className }
+                          }}
+                        </p>
+                        <app-status-chip class="-ml-2" tone="danger" icon="warning-circle">{{
+                          (student.reason === 'UNDECIDED'
+                            ? 'years.groups.enrolled'
+                            : 'years.results.toConfirm'
+                          ) | transloco
+                        }}</app-status-chip>
+                      </div>
+                      @if (resultsQuery(student); as query) {
+                        <a
+                          appTextLink
+                          [routerLink]="['/years', year.id, 'results']"
+                          [queryParams]="query"
+                          [attr.aria-label]="
+                            'years.closing.decideNamed' | transloco: { name: student | fullName }
+                          "
+                          >{{ 'years.results.decide' | transloco }}</a
+                        >
+                      }
+                    </li>
+                  }
+                </ul>
+                <app-pagination
+                  class="mt-6"
+                  [label]="'common.pages.label' | transloco"
+                  [previousLabel]="'common.pages.previous' | transloco"
+                  [nextLabel]="'common.pages.next' | transloco"
+                  [positionText]="
+                    'common.pages.position' | transloco: { page: page() + 1, count: pageCount() }
+                  "
+                  [page]="page()"
+                  [pageCount]="pageCount()"
+                  (move)="page.set($event)"
+                />
+              </section>
+            }
+
+            @if (check.evaluations.length > 0) {
+              <section class="mt-10" aria-labelledby="evaluations-title">
+                <h2 class="mb-3 font-title text-2xl font-semibold" id="evaluations-title">
+                  {{ 'years.closing.evaluations' | transloco }}
+                </h2>
+                <ul class="grid gap-3 md:grid-cols-2">
+                  @for (evaluation of check.evaluations; track $index) {
+                    <li class="rounded-card bg-surface p-4 shadow-card">
+                      <p class="font-semibold wrap-anywhere">
+                        {{ evaluation.unitNumber }} · {{ evaluation.name }}
+                      </p>
+                      <p class="text-content-muted">
+                        {{
+                          'years.promotionInClass'
+                            | transloco
+                              : { promotion: evaluation.promotionName, class: evaluation.className }
+                        }}
+                      </p>
+                      <p>
+                        {{ evaluation.sessionName ?? ('years.closing.neverImported' | transloco) }}
+                      </p>
+                    </li>
+                  }
+                </ul>
+              </section>
+            }
+          } @else {
+            <app-skeleton class="h-72" />
+          }
+          @if (panel.current(); as open) {
+            <app-confirm-dialog
+              icon="lock"
+              [heading]="'years.closing.confirm' | transloco: { year: open.name }"
+              [message]="'years.closing.confirmMessage' | transloco"
+              [acknowledgement]="'years.closing.understood' | transloco"
+              [confirmLabel]="'years.closing.title' | transloco"
+              [cancelLabel]="'common.cancel' | transloco"
+              [pending]="panel.saving()"
+              [blockedReason]="
+                !online()
+                  ? ('offline.action' | transloco)
+                  : blocked()
+                    ? ('years.closing.blocked' | transloco: { year: open.name })
+                    : null
+              "
+              (dismiss)="panel.requestClose()"
+              (accept)="close(open)"
+            >
+              @if (panel.failure(); as refusal) {
+                <app-rule-notice [message]="refusal.message ?? (refusal.fallbackKey | transloco)" />
+              }
+            </app-confirm-dialog>
+          }
+        }
+      }
+    } @else {
+      <app-skeleton class="h-72" />
+    }
+  </app-content-page>
+}

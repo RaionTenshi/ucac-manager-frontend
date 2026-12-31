@@ -69,15 +69,12 @@ export class SchoolStructure {
 
   /** Les promotions de toute l'école. L'API les donne département par département. */
   everyPromotion(needed: () => boolean): { readonly items: Signal<readonly Promotion[] | null> } {
-    const departments = this.departmentsResource(needed);
-    const lists = Array.from({ length: MOST_DEPARTMENTS }, (_one, place) =>
-      this.promotionsResource(() => valueOf(departments)?.items[place]?.id),
-    );
-    const items = computed(() => {
-      const read = valueOf(departments)?.items.map((_one, place) => valueOf(lists[place] ?? null));
-      return read?.every((page) => page !== null) ? read.flatMap((page) => page.items) : null;
-    });
-    return { items };
+    return this.everywhere(needed, (departmentId) => this.promotionsResource(departmentId));
+  }
+
+  /** Les classes de toute l'école. */
+  everyClass(needed: () => boolean): { readonly items: Signal<readonly SchoolClass[] | null> } {
+    return this.everywhere(needed, (departmentId) => this.classesResource(departmentId));
   }
 
   /** Quelle promotion est dans quelle classe, pour toute l'école, une année. */
@@ -91,6 +88,21 @@ export class SchoolStructure {
       },
       { parse: toPlacements },
     );
+  }
+
+  private everywhere<T>(
+    needed: () => boolean,
+    listOf: (departmentId: () => number | undefined) => HttpResourceRef<Page<T> | undefined>,
+  ): { readonly items: Signal<readonly T[] | null> } {
+    const departments = this.departmentsResource(needed);
+    const lists = Array.from({ length: MOST_DEPARTMENTS }, (_one, place) =>
+      listOf(() => valueOf(departments)?.items[place]?.id),
+    );
+    const items = computed(() => {
+      const read = valueOf(departments)?.items.map((_one, place) => valueOf(lists[place] ?? null));
+      return read?.every((page) => page !== null) ? read.flatMap((page) => page.items) : null;
+    });
+    return { items };
   }
 
   private departmentList(departmentId: number | undefined, list: 'classes' | 'promotions') {

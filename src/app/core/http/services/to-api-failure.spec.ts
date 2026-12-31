@@ -11,7 +11,7 @@ describe('toApiFailure', () => {
         requirement: 'STR-02',
         details: [
           { field: 'class', message: 'X1' },
-          { line: 3, message: 'Autre' },
+          { line: 3, code: 'WRONG_SEX', message: 'Autre' },
         ],
         timestamp: '2026-12-30T10:00:00Z',
       },
@@ -22,8 +22,8 @@ describe('toApiFailure', () => {
       fallbackKey: 'errors.unexpected',
       requirement: 'STR-02',
       details: [
-        { field: 'class', line: null, message: 'X1' },
-        { field: null, line: 3, message: 'Autre' },
+        { field: 'class', line: null, code: null, message: 'X1' },
+        { field: null, line: 3, code: 'WRONG_SEX', message: 'Autre' },
       ],
     });
   });

@@ -1,0 +1,46 @@
+@for (column of columns(); track column.result) {
+  <section class="min-w-0 flex-1" [attr.aria-labelledby]="'column-' + column.result">
+    <h2
+      class="flex items-center gap-2 font-title text-xl font-semibold"
+      [id]="'column-' + column.result"
+    >
+      <app-icon
+        class="text-primary"
+        size="small"
+        [name]="column.result === 'ENROLLED' ? 'clock' : looks[column.result].icon"
+      />
+      <span class="min-w-0 wrap-anywhere">{{ groupKeys[column.result] | transloco }}</span>
+      <span class="text-content-muted tabular-nums">{{ column.lines.length | localNumber }}</span>
+    </h2>
+    @if (column.selectableIds.length > 0) {
+      <label class="flex min-h-11 cursor-pointer items-center gap-3 px-3">
+        <input
+          appCheckbox
+          type="checkbox"
+          [checked]="allChosen(column)"
+          (change)="pickAll.emit({ ids: column.selectableIds, chosen: !allChosen(column) })"
+        />
+        {{ 'years.results.chooseAll' | transloco }}
+        <span class="sr-only">{{ groupKeys[column.result] | transloco }}</span>
+      </label>
+    }
+    <ul
+      class="mt-2 grid gap-2"
+      [class]="columns().length === 1 ? 'sm:grid-cols-2 xl:grid-cols-3' : ''"
+    >
+      @for (one of column.lines; track one.line.id) {
+        <li>
+          <app-student-line
+            class="h-full"
+            [line]="one.line"
+            [selectable]="one.selectable"
+            [chosen]="chosen().has(one.line.personId)"
+            [canChoosePath]="one.canChoosePath"
+            (pick)="pick.emit(one.line.personId)"
+            (choosePath)="choosePath.emit(one.line)"
+          />
+        </li>
+      }
+    </ul>
+  </section>
+}

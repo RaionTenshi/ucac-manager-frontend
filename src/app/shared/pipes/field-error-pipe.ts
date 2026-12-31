@@ -13,6 +13,9 @@ const ERROR_KEYS: Readonly<Record<string, string>> = {
   email: 'forms.email',
   past: 'forms.past',
   dateOrder: 'forms.dateOrder',
+  endAfterStart: 'forms.endAfterStart',
+  outsideDates: 'forms.outsideDates',
+  yearOverlap: 'forms.yearOverlap',
   beforePlannedEnd: 'forms.beforePlannedEnd',
 };
 

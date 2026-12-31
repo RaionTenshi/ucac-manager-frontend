@@ -6,13 +6,13 @@ import { toPage } from '@core/http/mappers/page-mapper';
 import { Page } from '@core/http/models/page';
 import { listParams, ListRequest } from '@core/http/services/list-params';
 import { readItem, readNumber } from '@core/http/services/response-reader';
-import { toProgressions, toStudent, toStudentSummary } from '../mappers/student-mapper';
-import { Progression, Student, StudentRequest, StudentSummary } from '../models/student';
+import { toStudent, toStudentSummary } from '../mappers/student-mapper';
+import { Student, StudentRequest, StudentSummary } from '../models/student';
 
 /** Le serveur vérifie jusqu'à 500 lignes avant de répondre : 30 secondes ne suffiraient pas. */
 export const IMPORT_TIMEOUT_MS = 120_000;
 
-/** Les étudiants, leur parcours et leur arrivée, un par un ou par fichier. */
+/** Les étudiants et leur arrivée, un par un ou par fichier. */
 @Service()
 export class StudentApi {
   private readonly http = inject(HttpClient);
@@ -35,15 +35,6 @@ export class StudentApi {
     return httpResource(() => (id() === undefined ? undefined : `${this.url}/${id()}`), {
       parse: toStudent,
     });
-  }
-
-  progressionsResource(
-    id: () => number | undefined,
-  ): HttpResourceRef<readonly Progression[] | undefined> {
-    return httpResource(
-      () => (id() === undefined ? undefined : `${this.url}/${id()}/progressions`),
-      { parse: toProgressions },
-    );
   }
 
   /** `confirmDuplicate` : l'utilisateur a vu les fiches qui ressemblent, et c'est quelqu'un d'autre. */

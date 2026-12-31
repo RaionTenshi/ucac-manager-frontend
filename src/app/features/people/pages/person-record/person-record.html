@@ -55,6 +55,12 @@
         } @else if (story(); as events) {
           @if (events.length > 0) {
             <app-story-timeline [label]="'people.record.story' | transloco" [events]="events" />
+            @if (hasPath()) {
+              <a appTextLink class="mt-4" [routerLink]="['/years/students', person.id]">
+                <app-icon name="stairs" size="small" />
+                {{ 'people.record.openPath' | transloco }}
+              </a>
+            }
           } @else {
             <app-empty-state icon="clock" [message]="'people.record.noStory' | transloco" />
           }

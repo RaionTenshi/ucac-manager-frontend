@@ -1,0 +1,54 @@
+<form novalidate class="flex flex-col gap-4" (submit)="send($event)">
+  <p>{{ 'years.path.reenrolHelp' | transloco }}</p>
+  <app-form-field
+    required
+    [label]="'people.fields.year' | transloco"
+    [error]="fields.yearId() | fieldError"
+  >
+    <select appSelectInput [formField]="fields.yearId" (change)="changeYear()">
+      @for (year of years(); track year.id) {
+        <option [value]="year.id">{{ year.name }}</option>
+      }
+    </select>
+  </app-form-field>
+  <app-form-field
+    required
+    [label]="'people.fields.promotion' | transloco"
+    [hint]="'people.hints.promotion' | transloco"
+    [error]="fields.promotionId() | fieldError"
+  >
+    <select appSelectInput [formField]="fields.promotionId">
+      <option value="">
+        {{ (promotions() ? 'people.choose' : 'common.loading') | transloco }}
+      </option>
+      @for (promotion of promotions() ?? []; track promotion.id) {
+        <option [value]="promotion.id">{{ promotion.label }}</option>
+      }
+    </select>
+  </app-form-field>
+  <app-form-field
+    required
+    [label]="'people.fields.site' | transloco"
+    [error]="fields.siteId() | fieldError"
+  >
+    <select appSelectInput [formField]="fields.siteId">
+      <option value="">{{ (sites() ? 'people.choose' : 'common.loading') | transloco }}</option>
+      @for (site of sites() ?? []; track site.id) {
+        <option [value]="site.id">{{ site.name }}</option>
+      }
+    </select>
+  </app-form-field>
+  @if (failure(); as refusal) {
+    <app-rule-notice
+      [message]="refusal.message ?? (refusal.fallbackKey | transloco)"
+      [details]="refusal.details"
+    />
+  }
+  <app-form-footer
+    [submitLabel]="'years.path.reenrol' | transloco"
+    [cancelLabel]="'common.cancel' | transloco"
+    [saving]="saving()"
+    [blockedReason]="blockedReason()"
+    (abandon)="abandon.emit()"
+  />
+</form>

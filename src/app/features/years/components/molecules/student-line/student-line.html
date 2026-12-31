@@ -1,0 +1,43 @@
+@if (selectable()) {
+  <!-- L'étiquette entoure la case : sa zone fait ainsi 44 px, la taille d'un doigt. -->
+  <label class="-m-2 flex size-11 shrink-0 cursor-pointer items-center justify-center">
+    <input appCheckbox type="checkbox" [checked]="chosen()" (change)="pick.emit()" />
+    <span class="sr-only">{{
+      'years.results.chooseNamed' | transloco: { name: line() | fullName }
+    }}</span>
+  </label>
+}
+<div class="min-w-0 grow">
+  <a appTextLink class="-my-2 wrap-anywhere" [routerLink]="['/years/students', line().personId]">{{
+    line() | fullName
+  }}</a>
+  @if (line().matricule; as matricule) {
+    <p class="text-content-muted tabular-nums">{{ matricule }}</p>
+  }
+  @if (line().toConfirm) {
+    <app-status-chip class="-ml-2" tone="warning" icon="warning-circle">{{
+      'years.results.toConfirm' | transloco
+    }}</app-status-chip>
+  }
+  @if (line().hasSpecialties) {
+    <p class="wrap-anywhere">
+      @if (line().trainingPath; as path) {
+        {{ path.name }}
+        <span class="text-content-muted">({{ path.specialtyName }})</span>
+      } @else {
+        <span class="text-content-muted">{{ 'years.results.noPath' | transloco }}</span>
+      }
+    </p>
+  }
+  @if (canChoosePath()) {
+    <button
+      appButton
+      variant="outline"
+      class="mt-2"
+      [attr.aria-label]="'years.results.choosePathNamed' | transloco: { name: line() | fullName }"
+      (click)="choosePath.emit()"
+    >
+      {{ (line().trainingPath ? 'years.path.changePath' : 'years.path.choosePath') | transloco }}
+    </button>
+  }
+</div>

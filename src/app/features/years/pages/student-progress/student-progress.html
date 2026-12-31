@@ -1,0 +1,153 @@
+@if (failure(); as failure) {
+  <app-error-state
+    [message]="failure.message ?? (failure.fallbackKey | transloco)"
+    [retryLabel]="'common.retry' | transloco"
+    (retry)="reload()"
+  />
+} @else if (path(); as lines) {
+  <app-content-page
+    [title]="name() || ('years.path.title' | transloco)"
+    [subtitle]="(isSelf() ? 'years.path.ownQuestion' : 'years.path.question') | transloco"
+  >
+    <ng-container ngProjectAs="[actions]">
+      @if (actions().departure === 'possible' && actions().current; as line) {
+        <button appButton variant="outline" (click)="panel.open({ kind: 'departure', line })">
+          <app-icon name="sign-out" size="small" />
+          {{ 'years.path.leave' | transloco }}
+        </button>
+      }
+      @if (actions().comeback && actions().current; as line) {
+        <button appButton (click)="panel.open({ kind: 'return', line })">
+          <app-icon name="arrow-clockwise" size="small" />
+          {{ 'years.path.comeBack' | transloco }}
+        </button>
+      }
+      @if (actions().reenrolmentYears.length > 0) {
+        <button appButton (click)="panel.open({ kind: 'enrol' })">
+          <app-icon name="plus" size="small" />
+          {{ 'years.path.reenrol' | transloco }}
+        </button>
+      }
+      @if (actions().trainingPath && actions().current; as line) {
+        <button
+          appButton
+          [variant]="line.trainingPath ? 'outline' : 'primary'"
+          (click)="panel.open({ kind: 'path', line })"
+        >
+          <app-icon name="graduation-cap" size="small" />
+          {{ (line.trainingPath ? 'years.path.changePath' : 'years.path.choosePath') | transloco }}
+        </button>
+      }
+    </ng-container>
+
+    @if (canOpenRecord()) {
+      <a appTextLink class="mb-4" [routerLink]="['/people', personId()]">
+        <app-icon name="user" size="small" />
+        {{ (isSelf() ? 'navigation.ownRecord' : 'years.path.openRecord') | transloco }}
+      </a>
+    }
+    @if (actions().departure === 'resultDecided') {
+      <p class="mb-6 flex items-start gap-2 text-content-muted">
+        <app-icon name="info" size="small" />
+        {{ 'years.path.resultFirst' | transloco }}
+      </p>
+    }
+
+    @if (lines.length > 0) {
+      <app-level-path markIcon="clock" [label]="'years.path.title' | transloco" [steps]="steps()" />
+      <section class="mt-10" aria-labelledby="years-title">
+        <h2 class="mb-3 font-title text-2xl font-semibold" id="years-title">
+          {{ 'years.path.years' | transloco }}
+        </h2>
+        <ul class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          @for (line of lines; track line.id) {
+            <li><app-path-year-card [line]="line" /></li>
+          }
+        </ul>
+      </section>
+    } @else {
+      <app-empty-state icon="stairs" [message]="'years.path.empty' | transloco" />
+    }
+  </app-content-page>
+} @else {
+  <div class="mx-auto flex max-w-6xl flex-col gap-3 p-4 lg:flex-row lg:items-end lg:p-8">
+    <app-skeleton class="h-16 lg:h-24 lg:flex-1" />
+    <app-skeleton class="h-16 lg:h-32 lg:flex-1" />
+    <app-skeleton class="h-16 lg:h-40 lg:flex-1" />
+    <app-skeleton class="h-16 lg:h-48 lg:flex-1" />
+    <app-skeleton class="h-16 lg:h-56 lg:flex-1" />
+  </div>
+}
+
+@if (panel.current(); as open) {
+  <app-form-panel
+    [heading]="panelTitles[open.kind] | transloco"
+    [closeLabel]="'common.close' | transloco"
+    [question]="'forms.discardQuestion' | transloco"
+    [discardLabel]="'forms.discard' | transloco"
+    [keepLabel]="'forms.keep' | transloco"
+    [dirty]="panel.dirty()"
+    [asking]="panel.asking()"
+    (dismiss)="panel.requestClose()"
+    (discard)="panel.close()"
+    (keep)="panel.keepEditing()"
+  >
+    @switch (open.kind) {
+      @case ('departure') {
+        <app-absence-form
+          dateLabel="years.fields.departureDate"
+          help="years.path.leaveHelp"
+          [limits]="limits()"
+          [saving]="panel.saving()"
+          [failure]="formFailure()"
+          [blockedReason]="online() ? null : ('offline.action' | transloco)"
+          (input)="panel.edited()"
+          (abandon)="panel.requestClose()"
+          (save)="leave($event)"
+        />
+      }
+      @case ('return') {
+        <app-absence-form
+          dateLabel="years.fields.returnDate"
+          help="years.path.comeBackHelp"
+          [limits]="limits()"
+          [saving]="panel.saving()"
+          [failure]="formFailure()"
+          [blockedReason]="online() ? null : ('offline.action' | transloco)"
+          (input)="panel.edited()"
+          (abandon)="panel.requestClose()"
+          (save)="comeBack($event)"
+        />
+      }
+      @case ('enrol') {
+        <app-reenrolment-form
+          [years]="actions().reenrolmentYears"
+          [promotions]="promotions()"
+          [sites]="sites()"
+          [saving]="panel.saving()"
+          [failure]="formFailure()"
+          [blockedReason]="online() ? null : ('offline.action' | transloco)"
+          (input)="panel.edited()"
+          (abandon)="panel.requestClose()"
+          (chooseYear)="chooseEnrolYear($event)"
+          (save)="enrol($event)"
+        />
+      }
+      @case ('path') {
+        <app-training-path-form
+          submitLabel="common.save"
+          [studentName]="open.line | fullName"
+          [studentId]="open.line.personId"
+          [current]="open.line.trainingPath"
+          [paths]="trainingPaths()"
+          [saving]="panel.saving()"
+          [failure]="formFailure()"
+          [blockedReason]="online() ? null : ('offline.action' | transloco)"
+          (input)="panel.edited()"
+          (abandon)="panel.requestClose()"
+          (save)="savePath($event)"
+        />
+      }
+    }
+  </app-form-panel>
+}

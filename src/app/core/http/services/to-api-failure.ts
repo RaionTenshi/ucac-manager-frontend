@@ -42,6 +42,7 @@ function readDetail(value: unknown): ApiFailureDetail {
   return {
     field: readOptional(item, 'field', readString),
     line: readOptional(item, 'line', readNumber),
+    code: readOptional(item, 'code', readString),
     message: readString(item, 'message'),
   };
 }

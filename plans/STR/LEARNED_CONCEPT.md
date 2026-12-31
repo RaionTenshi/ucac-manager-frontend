@@ -94,7 +94,7 @@ rules: forbidImports(
 
 **Où le trouver ?**
 - `src/app/shared/ui/atoms/progress-bar/progress-bar.ts`, ligne 17 : un petit composant complet.
-- `src/app/features/home/pages/home/home.html`, ligne 9 : l'endroit où on le pose.
+- `src/app/shared/ui/organisms/period-panel/period-panel.html`, ligne 3 : l'endroit où on le pose.
 
 **Le code expliqué :** (`src/app/shared/ui/molecules/empty-state/empty-state.ts`, à partir de la ligne 6)
 
@@ -150,18 +150,19 @@ export class EmptyState {
 
 **Où le trouver ?**
 - `src/app/core/auth/services/current-account.ts`, ligne 25 : le service du compte.
-- `src/app/features/home/pages/home/home.ts`, ligne 31 : une page qui le demande.
+- `src/app/features/home/pages/home/home.ts`, ligne 37 : une page qui le demande.
 
-**Le code expliqué :** (`src/app/features/home/pages/home/home.ts`, à partir de la ligne 31)
+**Le code expliqué :** (`src/app/features/home/pages/home/home.ts`, à partir de la ligne 37)
 
 ```ts
 private readonly account = inject(CurrentAccount);
-private readonly years = inject(HomeApi).yearsResource();
+private readonly api = inject(HomeApi);
+private readonly years = this.api.yearsResource();
 ```
 
 - `inject(CurrentAccount)` demande le secrétariat du compte. Angular donne toujours le même.
 - `private` : seule cette classe s'en sert.
-- La seconde ligne demande le service des appels de l'accueil, puis lance la lecture des années.
+- La deuxième ligne demande le service des appels de l'accueil. La troisième lance la lecture des années.
 
 **Le piège à éviter :** appeler `inject` dans une fonction lancée plus tard, comme un clic. Il marche seulement pendant la création de la classe.
 
@@ -282,7 +283,7 @@ protected toggleSidebar(): void {
 - `src/app/shell/shell.ts`, ligne 42 : le nom dans le menu du profil.
 - `src/app/features/structure/pages/department-detail/department-detail.ts`, ligne 133 : qui est où cette année-là.
 
-**Le code expliqué :** (`src/app/features/home/pages/home/home.ts`, à partir de la ligne 52)
+**Le code expliqué :** (`src/app/features/home/pages/home/home.ts`, à partir de la ligne 80)
 
 ```ts
 protected readonly openYear = computed(() => {
@@ -409,9 +410,9 @@ effect(() => {
 
 **Où le trouver ?**
 - `src/app/shared/pipes/local-date-pipe.ts`, ligne 14 : les dates.
-- `src/app/shared/pipes/field-error-pipe.ts`, ligne 24 : les erreurs de formulaire.
+- `src/app/shared/pipes/field-error-pipe.ts`, ligne 27 : les erreurs de formulaire.
 
-**Le code expliqué :** (`src/app/shared/pipes/field-error-pipe.ts`, à partir de la ligne 27)
+**Le code expliqué :** (`src/app/shared/pipes/field-error-pipe.ts`, à partir de la ligne 30)
 
 ```ts
 transform(field: FieldState<unknown>, serverMessage: string | null = null): string | null {
@@ -627,10 +628,10 @@ deleteSite(id: number): Observable<Site> {
 **Pourquoi on en a besoin ici ?** Quand on choisit une autre année, la page doit relire les placements de cette année, sans code en plus.
 
 **Où le trouver ?**
-- `src/app/core/school-structure/services/school-structure.ts`, ligne 84 : les placements d'une année.
+- `src/app/core/school-structure/services/school-structure.ts`, ligne 81 : les placements d'une année.
 - `src/app/core/http/services/resource-reading.ts`, ligne 6 : lire la valeur sans danger.
 
-**Le code expliqué :** (`src/app/core/school-structure/services/school-structure.ts`, à partir de la ligne 87)
+**Le code expliqué :** (`src/app/core/school-structure/services/school-structure.ts`, à partir de la ligne 84)
 
 ```ts
 return httpResource(
@@ -1075,11 +1076,11 @@ protected chooseYear(event: Event): void {
 
 ```ts
 const STAIR_CLASSES = [
-  'w-4 bg-heat-1 lg:h-8',
-  'w-7 bg-heat-2 lg:h-16',
-  'w-10 bg-heat-3 lg:h-24',
-  'w-13 bg-heat-4 lg:h-32',
-  'w-16 bg-heat-5 lg:h-40',
+  { size: 'w-4 lg:h-8', color: 'bg-heat-1' },
+  { size: 'w-7 lg:h-16', color: 'bg-heat-2' },
+  { size: 'w-10 lg:h-24', color: 'bg-heat-3' },
+  { size: 'w-13 lg:h-32', color: 'bg-heat-4' },
+  { size: 'w-16 lg:h-40', color: 'bg-heat-5' },
 ] as const;
 ```
 

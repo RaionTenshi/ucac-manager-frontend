@@ -3,6 +3,8 @@ export interface ApiFailureDetail {
   readonly field: string | null;
   /** La ligne en faute, quand on envoie un fichier. */
   readonly line: number | null;
+  /** La raison en un mot, si le serveur la donne : « WRONG_LEVEL ». */
+  readonly code?: string | null;
   readonly message: string;
 }
 

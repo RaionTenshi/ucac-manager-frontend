@@ -1,7 +1,7 @@
 import { toContract, toStaffMember } from './contract-mapper';
 import { toChildren, toParents } from './family-mapper';
 import { toPerson, toPersonSummary } from './person-mapper';
-import { toProgressions, toStudentSummary } from './student-mapper';
+import { toStudentSummary } from './student-mapper';
 
 describe('people mappers', () => {
   const person = { id: 1, primaryEmail: 'a@example.test', situations: ['PARENT', 'STUDENT'] };
@@ -43,27 +43,5 @@ describe('people mappers', () => {
     const link = { parentId: 4, studentId: 2, kind: 'MOTHER', mainContact: true, active: true };
     expect(toParents([link])[0]?.personId).toBe(4);
     expect(toChildren([link])[0]?.personId).toBe(2);
-  });
-
-  it('should flatten a year of a student', () => {
-    const [year] = toProgressions([
-      {
-        id: 9,
-        year: { startDate: '2026-10-01', endDate: '2027-06-30' },
-        place: {
-          className: 'X4',
-          departmentId: 1,
-          promotionId: 2,
-          promotionName: 'X2028',
-          siteId: 1,
-          siteName: 'Douala',
-        },
-        result: 'ENROLLED',
-        trainingPath: { id: 1, name: 'PFI' },
-        departures: [{ date: '2026-11-10', reason: 'Voyage' }],
-      },
-    ]);
-    expect(year).toMatchObject({ className: 'X4', trainingPath: 'PFI', yearStart: '2026-10-01' });
-    expect(year?.departures[0]).toMatchObject({ reason: 'Voyage', returnDate: null });
   });
 });

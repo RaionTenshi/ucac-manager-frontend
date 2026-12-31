@@ -24,7 +24,7 @@ import { IdentityForm } from '../../components/organisms/identity-form/identity-
 import { PersonPicker } from '../../components/organisms/person-picker/person-picker';
 import { EnrolmentValues } from '../../models/student';
 import { Arrival, DETAILS_STEP, PERSON_STEP, REVIEW_STEP } from '../../services/arrival';
-import { enrolmentYears, promotionChoices } from '../../services/enrolment-choices';
+import { enrolmentYears, promotionChoices } from '@core/enrolment/services/enrolment-choices';
 import { PersonApi } from '../../services/person-api';
 import { StudentApi } from '../../services/student-api';
 

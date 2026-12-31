@@ -1,0 +1,35 @@
+<form novalidate class="flex flex-col gap-4" (submit)="send($event)">
+  <p>{{ help() | transloco }}</p>
+  <app-form-field
+    required
+    [label]="dateLabel() | transloco"
+    [hint]="
+      'years.hints.between'
+        | transloco: { start: limits().start | localDate, end: limits().end | localDate }
+    "
+    [error]="fields.date() | fieldError"
+  >
+    <input appTextInput type="date" [formField]="fields.date" />
+  </app-form-field>
+  <app-form-field
+    required
+    [label]="'years.fields.reason' | transloco"
+    [hint]="'years.hints.reason' | transloco"
+    [error]="fields.reason() | fieldError"
+  >
+    <input appTextInput autocomplete="off" [formField]="fields.reason" />
+  </app-form-field>
+  @if (failure(); as refusal) {
+    <app-rule-notice
+      [message]="refusal.message ?? (refusal.fallbackKey | transloco)"
+      [details]="refusal.details"
+    />
+  }
+  <app-form-footer
+    [submitLabel]="'common.save' | transloco"
+    [cancelLabel]="'common.cancel' | transloco"
+    [saving]="saving()"
+    [blockedReason]="blockedReason()"
+    (abandon)="abandon.emit()"
+  />
+</form>

@@ -1,9 +1,10 @@
 import { inject, Injectable } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
+import { YEAR_RESULT_LOOKS } from '@core/progressions/models/year-result-looks';
 import { LocalDatePipe } from '@shared/pipes/local-date-pipe';
 import { IconName } from '@shared/ui/atoms/icon/icon-names';
 import { StoryEvent } from '@shared/ui/organisms/story-timeline/story-event';
-import { CONTRACT_TYPE_KEYS, YEAR_RESULT_LOOKS } from '../models/text-keys';
+import { CONTRACT_TYPE_KEYS } from '../models/text-keys';
 import { LifeEvent } from './life-story';
 
 const ICONS: Readonly<Record<LifeEvent['kind'], IconName>> = {

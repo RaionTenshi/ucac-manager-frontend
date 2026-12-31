@@ -47,6 +47,10 @@ export const routes: Routes = [
         loadChildren: () => import('@features/people/people.routes').then((m) => m.peopleRoutes),
       },
       {
+        path: 'years',
+        loadChildren: () => import('@features/years/years.routes').then((m) => m.yearRoutes),
+      },
+      {
         path: 'accounts',
         loadChildren: () =>
           import('@features/accounts/accounts.routes').then((m) => m.accountRoutes),

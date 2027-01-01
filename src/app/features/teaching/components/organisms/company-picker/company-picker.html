@@ -1,0 +1,88 @@
+<!-- Chercher n'est pas encore choisir : le formulaire autour ne doit pas se croire modifié. -->
+<div (input)="$event.stopPropagation()">
+  <app-search-box
+    [label]="'teaching.companies.search' | transloco"
+    [placeholder]="'teaching.companies.search' | transloco"
+    [value]="query()"
+    (find)="find.emit($event)"
+  />
+</div>
+@if (found() || chosen().length > 0) {
+  <div class="mt-2 max-h-72 overflow-y-auto">
+    @for (company of shown(); track company.id) {
+      <app-form-field layout="inline" [label]="company.name">
+        <input
+          appCheckbox
+          type="checkbox"
+          [checked]="isChosen(company)"
+          (change)="pick.emit(company)"
+        />
+      </app-form-field>
+    } @empty {
+      <p class="py-3 text-content-muted">{{ 'teaching.companies.noMatch' | transloco }}</p>
+    }
+  </div>
+} @else {
+  <app-skeleton class="mt-2 h-32" />
+}
+@if (adding()) {
+  <div class="mt-3 flex flex-col gap-3 rounded-control border border-outline p-4">
+    <app-form-field
+      required
+      [label]="'teaching.companies.name' | transloco"
+      [error]="fields.name() | fieldError"
+    >
+      <input appTextInput autocomplete="off" [formField]="fields.name" />
+    </app-form-field>
+    <app-form-field
+      required
+      [label]="'teaching.companies.city' | transloco"
+      [error]="fields.city() | fieldError"
+    >
+      <input appTextInput autocomplete="off" [formField]="fields.city" />
+    </app-form-field>
+    <app-form-field
+      required
+      [label]="'teaching.companies.sector' | transloco"
+      [error]="fields.sectorId() | fieldError"
+    >
+      <select appSelectInput [formField]="fields.sectorId">
+        <option value="">{{ 'teaching.choose' | transloco }}</option>
+        @for (sector of sectors(); track sector.id) {
+          <option [value]="sector.id">{{ sector.name }}</option>
+        }
+      </select>
+    </app-form-field>
+    @if (failure(); as refusal) {
+      <app-rule-notice
+        [message]="refusal.message ?? (refusal.fallbackKey | transloco)"
+        [details]="refusal.details"
+      />
+    }
+    <div class="flex flex-wrap gap-3">
+      <button
+        appButton
+        type="button"
+        [loading]="saving()"
+        [disabled]="blockedReason() !== null"
+        (click)="send()"
+      >
+        {{ 'teaching.companies.add' | transloco }}
+      </button>
+      <button
+        appButton
+        type="button"
+        variant="outline"
+        [disabled]="saving()"
+        (click)="stopAdding.emit()"
+      >
+        {{ 'common.cancel' | transloco }}
+      </button>
+    </div>
+  </div>
+} @else {
+  <button appButton type="button" variant="outline" class="mt-3" (click)="startAdding.emit()">
+    <app-icon name="plus" size="small" />
+    {{ 'teaching.companies.missing' | transloco }}
+  </button>
+}

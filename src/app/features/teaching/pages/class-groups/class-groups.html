@@ -1,0 +1,245 @@
+<app-content-page
+  [title]="
+    shown()
+      ? ('groups.titleNamed' | transloco: { name: shown()?.className })
+      : ('groups.title' | transloco)
+  "
+  [subtitle]="'groups.question' | transloco"
+>
+  <app-breadcrumb
+    [label]="'navigation.breadcrumb' | transloco"
+    [parents]="[
+      {
+        label: 'teaching.programme.title' | transloco,
+        link: '/programme/' + placementId(),
+      },
+    ]"
+    [current]="'groups.title' | transloco"
+  />
+  @if (canCreate()) {
+    <button
+      actions
+      appButton
+      [disabled]="changes().length > 0"
+      (click)="panel.open({ kind: 'new', group: null })"
+    >
+      <app-icon name="plus" size="small" />
+      {{ 'groups.new' | transloco }}
+    </button>
+  }
+
+  @if (failure(); as failure) {
+    <app-error-state
+      [message]="failure.message ?? (failure.fallbackKey | transloco)"
+      [retryLabel]="'common.retry' | transloco"
+      (retry)="reload()"
+    />
+  } @else if (ready()) {
+    @if (shown()?.yearState === 'CLOSED' && seesAll()) {
+      <p class="mb-4 flex items-start gap-2 text-content-muted">
+        <app-icon name="lock" size="small" />
+        {{ 'groups.closed' | transloco }}
+      </p>
+    }
+    @if (seesAll() && !canReadStudents()) {
+      <p class="mb-4 flex items-start gap-2">
+        <app-icon class="text-info" name="info" size="small" />
+        {{ 'groups.studentRight' | transloco }}
+      </p>
+    }
+    @if (outdated()) {
+      <app-rule-notice class="mb-4" [message]="'groups.outdated' | transloco" />
+    }
+    @if (purposes().length > 1) {
+      <app-form-field class="mb-4 max-w-md" [label]="'groups.purpose' | transloco">
+        <select appSelectInput (change)="choosePurpose(purposeChoice.value)" #purposeChoice>
+          @for (one of purposes(); track one.key) {
+            <option [value]="one.key" [selected]="one.key === purpose().key">
+              {{ purposeName(one) }}
+            </option>
+          }
+        </select>
+      </app-form-field>
+    }
+    @if (groups()?.length === 0) {
+      <app-empty-state
+        icon="users-three"
+        [message]="(seesAll() ? 'groups.none' : 'groups.noneForStudent') | transloco"
+      >
+        @if (!canCreate()) {
+          <a appButtonLink variant="outline" [routerLink]="['/programme', placementId()]">{{
+            'teaching.programme.open' | transloco
+          }}</a>
+        }
+      </app-empty-state>
+    }
+    @if (takenElsewhere() > 0) {
+      <p class="mb-4 flex items-start gap-2">
+        <app-icon class="text-info" name="info" size="small" />
+        {{ 'groups.takenElsewhere' | transloco: { count: takenElsewhere() } }}
+      </p>
+    }
+    @if (columns().length > 1) {
+      <app-form-field class="mb-4 md:hidden" [label]="'groups.shown' | transloco">
+        <select appSelectInput (change)="showColumn(columnChoice.value)" #columnChoice>
+          @for (column of columns(); track column.id) {
+            <option [value]="column.id ?? 'none'" [selected]="column.id === shownColumn()">
+              {{ column.title }} ({{ column.items.length }})
+            </option>
+          }
+        </select>
+      </app-form-field>
+    }
+    <app-group-board
+      [columns]="columns()"
+      [chosen]="chosen()"
+      [shownId]="shownColumn()"
+      [editable]="canChange()"
+      [movedLabel]="'groups.moved' | transloco"
+      [emptyText]="'groups.nobody' | transloco"
+      [editLabel]="editLabel"
+      (pick)="pick($event)"
+      (edit)="openEdit($event)"
+    />
+
+    @if (canChange() && (chosen().length > 0 || changes().length > 0)) {
+      @if (sending.failure(); as refusal) {
+        <app-rule-notice
+          class="mt-4"
+          [message]="refusal.message ?? (refusal.fallbackKey | transloco)"
+          [details]="refusals()"
+        />
+      }
+      <app-action-bar
+        [label]="'groups.title' | transloco"
+        [message]="
+          chosen().length > 0
+            ? ('groups.chosen' | transloco: { count: chosen().length })
+            : ('groups.changed' | transloco: { count: changes().length })
+        "
+      >
+        @if (chosen().length > 0) {
+          <select
+            appSelectInput
+            class="w-full sm:w-56"
+            [attr.aria-label]="'groups.moveTo' | transloco"
+            (change)="chooseTarget(targetChoice.value)"
+            #targetChoice
+          >
+            @for (one of targets(); track one.value) {
+              <option [value]="one.value" [selected]="one.value === target()">
+                {{ one.label }}
+              </option>
+            }
+          </select>
+          <button appButton (click)="move()">{{ 'groups.move' | transloco }}</button>
+        } @else {
+          @if (!online()) {
+            <p class="text-content-muted">{{ 'offline.action' | transloco }}</p>
+          }
+          <button appButton variant="outline" [disabled]="sending.saving()" (click)="undo()">
+            {{ 'common.cancel' | transloco }}
+          </button>
+          <button
+            appButton
+            [loading]="sending.saving()"
+            [disabled]="!online()"
+            (click)="saveMembers()"
+          >
+            {{ 'groups.save' | transloco }}
+          </button>
+        }
+      </app-action-bar>
+    }
+  } @else {
+    <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <app-skeleton class="h-72" />
+      <app-skeleton class="hidden h-72 md:block" />
+      <app-skeleton class="hidden h-72 lg:block" />
+    </div>
+  }
+</app-content-page>
+
+@if (panel.current(); as open) {
+  @if (open.kind === 'delete') {
+    <app-confirm-dialog
+      [heading]="'groups.deleteQuestion' | transloco: { name: open.group.name }"
+      [message]="'groups.deleteHelp' | transloco"
+      [confirmLabel]="'common.delete' | transloco"
+      [cancelLabel]="'common.cancel' | transloco"
+      [pending]="panel.saving()"
+      [blockedReason]="online() ? null : ('offline.action' | transloco)"
+      (dismiss)="panel.requestClose()"
+      (accept)="delete(open.group)"
+    >
+      @if (panel.failure(); as refusal) {
+        <app-rule-notice
+          class="mt-4"
+          [message]="refusal.message ?? (refusal.fallbackKey | transloco)"
+          [details]="refusal.details"
+        />
+      }
+    </app-confirm-dialog>
+  } @else {
+    <app-form-panel
+      [heading]="panelTitle()"
+      [closeLabel]="'common.close' | transloco"
+      [question]="'forms.discardQuestion' | transloco"
+      [discardLabel]="'forms.discard' | transloco"
+      [keepLabel]="'forms.keep' | transloco"
+      [dirty]="panel.dirty()"
+      [asking]="panel.asking()"
+      (dismiss)="panel.requestClose()"
+      (discard)="panel.close()"
+      (keep)="panel.keepEditing()"
+    >
+      @if (changes().length > 0) {
+        <p class="mb-4 flex items-start gap-2">
+          <app-icon class="text-info" name="info" size="small" />
+          {{ 'groups.saveFirst' | transloco }}
+        </p>
+      }
+      <app-group-form
+        [initial]="open.group"
+        [units]="units()"
+        [saving]="panel.saving()"
+        [failure]="panel.failure()"
+        [blockedReason]="
+          changes().length > 0
+            ? ('groups.saveFirst' | transloco)
+            : online()
+              ? null
+              : ('offline.action' | transloco)
+        "
+        (input)="panel.edited()"
+        (abandon)="panel.requestClose()"
+        (save)="save($event)"
+      />
+      @if (open.group; as group) {
+        <div class="mt-6 border-t border-outline pt-5">
+          <button
+            appButton
+            variant="danger"
+            [disabled]="changes().length > 0"
+            (click)="panel.open({ kind: 'delete', group })"
+          >
+            <app-icon name="trash" size="small" />
+            {{ 'groups.delete' | transloco }}
+          </button>
+        </div>
+      }
+    </app-form-panel>
+  }
+}
+
+@if (leaving.asking()) {
+  <app-confirm-dialog
+    icon="sign-out"
+    [heading]="'forms.discardQuestion' | transloco"
+    [message]="'groups.leave' | transloco"
+    [confirmLabel]="'forms.discard' | transloco"
+    [cancelLabel]="'forms.keep' | transloco"
+    (dismiss)="leaving.answer(false)"
+    (accept)="leaving.answer(true)"
+  />
+}

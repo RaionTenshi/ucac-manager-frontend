@@ -6,6 +6,8 @@ import {
   permissionGuard,
 } from '@core/auth/guards/access-guards';
 import { PERMISSIONS } from '@core/auth/models/permission';
+import { openPanelGuard } from '@core/forms/guards/open-panel-guard';
+import { numericIdsGuard } from '@core/routing/route-id';
 
 /** `title` contient la clé d'un texte : `TranslatedTitle` le traduit. */
 export const routes: Routes = [
@@ -49,6 +51,40 @@ export const routes: Routes = [
       {
         path: 'years',
         loadChildren: () => import('@features/years/years.routes').then((m) => m.yearRoutes),
+      },
+      {
+        path: 'programme',
+        loadChildren: () =>
+          import('@features/teaching/programme.routes').then((m) => m.programmeRoutes),
+      },
+      {
+        path: 'catalogue',
+        title: 'teaching.catalogue.title',
+        canActivate: [permissionGuard(PERMISSIONS.viewCourses)],
+        canDeactivate: [openPanelGuard],
+        loadComponent: () =>
+          import('@features/teaching/pages/catalogue/catalogue').then((m) => m.Catalogue),
+      },
+      {
+        path: 'activities',
+        loadChildren: () =>
+          import('@features/teaching/activities.routes').then((m) => m.activityRoutes),
+      },
+      {
+        path: 'timetable',
+        loadChildren: () =>
+          import('@features/teaching/timetable.routes').then((m) => m.timetableRoutes),
+      },
+      {
+        // Sans droit demandé : un étudiant ouvre sa propre séance. Le serveur refuse les autres.
+        path: 'sessions/:sessionId',
+        title: 'sessions.one',
+        canMatch: [numericIdsGuard],
+        canDeactivate: [openPanelGuard],
+        loadComponent: () =>
+          import('@features/teaching/pages/session-detail/session-detail').then(
+            (m) => m.SessionDetail,
+          ),
       },
       {
         path: 'accounts',

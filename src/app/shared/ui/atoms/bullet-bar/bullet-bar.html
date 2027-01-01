@@ -1,0 +1,10 @@
+<span class="absolute inset-x-0 inset-y-0.5 overflow-hidden rounded-full bg-track">
+  <span class="absolute inset-y-0 left-0 bg-heat-1" [style.width.%]="parts().planned"></span>
+  <span class="absolute inset-y-0 left-0 bg-chart-1" [style.width.%]="parts().done"></span>
+</span>
+@if (parts().target !== null) {
+  <span
+    class="absolute inset-y-0 -translate-x-full border-r-3 border-heat-5"
+    [style.left.%]="parts().target"
+  ></span>
+}

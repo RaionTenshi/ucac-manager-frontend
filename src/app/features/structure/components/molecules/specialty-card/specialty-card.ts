@@ -1,5 +1,5 @@
 import { Component, input } from '@angular/core';
-import { Specialty } from '../../../models/specialty';
+import { Specialty } from '@core/school-structure/models/specialty';
 
 /** Une spécialité, avec son sigle en très grand. */
 @Component({

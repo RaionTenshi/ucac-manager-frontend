@@ -61,7 +61,7 @@
         </h2>
         <ul class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           @for (line of lines; track line.id) {
-            <li><app-path-year-card [line]="line" /></li>
+            <li><app-path-year-card [line]="line" [showsProgramme]="showsProgrammes()" /></li>
           }
         </ul>
       </section>

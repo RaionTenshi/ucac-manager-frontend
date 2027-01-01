@@ -1,0 +1,286 @@
+<app-content-page
+  [title]="activity()?.name ?? ('teaching.activities.one' | transloco)"
+  [subtitle]="activity()?.type?.name ?? null"
+>
+  <app-breadcrumb
+    [label]="'navigation.breadcrumb' | transloco"
+    [parents]="parents()"
+    [current]="activity()?.name ?? ('teaching.activities.one' | transloco)"
+  />
+  <ng-container ngProjectAs="[actions]">
+    @if (canPlanSessions()) {
+      <button appButton (click)="panel.open('plan')">
+        <app-icon name="calendar-blank" size="small" />
+        {{ 'sessions.plan' | transloco }}
+      </button>
+    }
+    @if (canChange()) {
+      <button appButton variant="outline" (click)="openEdit()">
+        <app-icon name="pencil-simple" size="small" />
+        {{ 'common.edit' | transloco }}
+      </button>
+      <button appButton variant="danger" (click)="panel.open('delete')">
+        <app-icon name="trash" size="small" />
+        {{ 'common.delete' | transloco }}
+      </button>
+    }
+  </ng-container>
+
+  @if (failure(); as failure) {
+    <app-error-state
+      [message]="failure.message ?? (failure.fallbackKey | transloco)"
+      [retryLabel]="'common.retry' | transloco"
+      (retry)="reload()"
+    />
+  } @else if (activity(); as activity) {
+    @if (activity.deleted || isClosed()) {
+      <p class="mb-6 flex items-start gap-3">
+        <app-icon class="text-info" name="info" />
+        {{
+          (activity.deleted ? 'teaching.activities.deleted' : 'teaching.activities.closed')
+            | transloco
+        }}
+      </p>
+    }
+    <div class="grid gap-6 lg:grid-cols-2">
+      @if (hours(); as hours) {
+        <section class="rounded-card bg-surface p-5 shadow-card" aria-labelledby="hours-title">
+          <h2 class="mb-4 font-title text-2xl font-semibold" id="hours-title">
+            {{ 'teaching.hours.students' | transloco }}
+          </h2>
+          @if (hours.announced; as announced) {
+            <app-ring-gauge
+              [label]="'teaching.hours.students' | transloco"
+              [rings]="rings()"
+              [max]="announced"
+              [maxLabel]="'teaching.hours.announced' | transloco"
+              [maxText]="hoursText(announced)"
+            />
+          } @else {
+            <dl class="flex flex-wrap gap-8">
+              @for (ring of rings(); track ring.label) {
+                <div>
+                  <dt class="text-content-muted">{{ ring.label }}</dt>
+                  <dd class="font-title text-4xl font-bold">{{ ring.valueText }}</dd>
+                </div>
+              }
+            </dl>
+            <p class="mt-3 text-content-muted">{{ 'teaching.activities.noTotal' | transloco }}</p>
+          }
+          <div class="mt-5 border-t border-outline pt-4">
+            <p>
+              <span class="font-semibold">{{ 'teaching.hours.staff' | transloco }}</span>
+              {{ hoursText(hours.doneForStaff) }}
+            </p>
+            <p class="text-content-muted">{{ 'teaching.hours.staffHelp' | transloco }}</p>
+          </div>
+        </section>
+      }
+      <section class="rounded-card bg-surface p-5 shadow-card" aria-labelledby="who-title">
+        <h2 class="mb-4 font-title text-2xl font-semibold" id="who-title">
+          {{ 'teaching.activities.who' | transloco }}
+        </h2>
+        <dl class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <dt class="text-content-muted">{{ 'teaching.fields.classes' | transloco }}</dt>
+            <dd class="font-semibold wrap-anywhere">{{ classNames() }}</dd>
+          </div>
+          <div>
+            <dt class="text-content-muted">{{ 'teaching.fields.site' | transloco }}</dt>
+            <dd class="font-semibold wrap-anywhere">{{ activity.site.name }}</dd>
+          </div>
+          @if (activity.module; as module) {
+            <div>
+              <dt class="text-content-muted">{{ 'teaching.fields.module' | transloco }}</dt>
+              <dd class="font-semibold wrap-anywhere">
+                {{ module.unitNumber }} · {{ module | moduleTitle }}
+              </dd>
+            </div>
+          }
+          @if (activity.type.behaviour.inGroups) {
+            <div>
+              <dt class="text-content-muted">{{ 'teaching.fields.groups' | transloco }}</dt>
+              <dd class="font-semibold wrap-anywhere">
+                {{ groupNames() || ('teaching.activities.noGroup' | transloco) }}
+              </dd>
+            </div>
+          }
+          @if (companyNames(); as names) {
+            <div>
+              <dt class="text-content-muted">{{ 'teaching.fields.companies' | transloco }}</dt>
+              <dd class="font-semibold wrap-anywhere">{{ names }}</dd>
+            </div>
+          }
+        </dl>
+      </section>
+    </div>
+
+    <section class="mt-8" aria-labelledby="sessions-title">
+      <h2 class="mb-3 font-title text-2xl font-semibold" id="sessions-title">
+        {{ 'sessions.title' | transloco }}
+      </h2>
+      @if (sessions(); as sessions) {
+        @if (sessions.length > 0) {
+          <app-segmented-bar
+            class="mb-4"
+            [label]="'sessions.byState' | transloco"
+            [segments]="segments()"
+            [selected]="shownGroup()"
+            (choose)="shownGroup.set($event)"
+          />
+          <ul class="flex flex-col gap-3">
+            @for (session of shownSessions(); track session.id) {
+              <li><app-session-card [session]="session" /></li>
+            } @empty {
+              <li>{{ 'sessions.noneInState' | transloco }}</li>
+            }
+          </ul>
+        } @else {
+          <app-empty-state
+            class="rounded-card bg-surface shadow-card"
+            icon="calendar-blank"
+            [message]="
+              (activity.type.behaviour.grantedBudgetRequired
+                ? 'teaching.activities.budgetFirst'
+                : 'sessions.none'
+              ) | transloco
+            "
+          >
+            @if (canPlanSessions()) {
+              <button appButton (click)="panel.open('plan')">
+                {{ 'sessions.plan' | transloco }}
+              </button>
+            }
+          </app-empty-state>
+        }
+      } @else {
+        <app-skeleton class="h-40" />
+      }
+    </section>
+
+    @if (extraFailure(); as failure) {
+      <app-error-state
+        class="mt-8"
+        [message]="failure.message ?? (failure.fallbackKey | transloco)"
+        [retryLabel]="'common.retry' | transloco"
+        (retry)="reloadExtras()"
+      />
+    }
+    @if (participants(); as participants) {
+      <app-disclosure-section
+        class="mt-8"
+        icon="student"
+        [label]="'teaching.participants.title' | transloco"
+        [summary]="'teaching.participants.count' | transloco: { count: participants.length }"
+      >
+        <p class="mb-3 text-content-muted">
+          {{
+            (participants.length > 0 ? 'teaching.participants.help' : 'teaching.participants.none')
+              | transloco
+          }}
+        </p>
+        <ul class="grid gap-x-6 gap-y-2 sm:grid-cols-2">
+          @for (person of participants; track person.personId) {
+            <li class="wrap-anywhere">
+              {{ person | fullName }}
+              @if (person.matricule; as matricule) {
+                <span class="text-content-muted">{{ matricule }}</span>
+              }
+            </li>
+          }
+        </ul>
+      </app-disclosure-section>
+    }
+  } @else {
+    <div class="grid gap-6 lg:grid-cols-2">
+      <app-skeleton class="h-64" />
+      <app-skeleton class="h-64" />
+    </div>
+  }
+</app-content-page>
+
+@if (panel.current() === 'delete') {
+  <app-confirm-dialog
+    [heading]="'teaching.activities.deleteQuestion' | transloco: { name: activity()?.name }"
+    [message]="'teaching.activities.deleteHelp' | transloco"
+    [confirmLabel]="'common.delete' | transloco"
+    [cancelLabel]="'common.cancel' | transloco"
+    [pending]="panel.saving()"
+    [blockedReason]="online() ? null : ('offline.action' | transloco)"
+    (dismiss)="panel.requestClose()"
+    (accept)="delete()"
+  >
+    @if (panel.failure(); as refusal) {
+      <app-rule-notice
+        [message]="refusal.message ?? (refusal.fallbackKey | transloco)"
+        [details]="blockingDays()"
+      />
+    }
+  </app-confirm-dialog>
+} @else if (panel.current(); as open) {
+  <app-form-panel
+    [heading]="(open === 'plan' ? 'sessions.plan' : 'teaching.activities.edit') | transloco"
+    [closeLabel]="'common.close' | transloco"
+    [question]="'forms.discardQuestion' | transloco"
+    [discardLabel]="'forms.discard' | transloco"
+    [keepLabel]="'forms.keep' | transloco"
+    [dirty]="panel.dirty()"
+    [asking]="panel.asking()"
+    (dismiss)="panel.requestClose()"
+    (discard)="panel.close()"
+    (keep)="panel.keepEditing()"
+  >
+    @if (panelFailure(); as failure) {
+      <app-error-state
+        [message]="failure.message ?? (failure.fallbackKey | transloco)"
+        [retryLabel]="'common.retry' | transloco"
+        (retry)="reloadChoices()"
+      />
+    }
+    @if (open === 'plan') {
+      @if (activity(); as activity) {
+        <app-session-form
+          task="plan"
+          [mode]="activity.type.behaviour.presenceMode"
+          [choices]="sessionChoices"
+          [saving]="panel.saving()"
+          [failure]="panel.failure()"
+          [blockedReason]="online() ? null : ('offline.action' | transloco)"
+          (input)="panel.edited()"
+          (adjust)="panel.edited()"
+          (abandon)="panel.requestClose()"
+          (save)="plan($event)"
+        />
+      }
+    } @else {
+      @if (locks().participants) {
+        <p class="mb-5 flex items-start gap-3">
+          <app-icon class="text-info" name="lock" />
+          {{ 'teaching.activities.startedLock' | transloco }}
+        </p>
+      } @else if (locks().type) {
+        <p class="mb-5 flex items-start gap-3">
+          <app-icon class="text-info" name="lock" />
+          {{ 'teaching.activities.typeLock' | transloco }}
+        </p>
+      }
+      @if (formType(); as type) {
+        <app-activity-form
+          [part]="locks().participants ? 'name' : 'all'"
+          [initial]="activity()"
+          [type]="type"
+          [types]="typeChoices()"
+          [choices]="choices"
+          [submitLabel]="'common.save' | transloco"
+          [saving]="panel.saving()"
+          [failure]="panel.failure()"
+          [blockedReason]="online() ? null : ('offline.action' | transloco)"
+          (input)="panel.edited()"
+          (chooseType)="pickType($event)"
+          (abandon)="panel.requestClose()"
+          (save)="save($event)"
+        />
+      }
+    }
+  </app-form-panel>
+}

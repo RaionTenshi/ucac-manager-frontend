@@ -1,0 +1,49 @@
+<form novalidate class="flex flex-col gap-4" (submit)="send($event)">
+  <app-form-field
+    required
+    [label]="'teaching.fields.number' | transloco"
+    [hint]="(initial() ? 'teaching.hints.numberLocked' : 'teaching.hints.number') | transloco"
+    [error]="fields.number() | fieldError"
+  >
+    <input appTextInput autocomplete="off" [formField]="fields.number" />
+  </app-form-field>
+  <app-form-field [label]="'teaching.fields.code' | transloco" [error]="fields.code() | fieldError">
+    <input appTextInput autocomplete="off" [formField]="fields.code" />
+  </app-form-field>
+  <app-form-field
+    [label]="'teaching.fields.prerequisite' | transloco"
+    [error]="fields.prerequisite() | fieldError"
+  >
+    <input appTextInput autocomplete="off" [formField]="fields.prerequisite" />
+  </app-form-field>
+  @if (!initial()) {
+    <app-form-field
+      required
+      [label]="'teaching.modules.title' | transloco"
+      [hint]="'teaching.hints.modules' | transloco"
+      [error]="fields.moduleIds() | fieldError"
+    >
+      <app-search-select
+        [options]="modules()"
+        [placeholder]="'teaching.modules.search' | transloco"
+        [listLabel]="'teaching.modules.title' | transloco"
+        [removeLabel]="'teaching.modules.takeOut' | transloco"
+        [emptyLabel]="'teaching.modules.noMatch' | transloco"
+        [formField]="fields.moduleIds"
+      />
+    </app-form-field>
+  }
+  @if (failure(); as refusal) {
+    <app-rule-notice
+      [message]="refusal.message ?? (refusal.fallbackKey | transloco)"
+      [details]="refusal.details"
+    />
+  }
+  <app-form-footer
+    [submitLabel]="'common.save' | transloco"
+    [cancelLabel]="'common.cancel' | transloco"
+    [saving]="saving()"
+    [blockedReason]="blockedReason()"
+    (abandon)="abandon.emit()"
+  />
+</form>

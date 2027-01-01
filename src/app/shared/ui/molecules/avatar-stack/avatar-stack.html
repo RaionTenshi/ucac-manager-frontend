@@ -1,0 +1,9 @@
+@for (name of shown(); track $index) {
+  <app-initials-avatar [name]="name" />
+}
+@if (others() > 0) {
+  <span
+    class="inline-flex size-11 items-center justify-center rounded-full border border-outline bg-surface font-semibold"
+    >+{{ others() }}</span
+  >
+}

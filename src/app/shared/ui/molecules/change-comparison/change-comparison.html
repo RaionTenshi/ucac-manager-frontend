@@ -1,0 +1,18 @@
+@for (side of sides(); track side.word) {
+  <section class="min-w-0">
+    <h3 class="mb-1 font-semibold">{{ side.title }}</h3>
+    <ul class="flex flex-col gap-2">
+      @for (item of side.items; track item.id) {
+        <li class="wrap-anywhere">
+          {{ item.label }}
+          @if (item.changed) {
+            <span class="flex items-center gap-1 font-semibold" [class]="side.tone">
+              <app-icon size="small" [name]="side.icon" />
+              {{ side.word }}
+            </span>
+          }
+        </li>
+      }
+    </ul>
+  </section>
+}

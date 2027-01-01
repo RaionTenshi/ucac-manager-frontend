@@ -2,11 +2,8 @@ import { HttpClient, httpResource, HttpResourceRef } from '@angular/common/http'
 import { inject, Service } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import { API_BASE_URL } from '@core/config/api-base-url';
-import { PAGE_SIZE, toPage } from '@core/http/mappers/page-mapper';
-import { Page } from '@core/http/models/page';
-import { toSite } from '@core/school-structure/mappers/school-structure-mappers';
-import { toBuilding } from '../mappers/structure-mappers';
-import { Building, BuildingValues } from '../models/building';
+import { toBuilding, toSite } from '@core/school-structure/mappers/school-structure-mappers';
+import { Building, BuildingValues } from '@core/school-structure/models/building';
 import { Site, SiteValues } from '@core/school-structure/models/site';
 
 /** Les sites et leurs bâtiments. Les fonctions `...Resource` s'appellent en créant la page. */
@@ -17,19 +14,6 @@ export class SiteApi {
 
   siteResource(id: () => number): HttpResourceRef<Site | undefined> {
     return httpResource(() => `${this.url}/${id()}`, { parse: toSite });
-  }
-
-  /** Sans numéro de site, rien n'est demandé. */
-  buildingsResource(siteId: () => number | undefined): HttpResourceRef<Page<Building> | undefined> {
-    return httpResource(
-      () => {
-        const id = siteId();
-        return id === undefined
-          ? undefined
-          : { url: `${this.url}/${id}/buildings`, params: { size: PAGE_SIZE } };
-      },
-      { parse: toPage(toBuilding) },
-    );
   }
 
   createSite(values: SiteValues): Observable<Site> {

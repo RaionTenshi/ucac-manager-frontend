@@ -1,0 +1,41 @@
+<button
+  type="button"
+  class="flex w-full cursor-pointer flex-col items-start overflow-hidden rounded-control text-left hover:shadow-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+  [class]="classes()"
+  (click)="choose.emit()"
+>
+  <span class="flex w-full items-center gap-2 tabular-nums">
+    @if (block().phase === 'running') {
+      <span
+        class="size-2.5 shrink-0 animate-live rounded-full bg-current motion-reduce:animate-none"
+        aria-hidden="true"
+      ></span>
+    }
+    {{ block().times }}
+  </span>
+  <span
+    class="w-full font-title font-semibold wrap-anywhere"
+    [class.text-lg]="!compact()"
+    [class.line-through]="block().phase === 'cancelled'"
+    >{{ block().title }}</span
+  >
+  <span class="flex items-center gap-1.5">
+    <app-icon size="small" [name]="block().kindIcon" />
+    <span class="wrap-anywhere">{{ block().kind }}</span>
+  </span>
+  @if (!compact() || block().phase !== 'upcoming') {
+    <span class="flex items-center gap-1.5 font-semibold">
+      <app-icon size="small" [name]="block().phaseIcon" />
+      {{ block().phaseText }}
+    </span>
+  }
+  @if (block().note; as note) {
+    <span class="wrap-anywhere">{{ note }}</span>
+  }
+  @if (block().audience) {
+    <span class="wrap-anywhere">{{ block().audience }}</span>
+  }
+  @if (block().people) {
+    <span class="wrap-anywhere">{{ block().people }}</span>
+  }
+</button>

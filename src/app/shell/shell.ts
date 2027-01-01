@@ -54,6 +54,13 @@ export class Shell {
         exact: true,
         children: [],
       },
+      {
+        label: text('timetable.title'),
+        icon: 'calendar-blank',
+        link: '/timetable',
+        exact: false,
+        children: [],
+      },
     ];
     const seesPeople =
       this.account.has(PERMISSIONS.viewStudents) || this.account.has(PERMISSIONS.viewStaff);
@@ -86,6 +93,16 @@ export class Shell {
         ],
       });
     }
+    const teaching = this.teachingLinks(text);
+    if (teaching[0]) {
+      items.push({
+        label: text('navigation.teaching'),
+        icon: 'books',
+        link: teaching[0].link,
+        exact: false,
+        children: teaching,
+      });
+    }
     if (this.account.has(PERMISSIONS.viewStructure)) {
       items.push({
         label: text('navigation.structure'),
@@ -111,7 +128,9 @@ export class Shell {
     return items;
   });
   protected readonly sectionTitle = computed(() => {
-    const path = pathOf(this.url());
+    // Une séance s'ouvre depuis plusieurs pages : elle va avec l'emploi du temps.
+    const asked = pathOf(this.url());
+    const path = asked.startsWith('/sessions') ? '/timetable' : asked;
     // Une partie du menu peut mener à deux adresses, comme « /accounts » et « /roles ».
     const section = this.items().find((item) =>
       [item, ...item.children].some(({ link }) => link !== '/' && path.startsWith(link)),
@@ -145,6 +164,28 @@ export class Shell {
 
   protected dismissConfirmation(): void {
     this.confirmation.dismiss();
+  }
+
+  private teachingLinks(text: (key: string) => string): readonly NavigationLink[] {
+    const { viewProgrammes, viewCourses, planTeaching, deleteCourses, viewTimetables } =
+      PERMISSIONS;
+    const isStudent = this.account.user()?.situations.includes('STUDENT') ?? false;
+    return [
+      ...(this.account.has(viewProgrammes)
+        ? [{ label: text('teaching.programme.menu'), link: '/programme', exact: false }]
+        : isStudent
+          ? [{ label: text('teaching.programme.ownMenu'), link: '/programme', exact: false }]
+          : []),
+      ...(this.account.has(viewTimetables)
+        ? [{ label: text('teaching.activities.title'), link: '/activities', exact: true }]
+        : []),
+      ...(this.account.has(viewCourses)
+        ? [{ label: text('teaching.catalogue.title'), link: '/catalogue', exact: false }]
+        : []),
+      ...(this.account.has(planTeaching) || this.account.has(deleteCourses)
+        ? [{ label: text('teaching.types.title'), link: '/activities/types', exact: false }]
+        : []),
+    ];
   }
 
   /** Les comptes et les rôles ont chacun leurs droits : on peut voir les uns sans les autres. */

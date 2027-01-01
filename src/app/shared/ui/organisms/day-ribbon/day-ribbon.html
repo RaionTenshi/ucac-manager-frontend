@@ -1,0 +1,24 @@
+<ol class="flex flex-col gap-2" [attr.aria-label]="label()">
+  @for (entry of entries(); track entry.id) {
+    <li>
+      @switch (entry.kind) {
+        @case ('block') {
+          <app-time-block
+            [block]="entry.block"
+            [style.min-height.rem]="heightOf(entry.block)"
+            (choose)="choose.emit(entry.block.id)"
+          />
+        }
+        @case ('free') {
+          <p class="px-4 py-1 text-content-muted">{{ freeText()?.(entry.minutes) }}</p>
+        }
+        @case ('now') {
+          <p class="flex items-center gap-2 text-primary">
+            <span class="h-0.5 grow bg-tertiary" aria-hidden="true"></span>
+            <span class="font-semibold tabular-nums">{{ nowLabel() }}</span>
+          </p>
+        }
+      }
+    </li>
+  }
+</ol>

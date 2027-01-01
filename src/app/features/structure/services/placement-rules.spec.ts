@@ -88,9 +88,9 @@ describe('placement rules', () => {
 
 describe('class occupants', () => {
   const promotions = [
-    { id: 7, name: 'X2026', deleted: false },
-    { id: 8, name: 'X2027', deleted: false },
-    { id: 9, name: 'X2010', deleted: true },
+    { id: 7, departmentId: 1, name: 'X2026', deleted: false },
+    { id: 8, departmentId: 1, name: 'X2027', deleted: false },
+    { id: 9, departmentId: 1, name: 'X2010', deleted: true },
   ];
 
   it('should put each promotion on its class, from the lowest', () => {

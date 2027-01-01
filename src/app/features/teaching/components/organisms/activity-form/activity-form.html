@@ -1,0 +1,200 @@
+<form novalidate class="flex flex-col gap-5" (submit)="send($event)">
+  @if (asksWho()) {
+    @if (types().length > 0) {
+      <app-form-field
+        [label]="'teaching.fields.type' | transloco"
+        [hint]="'teaching.hints.type' | transloco"
+      >
+        <select appSelectInput (change)="changeType($event)">
+          @for (option of types(); track option.id) {
+            <option [value]="option.id" [selected]="option.id === type().id">
+              {{ option.name }}
+            </option>
+          }
+        </select>
+      </app-form-field>
+    }
+    <fieldset>
+      <legend class="font-semibold">
+        {{ 'teaching.fields.classes' | transloco }} <span aria-hidden="true">*</span>
+      </legend>
+      <p class="text-content-muted">{{ 'teaching.hints.classes' | transloco }}</p>
+      @if (classOptions(); as options) {
+        <div class="grid gap-x-6 sm:grid-cols-2">
+          @for (option of options; track option.schoolClass.placementId) {
+            <app-form-field
+              layout="inline"
+              [label]="
+                'teaching.activities.classNamed'
+                  | transloco
+                    : {
+                        class: option.schoolClass.className,
+                        promotion: option.schoolClass.promotionName,
+                      }
+              "
+            >
+              <input
+                appCheckbox
+                type="checkbox"
+                [checked]="option.checked"
+                [disabled]="option.disabled"
+                (change)="toggleClass(option.schoolClass)"
+              />
+            </app-form-field>
+          } @empty {
+            <p class="py-2">{{ 'teaching.activities.noClass' | transloco }}</p>
+          }
+        </div>
+      } @else {
+        <app-skeleton class="mt-2 h-24" />
+      }
+      @if (showsMissing() && classMissing()) {
+        <p class="mt-1 flex items-start gap-2 text-danger" role="alert">
+          <app-icon name="warning-circle" size="small" />
+          {{ 'teaching.activities.classMissing' | transloco }}
+        </p>
+      }
+    </fieldset>
+    <app-form-field
+      required
+      [label]="'teaching.fields.site' | transloco"
+      [hint]="'teaching.hints.site' | transloco"
+      [error]="fields.siteId() | fieldError"
+    >
+      <select appSelectInput [formField]="fields.siteId">
+        <option value="">{{ 'teaching.choose' | transloco }}</option>
+        @for (site of choices().sites(); track site.id) {
+          <option [value]="site.id">{{ site.name }}</option>
+        }
+      </select>
+    </app-form-field>
+    @if (behaviour().withModule) {
+      <app-form-field
+        required
+        [label]="'teaching.fields.module' | transloco"
+        [hint]="
+          (!choices().canReadProgrammes()
+            ? 'teaching.activities.programmeRight'
+            : choices().chosenIds().length === 0
+              ? 'teaching.hints.moduleFirst'
+              : 'teaching.hints.module'
+          ) | transloco
+        "
+        [error]="fields.lineId() | fieldError"
+      >
+        <select appSelectInput [formField]="fields.lineId" (change)="suggestName()">
+          <option value="">{{ 'teaching.choose' | transloco }}</option>
+          @if (currentModule(); as module) {
+            <option [value]="module.lineId">
+              {{ module.unitNumber }} · {{ module | moduleTitle }}
+            </option>
+          }
+          @for (group of choices().modules(); track group.schoolClass.placementId) {
+            <optgroup [label]="group.schoolClass.className">
+              @for (unit of group.units; track unit.unitId) {
+                @for (module of unit.modules; track module.lineId) {
+                  <option [value]="module.lineId">
+                    {{ unit.number }} · {{ module | moduleTitle }}
+                  </option>
+                }
+              }
+            </optgroup>
+          }
+        </select>
+      </app-form-field>
+    }
+    @if (behaviour().inGroups) {
+      <fieldset>
+        <legend class="font-semibold">{{ 'teaching.fields.groups' | transloco }}</legend>
+        <p class="text-content-muted">
+          {{
+            (choices().canReadGroups() ? 'teaching.hints.groups' : 'teaching.activities.groupRight')
+              | transloco
+          }}
+        </p>
+        @for (one of choices().groups(); track one.schoolClass.placementId) {
+          @for (group of one.groups; track group.id) {
+            <app-form-field
+              layout="inline"
+              [label]="
+                'teaching.activities.groupNamed'
+                  | transloco: { group: group.name, class: one.schoolClass.className }
+              "
+            >
+              <input
+                appCheckbox
+                type="checkbox"
+                [checked]="isGroupChosen(group.id)"
+                (change)="toggleGroup(group.id)"
+              />
+            </app-form-field>
+          }
+        }
+      </fieldset>
+    }
+    @if (behaviour().withCompany) {
+      <fieldset>
+        <legend class="mb-2 font-semibold">
+          {{ 'teaching.fields.companies' | transloco }} <span aria-hidden="true">*</span>
+        </legend>
+        <app-company-picker
+          [chosen]="choices().chosenCompanies()"
+          [found]="choices().companies()"
+          [query]="choices().companyQuery()"
+          [sectors]="choices().sectors()"
+          [adding]="choices().adding.current() !== null"
+          [saving]="choices().adding.saving()"
+          [failure]="choices().adding.failure()"
+          [blockedReason]="blockedReason()"
+          (find)="choices().companyQuery.set($event)"
+          (pick)="choices().toggleCompany($event)"
+          (startAdding)="choices().adding.open(true)"
+          (stopAdding)="choices().adding.close()"
+          (add)="choices().addCompany($event)"
+        />
+        @if (showsMissing() && companyMissing()) {
+          <p class="mt-1 flex items-start gap-2 text-danger" role="alert">
+            <app-icon name="warning-circle" size="small" />
+            {{ 'teaching.activities.companyMissing' | transloco }}
+          </p>
+        }
+      </fieldset>
+    }
+  }
+  @if (asksName()) {
+    <app-form-field
+      required
+      [label]="'teaching.fields.activityName' | transloco"
+      [hint]="'teaching.hints.activityName' | transloco"
+      [error]="fields.name() | fieldError"
+    >
+      <input appTextInput autocomplete="off" [formField]="fields.name" />
+    </app-form-field>
+    <app-form-field
+      [label]="'teaching.fields.plannedHours' | transloco"
+      [hint]="'teaching.hints.plannedHours' | transloco"
+      [error]="fields.plannedHours() | fieldError"
+    >
+      <input
+        appTextInput
+        type="number"
+        inputmode="decimal"
+        step="any"
+        [formField]="fields.plannedHours"
+      />
+    </app-form-field>
+  }
+  @if (failure(); as refusal) {
+    <app-rule-notice
+      [message]="refusal.message ?? (refusal.fallbackKey | transloco)"
+      [details]="refusal.code === 'ACTIVITY_DOES_NOT_FIT_TYPE' ? [] : refusal.details"
+    />
+  }
+  <app-form-footer
+    [submitLabel]="submitLabel()"
+    [cancelLabel]="(initial() ? 'common.cancel' : 'teaching.back') | transloco"
+    [saving]="saving()"
+    [blockedReason]="part() === 'who' ? null : blockedReason()"
+    (abandon)="abandon.emit()"
+  />
+</form>

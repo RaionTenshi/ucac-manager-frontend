@@ -22,7 +22,7 @@ import { Coordinates } from '@shared/models/coordinates';
 import { Button } from '@shared/ui/atoms/button/button';
 import { Icon } from '@shared/ui/atoms/icon/icon';
 import { ScaleCircle } from '@shared/ui/atoms/scale-circle/scale-circle';
-import { BuildingValues } from '../../../models/building';
+import { BuildingValues } from '@core/school-structure/models/building';
 
 const LONGEST_NAME = 100;
 /** Les cercles plus petits se dessinent à cette échelle, pour qu'on les voie grandir. */

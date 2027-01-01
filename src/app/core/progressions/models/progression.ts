@@ -29,6 +29,8 @@ export interface Progression extends PersonName {
   readonly yearId: number;
   readonly yearStart: string;
   readonly yearEnd: string;
+  /** Le numéro de la classe pour cette année : celui de son programme et de ses groupes. */
+  readonly placementId: number;
   readonly className: string;
   /** La place de la classe dans le parcours : 1 pour la première. */
   readonly level: number;

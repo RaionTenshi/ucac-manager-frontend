@@ -3,7 +3,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { LocalNumberPipe } from '@shared/pipes/local-number-pipe';
 import { Icon } from '@shared/ui/atoms/icon/icon';
 import { ScaleCircle } from '@shared/ui/atoms/scale-circle/scale-circle';
-import { Building } from '../../../models/building';
+import { Building } from '@core/school-structure/models/building';
 
 /** Un bâtiment et sa zone de signature, à la même échelle que les autres du site. */
 @Component({

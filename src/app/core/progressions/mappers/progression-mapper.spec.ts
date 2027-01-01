@@ -30,6 +30,7 @@ describe('toProgressions', () => {
       personId: 4,
       lastName: null,
       yearId: 12,
+      placementId: 3,
       className: 'X4',
       level: 4,
       toConfirm: true,

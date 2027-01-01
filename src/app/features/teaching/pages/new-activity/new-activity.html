@@ -1,0 +1,136 @@
+<app-content-page
+  [title]="'teaching.activities.new' | transloco"
+  [subtitle]="'teaching.activities.newQuestion' | transloco"
+>
+  <app-breadcrumb
+    [label]="'navigation.breadcrumb' | transloco"
+    [parents]="[{ label: 'teaching.activities.title' | transloco, link: '/activities' }]"
+    [current]="'teaching.activities.new' | transloco"
+  />
+  <app-step-trail
+    [label]="'teaching.activities.steps' | transloco"
+    [steps]="[
+      'teaching.activities.what' | transloco,
+      'teaching.activities.who' | transloco,
+      'teaching.activities.nameAndHours' | transloco,
+    ]"
+    [current]="step()"
+  />
+
+  <div class="mt-8">
+    @if (failure(); as failure) {
+      <app-error-state
+        [message]="failure.message ?? (failure.fallbackKey | transloco)"
+        [retryLabel]="'common.retry' | transloco"
+        (retry)="reload()"
+      />
+    }
+    <!-- Cachée, et non enlevée : un échec de lecture ne doit pas effacer la saisie. -->
+    <div [class.hidden]="failure() !== null">
+      @if (noYear()) {
+        <app-empty-state
+          icon="calendar-blank"
+          [message]="'teaching.activities.noUsableYear' | transloco"
+        />
+      } @else if (!choices.canReadStructure()) {
+        <app-empty-state icon="lock" [message]="'teaching.activities.structureRight' | transloco" />
+      } @else {
+        @if (step() === typeStep) {
+          <h2 appFocusOnShow class="mb-4 font-title text-2xl font-semibold">
+            {{ 'teaching.activities.chooseType' | transloco }}
+          </h2>
+          @if (types(); as types) {
+            <app-type-picker
+              [types]="types"
+              [value]="type()?.id ?? null"
+              (choose)="type.set($event)"
+            />
+            <button
+              appButton
+              class="mt-6 w-full sm:w-auto"
+              [disabled]="type() === null"
+              (click)="goTo(whoStep)"
+            >
+              {{ 'teaching.continue' | transloco }}
+            </button>
+          } @else {
+            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <app-skeleton class="h-28" />
+              <app-skeleton class="h-28" />
+              <app-skeleton class="h-28" />
+            </div>
+          }
+        }
+        @if (type(); as type) {
+          <!-- Le formulaire reste rempli quand on revient en arrière. -->
+          <div class="max-w-2xl" [class.hidden]="step() === typeStep">
+            @if (step() === whoStep) {
+              <h2 appFocusOnShow class="mb-4 font-title text-2xl font-semibold">
+                {{ 'teaching.activities.who' | transloco }}
+              </h2>
+              @if (years().length > 1) {
+                <app-form-field class="mb-5 max-w-72" [label]="'structure.fields.year' | transloco">
+                  <select appSelectInput (change)="chooseYear($event)">
+                    @for (one of years(); track one.id) {
+                      <option [value]="one.id" [selected]="one.id === year()?.id">
+                        {{ one.name }}
+                      </option>
+                    }
+                  </select>
+                </app-form-field>
+              }
+            }
+            @if (step() === nameStep) {
+              <h2 appFocusOnShow class="mb-4 font-title text-2xl font-semibold">
+                {{ 'teaching.activities.nameAndHours' | transloco }}
+              </h2>
+              <div class="mb-6 rounded-card bg-surface p-5 shadow-card">
+                <dl class="grid gap-4 sm:grid-cols-2">
+                  @for (one of summary(); track one.key) {
+                    <div>
+                      <dt class="text-content-muted">{{ one.key | transloco }}</dt>
+                      <dd class="font-semibold wrap-anywhere">{{ one.text }}</dd>
+                    </div>
+                  }
+                </dl>
+              </div>
+              @if (type.behaviour.grantedBudgetRequired) {
+                <p class="mb-6 flex items-start gap-3">
+                  <app-icon class="text-info" name="info" />
+                  {{ 'teaching.activities.budgetFirst' | transloco }}
+                </p>
+              }
+            }
+            <app-activity-form
+              [part]="step() === nameStep ? 'name' : 'who'"
+              [type]="type"
+              [choices]="choices"
+              [submitLabel]="
+                (step() === nameStep ? 'teaching.activities.create' : 'teaching.continue')
+                  | transloco
+              "
+              [saving]="sending.saving()"
+              [failure]="sending.failure()"
+              [blockedReason]="online() ? null : ('offline.action' | transloco)"
+              (input)="sending.edited()"
+              (abandon)="goTo(step() - 1)"
+              (save)="save($event)"
+            />
+          </div>
+        }
+      }
+    </div>
+  </div>
+</app-content-page>
+
+@if (leaving.asking()) {
+  <app-confirm-dialog
+    icon="sign-out"
+    [heading]="'forms.discardQuestion' | transloco"
+    [message]="'teaching.activities.leave' | transloco"
+    [confirmLabel]="'forms.discard' | transloco"
+    [cancelLabel]="'forms.keep' | transloco"
+    (dismiss)="leaving.answer(false)"
+    (accept)="leaving.answer(true)"
+  />
+}

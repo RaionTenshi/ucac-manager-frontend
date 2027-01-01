@@ -1,0 +1,108 @@
+<app-content-page
+  [title]="'teaching.types.title' | transloco"
+  [subtitle]="'teaching.types.question' | transloco"
+>
+  @if (canPlan()) {
+    <button actions appButton (click)="panel.open({ kind: 'new', type: null })">
+      <app-icon name="plus" size="small" />
+      {{ 'teaching.types.new' | transloco }}
+    </button>
+  }
+  @if (failure(); as failure) {
+    <app-error-state
+      [message]="failure.message ?? (failure.fallbackKey | transloco)"
+      [retryLabel]="'common.retry' | transloco"
+      (retry)="reload()"
+    />
+  } @else if (groups(); as groups) {
+    @for (group of groups; track group.key) {
+      <section class="mb-10">
+        <h2 class="mb-3 font-title text-2xl font-semibold">{{ group.key | transloco }}</h2>
+        <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          @for (type of group.types; track type.id) {
+            <li>
+              <app-type-card [type]="type">
+                @if (canPlan()) {
+                  <button
+                    appButton
+                    variant="outline"
+                    [attr.aria-label]="'common.editNamed' | transloco: { name: type.name }"
+                    (click)="panel.open({ kind: 'edit', type })"
+                  >
+                    <app-icon name="pencil-simple" size="small" />
+                    {{ 'common.edit' | transloco }}
+                  </button>
+                }
+                @if (canDelete() && !type.defence) {
+                  <button
+                    appButton
+                    variant="danger"
+                    [attr.aria-label]="'common.deleteNamed' | transloco: { name: type.name }"
+                    (click)="panel.open({ kind: 'delete', type })"
+                  >
+                    <app-icon name="trash" size="small" />
+                    {{ 'common.delete' | transloco }}
+                  </button>
+                }
+              </app-type-card>
+            </li>
+          }
+        </ul>
+      </section>
+    } @empty {
+      <app-empty-state icon="squares-four" [message]="'teaching.types.none' | transloco" />
+    }
+  } @else {
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <app-skeleton class="h-40" />
+      <app-skeleton class="h-40" />
+      <app-skeleton class="h-40" />
+    </div>
+  }
+</app-content-page>
+
+@if (panel.current(); as open) {
+  @if (open.kind === 'delete') {
+    <app-confirm-dialog
+      [heading]="'teaching.types.deleteQuestion' | transloco: { name: open.type.name }"
+      [message]="'teaching.types.deleteHelp' | transloco"
+      [confirmLabel]="'common.delete' | transloco"
+      [cancelLabel]="'common.cancel' | transloco"
+      [pending]="panel.saving()"
+      [blockedReason]="online() ? null : ('offline.action' | transloco)"
+      (dismiss)="panel.requestClose()"
+      (accept)="delete(open.type)"
+    >
+      @if (panel.failure(); as refusal) {
+        <app-rule-notice
+          [message]="refusal.message ?? (refusal.fallbackKey | transloco)"
+          [details]="refusal.details"
+        />
+      }
+    </app-confirm-dialog>
+  } @else {
+    <app-form-panel
+      [heading]="heading()"
+      [closeLabel]="'common.close' | transloco"
+      [question]="'forms.discardQuestion' | transloco"
+      [discardLabel]="'forms.discard' | transloco"
+      [keepLabel]="'forms.keep' | transloco"
+      [dirty]="panel.dirty()"
+      [asking]="panel.asking()"
+      (dismiss)="panel.requestClose()"
+      (discard)="panel.close()"
+      (keep)="panel.keepEditing()"
+    >
+      <app-type-form
+        [initial]="open.type"
+        [locked]="isLocked(open.type)"
+        [saving]="panel.saving()"
+        [failure]="panel.failure()"
+        [blockedReason]="online() ? null : ('offline.action' | transloco)"
+        (input)="panel.edited()"
+        (abandon)="panel.requestClose()"
+        (save)="save(open.type, $event)"
+      />
+    </app-form-panel>
+  }
+}

@@ -12,6 +12,7 @@ describe('lifeStoryOf', () => {
     yearId: 10,
     yearStart: '2024-10-01',
     yearEnd: '2025-06-30',
+    placementId: 3,
     className: 'X5',
     level: 5,
     hasSpecialties: true,

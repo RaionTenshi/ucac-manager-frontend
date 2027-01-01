@@ -46,6 +46,12 @@
         <h2 class="mb-4 font-title text-2xl font-semibold" id="story-title">
           {{ 'people.record.story' | transloco }}
         </h2>
+        @if (canOpenTimetable()) {
+          <a appTextLink class="mb-4" [routerLink]="['/timetable/students', person.id]">
+            <app-icon name="calendar-blank" size="small" />
+            {{ 'timetable.open' | transloco }}
+          </a>
+        }
         @if (storyFailure(); as failure) {
           <app-error-state
             [message]="failure.message ?? (failure.fallbackKey | transloco)"

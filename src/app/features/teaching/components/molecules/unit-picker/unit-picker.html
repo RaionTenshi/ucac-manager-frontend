@@ -1,0 +1,58 @@
+<fieldset>
+  <legend class="mb-1">{{ label() }}</legend>
+  @if (units()) {
+    <!-- Chercher n'est pas encore choisir : le formulaire ne doit pas se croire modifié. -->
+    <div (input)="$event.stopPropagation()">
+      <app-search-box
+        [label]="'teaching.units.search' | transloco"
+        [placeholder]="'teaching.units.search' | transloco"
+        [value]="query()"
+        (find)="query.set($event)"
+      />
+    </div>
+    <ul class="mt-2 flex max-h-96 flex-col gap-2 overflow-y-auto p-1">
+      @for (unit of shown(); track unit.id) {
+        <li>
+          <label
+            class="flex cursor-pointer items-start gap-3 rounded-control border bg-surface p-3 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary"
+            [class]="unit.id === value() ? 'border-primary' : 'border-outline'"
+          >
+            <input
+              type="radio"
+              class="mt-1 size-5 shrink-0 cursor-pointer accent-primary outline-none"
+              [name]="groupName"
+              [checked]="unit.id === value()"
+              (change)="value.set(unit.id)"
+              (blur)="touch.emit()"
+            />
+            <span class="min-w-0">
+              <span class="block font-semibold wrap-anywhere text-primary">
+                {{ unit.number }}
+                @if (unit.code) {
+                  · {{ unit.code }}
+                }
+              </span>
+              @if (unit.number === sameNumber()) {
+                <span class="block font-semibold">{{
+                  'teaching.programme.sameNumber' | transloco
+                }}</span>
+              }
+              @for (module of unit.modules; track module.id) {
+                <span class="block wrap-anywhere">{{ module | moduleTitle }}</span>
+              }
+              <span class="block text-content-muted">{{
+                unit.credits === null
+                  ? ('teaching.credits.toComplete' | transloco)
+                  : ('teaching.credits.count' | transloco: { count: unit.credits })
+              }}</span>
+            </span>
+          </label>
+        </li>
+      } @empty {
+        <li class="py-3 text-content-muted">{{ 'teaching.units.noMatch' | transloco }}</li>
+      }
+    </ul>
+  } @else {
+    <app-skeleton class="h-40" />
+  }
+</fieldset>

@@ -2,7 +2,64 @@
   [title]="'home.greeting' | transloco: { name: firstName() }"
   [subtitle]="'home.question' | transloco"
 >
-  @if (openYear(); as year) {
+  @if (own.failure(); as failure) {
+    <app-rule-notice class="mb-6" [message]="failure.message ?? (failure.fallbackKey | transloco)">
+      <button appButton variant="outline" (click)="own.reload()">
+        {{ 'common.retry' | transloco }}
+      </button>
+    </app-rule-notice>
+  }
+  @if (own.loading() && !nextUp()) {
+    <app-skeleton class="h-52" />
+  } @else if (nextUp(); as next) {
+    <app-next-up-panel
+      [caption]="(next.live ? 'home.now' : 'home.next') | transloco"
+      [live]="next.live"
+      [name]="next.session.activity.name"
+      [countdown]="next.countdown"
+      [when]="
+        'home.when'
+          | transloco
+            : {
+                day: next.session.day | localDate: 'full',
+                from: next.session.startTime,
+                to: next.session.endTime,
+              }
+      "
+      [details]="next.details"
+    >
+      <a appButtonLink variant="outline" [routerLink]="['/sessions', next.session.id]">{{
+        'timetable.openSession' | transloco
+      }}</a>
+    </app-next-up-panel>
+    @if (openYear(); as year) {
+      <p class="mt-3 flex items-center gap-2 text-content-muted">
+        <app-icon name="calendar-check" size="small" />
+        {{
+          'home.yearLine'
+            | transloco: { year: year.name, day: year.progress.day, total: year.progress.totalDays }
+        }}
+      </p>
+    }
+    <section class="mt-8" aria-labelledby="today-title">
+      <h2 class="mb-3 font-title text-2xl font-semibold" id="today-title">
+        {{ 'timetable.today' | transloco }}
+      </h2>
+      @if (todayBlocks().length > 0) {
+        <app-day-ribbon
+          [label]="'timetable.today' | transloco"
+          [blocks]="todayBlocks()"
+          [nowMinute]="own.nowMinute()"
+          [nowLabel]="own.nowTime()"
+          [freeText]="freeText"
+          (choose)="openSession($event)"
+        />
+      } @else {
+        <p class="text-content-muted">{{ 'timetable.emptyLane' | transloco }}</p>
+      }
+      <a appTextLink class="mt-3" routerLink="/timetable">{{ 'home.seeWeek' | transloco }}</a>
+    </section>
+  } @else if (openYear(); as year) {
     <app-period-panel
       [caption]="'home.openYear' | transloco"
       [name]="year.name"
@@ -63,6 +120,12 @@
         />
       }
       @for (child of children(); track child.personId) {
+        <app-shortcut-card
+          icon="calendar-blank"
+          [link]="'/timetable/students/' + child.personId"
+          [label]="child | fullName"
+          [description]="'home.childTimetable' | transloco"
+        />
         <app-shortcut-card
           icon="stairs"
           [link]="'/years/students/' + child.personId"

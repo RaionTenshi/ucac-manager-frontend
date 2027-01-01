@@ -1,5 +1,5 @@
 import { Component, computed, inject, input, numberAttribute, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { AcademicYear } from '@core/academic-years/models/academic-year';
 import { PERMISSIONS } from '@core/auth/models/permission';
@@ -14,6 +14,7 @@ import { Button } from '@shared/ui/atoms/button/button';
 import { Icon } from '@shared/ui/atoms/icon/icon';
 import { Skeleton } from '@shared/ui/atoms/skeleton/skeleton';
 import { StatusChip } from '@shared/ui/atoms/status-chip/status-chip';
+import { TextLink } from '@shared/ui/atoms/text-link/text-link';
 import { Breadcrumb } from '@shared/ui/molecules/breadcrumb/breadcrumb';
 import { EmptyState } from '@shared/ui/molecules/empty-state/empty-state';
 import { ErrorState } from '@shared/ui/molecules/error-state/error-state';
@@ -56,9 +57,11 @@ type PromotionPanel =
     LevelPath,
     NameForm,
     PlacementForm,
+    RouterLink,
     RuleNotice,
     Skeleton,
     StatusChip,
+    TextLink,
     TranslocoPipe,
   ],
   templateUrl: './promotion-detail.html',
@@ -87,6 +90,10 @@ export class PromotionDetail {
   );
   protected readonly canDelete = computed(() =>
     this.account.can(PERMISSIONS.deleteStructure, this.target()),
+  );
+
+  protected readonly canViewProgrammes = computed(() =>
+    this.account.can(PERMISSIONS.viewProgrammes, this.target()),
   );
 
   private readonly department = this.api.departmentResource(this.departmentId);
@@ -129,7 +136,7 @@ export class PromotionDetail {
     const history = years.flatMap((year) => {
       const placement = placements.find((one) => one.academicYearId === year.id);
       const schoolClass = allClasses.find((one) => one.id === placement?.classId) ?? null;
-      return placement ? [{ year, schoolClass }] : [];
+      return placement ? [{ year, schoolClass, placementId: placement.id }] : [];
     });
     const editable = !promotion.deleted && !department.deleted;
     return {

@@ -1,0 +1,53 @@
+@for (column of columns(); track column.id) {
+  <section
+    class="flex-col rounded-card bg-surface p-4 shadow-card"
+    [class]="column.id === shownId() ? 'flex' : 'hidden md:flex'"
+    [attr.aria-label]="column.title"
+  >
+    <div class="flex min-h-11 items-center justify-between gap-2">
+      <div class="min-w-0">
+        <h3 class="font-title text-lg font-semibold wrap-anywhere">{{ column.title }}</h3>
+        <p class="text-content-muted tabular-nums">{{ column.countText }}</p>
+      </div>
+      @if (editable() && column.id !== null) {
+        <button
+          appButton
+          variant="outline"
+          [attr.aria-label]="editLabel()(column.title)"
+          (click)="edit.emit(column.id)"
+        >
+          <app-icon name="pencil-simple" size="small" />
+        </button>
+      }
+    </div>
+    <ul class="mt-2 flex max-h-96 flex-col overflow-y-auto">
+      @for (item of column.items; track item.id) {
+        <li>
+          @if (editable()) {
+            <label class="flex min-h-11 cursor-pointer items-center gap-3 py-1">
+              <input
+                appCheckbox
+                type="checkbox"
+                [checked]="chosen().includes(item.id)"
+                (change)="pick.emit(item.id)"
+              />
+              <span class="min-w-0 wrap-anywhere">
+                {{ item.label }}
+                @if (item.moved) {
+                  <span class="flex items-center gap-1 text-info">
+                    <app-icon name="swap" size="small" />
+                    {{ movedLabel() }}
+                  </span>
+                }
+              </span>
+            </label>
+          } @else {
+            <p class="flex min-h-11 items-center py-1 wrap-anywhere">{{ item.label }}</p>
+          }
+        </li>
+      } @empty {
+        <li class="py-2 text-content-muted">{{ emptyText() }}</li>
+      }
+    </ul>
+  </section>
+}

@@ -27,6 +27,7 @@ export function toProgression(value: unknown): Progression {
     yearId: readNumber(year, 'id'),
     yearStart: readString(year, 'startDate'),
     yearEnd: readString(year, 'endDate'),
+    placementId: readNumber(place, 'placementId'),
     className: readString(place, 'className'),
     level: readNumber(place, 'level'),
     hasSpecialties: readBoolean(place, 'hasSpecialties'),

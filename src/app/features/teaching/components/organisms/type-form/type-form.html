@@ -1,0 +1,55 @@
+<form novalidate class="flex flex-col gap-4" (submit)="send($event)">
+  <app-form-field
+    required
+    [label]="'teaching.fields.typeName' | transloco"
+    [hint]="'teaching.hints.typeName' | transloco"
+    [error]="fields.name() | fieldError: nameRefusal()"
+  >
+    <input appTextInput autocomplete="off" [formField]="fields.name" />
+  </app-form-field>
+  <fieldset>
+    <legend class="font-semibold">{{ 'teaching.types.needs' | transloco }}</legend>
+    <p class="text-content-muted">
+      {{ (locked() ? 'teaching.types.locked' : 'teaching.types.lockWarning') | transloco }}
+    </p>
+    <app-form-field layout="inline" [label]="'teaching.types.need.module' | transloco">
+      <input appCheckbox type="checkbox" [formField]="fields.withModule" />
+    </app-form-field>
+    <app-form-field layout="inline" [label]="'teaching.types.need.groups' | transloco">
+      <input appCheckbox type="checkbox" [formField]="fields.inGroups" />
+    </app-form-field>
+    <app-form-field layout="inline" [label]="'teaching.types.need.company' | transloco">
+      <input appCheckbox type="checkbox" [formField]="fields.withCompany" />
+    </app-form-field>
+    <app-form-field layout="inline" [label]="'teaching.types.need.cost' | transloco">
+      <input appCheckbox type="checkbox" [formField]="fields.withCost" />
+    </app-form-field>
+    <app-form-field
+      layout="inline"
+      [label]="'teaching.types.need.budget' | transloco"
+      [hint]="'teaching.hints.budget' | transloco"
+    >
+      <input appCheckbox type="checkbox" [formField]="fields.grantedBudgetRequired" />
+    </app-form-field>
+  </fieldset>
+  <app-form-field [label]="'teaching.fields.presence' | transloco">
+    <select appSelectInput [formField]="fields.presenceMode">
+      @for (option of presenceModes; track option.mode) {
+        <option [value]="option.mode">{{ option.key | transloco }}</option>
+      }
+    </select>
+  </app-form-field>
+  @if (refusal(); as refusal) {
+    <app-rule-notice
+      [message]="refusal.message ?? (refusal.fallbackKey | transloco)"
+      [details]="refusal.details"
+    />
+  }
+  <app-form-footer
+    [submitLabel]="'common.save' | transloco"
+    [cancelLabel]="'common.cancel' | transloco"
+    [saving]="saving()"
+    [blockedReason]="blockedReason()"
+    (abandon)="abandon.emit()"
+  />
+</form>

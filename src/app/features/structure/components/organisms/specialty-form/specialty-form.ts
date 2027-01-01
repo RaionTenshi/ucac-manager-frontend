@@ -5,12 +5,12 @@ import { refusalFor } from '@core/forms/services/refusal-for';
 import { sendForm } from '@core/forms/services/send-form';
 import { requiredText } from '@core/forms/services/text-rules';
 import { ApiFailure } from '@core/http/models/api-failure';
+import { SpecialtyValues } from '@core/school-structure/models/specialty';
 import { FieldErrorPipe } from '@shared/pipes/field-error-pipe';
 import { TextInput } from '@shared/ui/atoms/text-input/text-input';
 import { FormField as LabelledField } from '@shared/ui/molecules/form-field/form-field';
 import { FormFooter } from '@shared/ui/molecules/form-footer/form-footer';
 import { RuleNotice } from '@shared/ui/molecules/rule-notice/rule-notice';
-import { SpecialtyValues } from '../../../models/specialty';
 
 const LONGEST_NAME = 70;
 const LONGEST_ACRONYM = 10;

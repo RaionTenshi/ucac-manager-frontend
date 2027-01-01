@@ -28,6 +28,7 @@ describe('YearResults', () => {
     student: { personId: student.id, firstName: student.name, lastName: null, matricule: null },
     year: { id: 12, startDate: '2026-09-01', endDate: '2027-08-31' },
     place: {
+      placementId: 3,
       className: 'X4',
       level: 4,
       hasSpecialties: true,
@@ -56,6 +57,7 @@ describe('YearResults', () => {
             results.map((result) => ({
               promotionId: 2,
               promotionName: 'X2028',
+              placementId: 3,
               className: 'X4',
               result,
               count: students.filter((one) => one.result === result).length,

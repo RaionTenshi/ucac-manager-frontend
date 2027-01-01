@@ -117,6 +117,14 @@ export class StudentProgress {
     () => this.isSelf() || this.account.has(PERMISSIONS.viewStudents),
   );
 
+  /** L'étudiant et ses parents lisent le programme sans droit particulier. */
+  protected readonly showsProgrammes = computed(
+    () =>
+      !this.isStaff() ||
+      this.isSelf() ||
+      this.account.can(PERMISSIONS.viewProgrammes, this.target()),
+  );
+
   /** Toutes les marches jusqu'à la dernière classe, pour ceux qui peuvent lire la structure. */
   private readonly classList = this.structure.classesResource(() =>
     this.account.has(PERMISSIONS.viewStructure) ? this.target().departmentId : undefined,

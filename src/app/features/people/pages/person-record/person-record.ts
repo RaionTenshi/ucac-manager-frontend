@@ -7,6 +7,7 @@ import { PersonAccount } from '@core/accounts/services/person-account';
 import { PERMISSIONS } from '@core/auth/models/permission';
 import { CurrentAccount } from '@core/auth/services/current-account';
 import { calendarDayOf } from '@core/calendar/services/calendar-day';
+import { schoolClockOf } from '@core/calendar/services/school-time';
 import { Confirmation } from '@core/feedback/services/confirmation';
 import { PanelState } from '@core/forms/services/panel-state';
 import { ApiFailure } from '@core/http/models/api-failure';
@@ -16,7 +17,6 @@ import { StudentPath } from '@core/progressions/services/student-path';
 import { NetworkStatus } from '@core/pwa/services/network-status';
 import { FullNamePipe } from '@shared/pipes/full-name-pipe';
 import { LocalDatePipe } from '@shared/pipes/local-date-pipe';
-import { LocalTimePipe } from '@shared/pipes/local-time-pipe';
 import { Button } from '@shared/ui/atoms/button/button';
 import { Icon } from '@shared/ui/atoms/icon/icon';
 import { Skeleton } from '@shared/ui/atoms/skeleton/skeleton';
@@ -132,7 +132,7 @@ const PANEL_KEYS: Readonly<Record<RecordPanel['kind'], string>> = {
     TranslocoPipe,
   ],
   // La page écrit aussi des dates et des noms dans des phrases : elle se sert des mêmes pipes.
-  providers: [FullNamePipe, LocalDatePipe, LocalTimePipe, StoryText],
+  providers: [FullNamePipe, LocalDatePipe, StoryText],
   templateUrl: './person-record.html',
 })
 export class PersonRecord {
@@ -147,7 +147,6 @@ export class PersonRecord {
   private readonly storyText = inject(StoryText);
   private readonly names = inject(FullNamePipe);
   private readonly dates = inject(LocalDatePipe);
-  private readonly times = inject(LocalTimePipe);
 
   readonly personId = input.required({ transform: numberAttribute });
 
@@ -213,6 +212,11 @@ export class PersonRecord {
   });
   /** Le parcours complet a sa page, dans le module « Années ». */
   protected readonly hasPath = computed(() => this.progressions().length > 0);
+  protected readonly canOpenTimetable = computed(
+    () =>
+      this.isStudent() &&
+      (this.isSelf() || this.account.can(PERMISSIONS.viewTimetables, this.target())),
+  );
   protected readonly contracts = computed(() => {
     const contracts = valueOf(this.contractList);
     return contracts && latestFirst(contracts);
@@ -334,10 +338,11 @@ export class PersonRecord {
         label: session.activityName,
         detail: this.text('people.termination.session', {
           day: this.dates.transform(session.day),
-          start: this.times.transform(session.start),
-          end: this.times.transform(session.end),
+          start: schoolClockOf(session.start).time,
+          end: schoolClockOf(session.end).time,
         }),
         ready: false,
+        link: { label: this.text('timetable.openSession'), path: ['/sessions', session.id] },
       })) ?? null,
   );
   protected readonly terminationFailure = computed(

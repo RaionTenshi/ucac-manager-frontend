@@ -1,0 +1,19 @@
+<p class="flex items-center gap-2 text-lg">
+  @if (live()) {
+    <span
+      class="size-2.5 animate-live rounded-full bg-current motion-reduce:animate-none"
+      aria-hidden="true"
+    ></span>
+  }
+  {{ caption() }}
+</p>
+<h2 class="font-title text-3xl font-bold wrap-anywhere lg:text-4xl" [id]="headingId">
+  {{ name() }}
+</h2>
+<p class="mt-4 font-title text-2xl font-semibold">{{ countdown() }}</p>
+<p class="tabular-nums">{{ when() }}</p>
+@for (detail of details(); track $index) {
+  <p class="wrap-anywhere">{{ detail }}</p>
+}
+<!-- Un bouton pour l'ouvrir. -->
+<div class="mt-5 empty:hidden"><ng-content /></div>

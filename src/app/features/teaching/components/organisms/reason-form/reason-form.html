@@ -1,0 +1,21 @@
+<form novalidate class="flex flex-col gap-4" (submit)="send($event)">
+  <p>{{ message() }}</p>
+  <app-form-field
+    required
+    [label]="'sessions.fields.reason' | transloco"
+    [hint]="'sessions.hints.reason' | transloco"
+    [error]="fields.reason() | fieldError"
+  >
+    <input appTextInput autocomplete="off" [formField]="fields.reason" />
+  </app-form-field>
+  @if (failure(); as refusal) {
+    <app-rule-notice [message]="refusal.message ?? (refusal.fallbackKey | transloco)" />
+  }
+  <app-form-footer
+    [submitLabel]="submitLabel()"
+    [cancelLabel]="'common.close' | transloco"
+    [saving]="saving()"
+    [blockedReason]="blockedReason()"
+    (abandon)="abandon.emit()"
+  />
+</form>

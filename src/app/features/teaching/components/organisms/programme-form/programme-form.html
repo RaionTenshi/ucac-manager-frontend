@@ -1,0 +1,85 @@
+<form novalidate class="flex flex-col gap-4" (submit)="send($event)">
+  @if (change() !== 'move') {
+    <app-form-field
+      required
+      [label]="'teaching.fields.unit' | transloco"
+      [hint]="
+        (change() === 'replace' ? 'teaching.hints.replace' : 'teaching.hints.add') | transloco
+      "
+      [error]="fields.unitId() | fieldError"
+    >
+      <app-unit-picker
+        [label]="'teaching.programme.chooseUnit' | transloco"
+        [units]="units()"
+        [sameNumber]="current()?.number ?? null"
+        [formField]="fields.unitId"
+      />
+    </app-form-field>
+  }
+  <div aria-live="polite">
+    @if (comparison(); as comparison) {
+      <app-change-comparison
+        [lists]="comparison.lists"
+        [beforeLabel]="'teaching.programme.before' | transloco: { name: comparison.current.number }"
+        [afterLabel]="'teaching.programme.after' | transloco: { name: comparison.next.number }"
+        [removedLabel]="'teaching.units.removed' | transloco"
+        [addedLabel]="'teaching.units.added' | transloco"
+      />
+    }
+  </div>
+  @if (change() !== 'replace') {
+    <app-form-field
+      required
+      [label]="'teaching.fields.semester' | transloco"
+      [error]="fields.semesterId() | fieldError"
+    >
+      <select appSelectInput [formField]="fields.semesterId">
+        <option value="">{{ 'teaching.choose' | transloco }}</option>
+        @for (semester of usualSemesters(); track semester.id) {
+          <option [value]="semester.id">{{ semester.name }}</option>
+        }
+        <optgroup [label]="'teaching.programme.otherSemesters' | transloco">
+          @for (semester of otherSemesters(); track semester.id) {
+            <option [value]="semester.id">{{ semester.name }}</option>
+          }
+        </optgroup>
+      </select>
+    </app-form-field>
+    @if (specialties().length > 0) {
+      <fieldset>
+        <legend class="font-semibold">{{ 'teaching.fields.followers' | transloco }}</legend>
+        <p class="text-content-muted">{{ 'teaching.hints.followers' | transloco }}</p>
+        @for (specialty of specialties(); track specialty.id) {
+          <app-form-field layout="inline" [label]="specialty.name">
+            <input
+              appCheckbox
+              type="checkbox"
+              [checked]="specialtyIds().includes(specialty.id)"
+              (change)="toggleSpecialty(specialty.id)"
+            />
+          </app-form-field>
+        }
+      </fieldset>
+    }
+  }
+  @if (failure(); as refusal) {
+    <app-rule-notice
+      [message]="refusal.message ?? (refusal.fallbackKey | transloco)"
+      [details]="refusal.details"
+    />
+  }
+  <app-form-footer
+    [submitLabel]="
+      (change() === 'add'
+        ? 'teaching.programme.add'
+        : change() === 'replace'
+          ? 'teaching.programme.replace'
+          : 'common.save'
+      ) | transloco
+    "
+    [cancelLabel]="'common.cancel' | transloco"
+    [saving]="saving()"
+    [blockedReason]="blockedReason()"
+    (abandon)="abandon.emit()"
+  />
+</form>

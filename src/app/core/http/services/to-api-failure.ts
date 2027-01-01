@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { ApiFailure, ApiFailureDetail, ApiFailureKey } from '../models/api-failure';
+import { ApiFailure, ApiFailureDetail, ApiFailureKey, TimeConflict } from '../models/api-failure';
 import { readItem, readList, readNumber, readOptional, readString } from './response-reader';
 
 /** Traduit n'importe quelle erreur d'un appel en `ApiFailure`. Le seul endroit de l'app qui le fait. */
@@ -39,10 +39,22 @@ function readErrorResponse(body: unknown): ApiFailure {
 
 function readDetail(value: unknown): ApiFailureDetail {
   const item = readItem(value);
+  const overlap = readOptional(item, 'overlap', (one, field) => readConflict(one[field]));
   return {
     field: readOptional(item, 'field', readString),
     line: readOptional(item, 'line', readNumber),
     code: readOptional(item, 'code', readString),
     message: readString(item, 'message'),
+    ...(overlap ? { overlap } : {}),
+  };
+}
+
+function readConflict(value: unknown): TimeConflict {
+  const item = readItem(value);
+  return {
+    otherActivity: readString(item, 'otherActivity'),
+    otherStart: readString(item, 'otherStart'),
+    otherEnd: readString(item, 'otherEnd'),
+    who: readString(item, 'who'),
   };
 }

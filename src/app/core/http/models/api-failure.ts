@@ -1,3 +1,12 @@
+/** Ce qui a déjà lieu à l'heure demandée. */
+export interface TimeConflict {
+  readonly otherActivity: string;
+  readonly otherStart: string;
+  readonly otherEnd: string;
+  /** L'intervenant ou la classe déjà pris. Jamais le nom d'un étudiant. */
+  readonly who: string;
+}
+
 /** Une précision dans un refus : le champ en faute, ou ce qui bloque l'action. */
 export interface ApiFailureDetail {
   readonly field: string | null;
@@ -6,6 +15,8 @@ export interface ApiFailureDetail {
   /** La raison en un mot, si le serveur la donne : « WRONG_LEVEL ». */
   readonly code?: string | null;
   readonly message: string;
+  /** Pour deux séances en même temps (PRG-10). */
+  readonly overlap?: TimeConflict;
 }
 
 /** Le texte de l'app à montrer quand le serveur n'en donne pas. */

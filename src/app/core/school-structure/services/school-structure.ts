@@ -8,20 +8,32 @@ import { Page } from '@core/http/models/page';
 import { valueOf } from '@core/http/services/resource-reading';
 import { readList } from '@core/http/services/response-reader';
 import {
+  toBuilding,
   toDepartment,
   toPlacement,
   toPromotion,
   toSchoolClass,
   toSite,
+  toSpecialty,
 } from '../mappers/school-structure-mappers';
+import { Building } from '../models/building';
 import { Department } from '../models/department';
 import { Placement } from '../models/placement';
 import { Promotion } from '../models/promotion';
 import { SchoolClass } from '../models/school-class';
 import { Site } from '../models/site';
+import { Specialty } from '../models/specialty';
 
 /** Bien plus que l'école n'en a. Une lecture dont la place reste vide ne part jamais. */
 const MOST_DEPARTMENTS = 20;
+
+/** Une liste lue département par département. */
+export interface WholeSchool<T> {
+  /** `null` tant que tout n'est pas lu. */
+  readonly items: Signal<readonly T[] | null>;
+  /** Les appels, pour montrer un échec et réessayer. */
+  readonly resources: readonly HttpResourceRef<unknown>[];
+}
 
 const toPlacements = (response: unknown) => readList(response, toPlacement);
 
@@ -51,6 +63,14 @@ export class SchoolStructure {
     });
   }
 
+  specialtiesResource(
+    needed: () => boolean = () => true,
+  ): HttpResourceRef<Page<Specialty> | undefined> {
+    return httpResource(() => (needed() ? this.list('specialties') : undefined), {
+      parse: toPage(toSpecialty),
+    });
+  }
+
   classesResource(
     departmentId: () => number | undefined,
   ): HttpResourceRef<Page<SchoolClass> | undefined> {
@@ -67,13 +87,23 @@ export class SchoolStructure {
     });
   }
 
+  buildingsResource(siteId: () => number | undefined): HttpResourceRef<Page<Building> | undefined> {
+    return httpResource(
+      () => {
+        const id = siteId();
+        return id === undefined ? undefined : this.list(`sites/${id}/buildings`);
+      },
+      { parse: toPage(toBuilding) },
+    );
+  }
+
   /** Les promotions de toute l'école. L'API les donne département par département. */
-  everyPromotion(needed: () => boolean): { readonly items: Signal<readonly Promotion[] | null> } {
+  everyPromotion(needed: () => boolean): WholeSchool<Promotion> {
     return this.everywhere(needed, (departmentId) => this.promotionsResource(departmentId));
   }
 
   /** Les classes de toute l'école. */
-  everyClass(needed: () => boolean): { readonly items: Signal<readonly SchoolClass[] | null> } {
+  everyClass(needed: () => boolean): WholeSchool<SchoolClass> {
     return this.everywhere(needed, (departmentId) => this.classesResource(departmentId));
   }
 
@@ -93,7 +123,7 @@ export class SchoolStructure {
   private everywhere<T>(
     needed: () => boolean,
     listOf: (departmentId: () => number | undefined) => HttpResourceRef<Page<T> | undefined>,
-  ): { readonly items: Signal<readonly T[] | null> } {
+  ): WholeSchool<T> {
     const departments = this.departmentsResource(needed);
     const lists = Array.from({ length: MOST_DEPARTMENTS }, (_one, place) =>
       listOf(() => valueOf(departments)?.items[place]?.id),
@@ -102,7 +132,7 @@ export class SchoolStructure {
       const read = valueOf(departments)?.items.map((_one, place) => valueOf(lists[place] ?? null));
       return read?.every((page) => page !== null) ? read.flatMap((page) => page.items) : null;
     });
-    return { items };
+    return { items, resources: [departments, ...lists] };
   }
 
   private departmentList(departmentId: number | undefined, list: 'classes' | 'promotions') {

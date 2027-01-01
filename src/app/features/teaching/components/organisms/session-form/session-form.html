@@ -1,0 +1,290 @@
+<form novalidate class="flex flex-col gap-4" (submit)="send($event)">
+  <app-form-field
+    required
+    [label]="'sessions.fields.day' | transloco"
+    [hint]="
+      choices().year()
+        ? ('sessions.hints.day'
+          | transloco
+            : {
+                start: choices().year()?.startDate | localDate,
+                end: choices().year()?.endDate | localDate,
+              })
+        : null
+    "
+    [error]="fields.day() | fieldError"
+  >
+    <input appTextInput type="date" [formField]="fields.day" />
+  </app-form-field>
+  <div class="grid grid-cols-2 gap-4">
+    <app-form-field
+      required
+      [label]="'sessions.fields.start' | transloco"
+      [error]="fields.startTime() | fieldError"
+    >
+      <input appTextInput type="time" [formField]="fields.startTime" />
+    </app-form-field>
+    <app-form-field
+      required
+      [label]="'sessions.fields.end' | transloco"
+      [error]="fields.endTime() | fieldError"
+    >
+      <input appTextInput type="time" [formField]="fields.endTime" />
+    </app-form-field>
+  </div>
+  <p class="text-content-muted">{{ 'sessions.hints.schoolTime' | transloco }}</p>
+
+  @if (comparison(); as lists) {
+    <app-change-comparison
+      [lists]="lists"
+      [beforeLabel]="'sessions.form.before' | transloco"
+      [afterLabel]="'sessions.form.after' | transloco"
+      [removedLabel]="'sessions.form.left' | transloco"
+      [addedLabel]="'sessions.form.chosen' | transloco"
+    />
+  }
+
+  @if (task() === 'plan') {
+    <app-form-field layout="inline" [label]="'sessions.fields.weekly' | transloco">
+      <input appCheckbox type="checkbox" [formField]="fields.weekly" />
+    </app-form-field>
+    @if (fields.weekly().value()) {
+      <app-form-field
+        required
+        [label]="'sessions.fields.until' | transloco"
+        [error]="fields.until() | fieldError"
+      >
+        <input appTextInput type="date" [formField]="fields.until" />
+      </app-form-field>
+      @if (days().length > 0 || removedCount() > 0) {
+        <section aria-labelledby="series-title">
+          <h3 class="font-semibold" id="series-title" aria-live="polite">
+            {{ 'sessions.form.dayCount' | transloco: { count: days().length } }}
+          </h3>
+          <ul class="mt-2 max-h-72 overflow-y-auto">
+            @for (day of days(); track day) {
+              <li class="flex items-center justify-between gap-3">
+                {{ day | localDate: 'full' }}
+                <button
+                  appButton
+                  type="button"
+                  variant="outline"
+                  [attr.aria-label]="
+                    'sessions.form.removeDay' | transloco: { day: day | localDate: 'full' }
+                  "
+                  (click)="removeDay(day)"
+                >
+                  <app-icon name="x" size="small" />
+                </button>
+              </li>
+            }
+          </ul>
+          @if (removedCount() > 0) {
+            <button appButton type="button" variant="outline" class="mt-2" (click)="restoreDays()">
+              {{ 'sessions.form.restoreDays' | transloco: { count: removedCount() } }}
+            </button>
+          }
+          @if (noDayLeft()) {
+            <p class="mt-2 text-danger" role="alert">{{ 'sessions.form.noDay' | transloco }}</p>
+          }
+        </section>
+      }
+    }
+  }
+
+  <app-form-field
+    [required]="mode() === 'TEACHER'"
+    [label]="'sessions.fields.hosts' | transloco"
+    [hint]="choices().canPickHosts() ? null : ('sessions.hints.hostRight' | transloco)"
+    [error]="fields.hostIds() | fieldError"
+  >
+    @if (choices().canPickHosts()) {
+      <app-search-select
+        [options]="choices().hostOptions()"
+        [placeholder]="'sessions.form.findHost' | transloco"
+        [listLabel]="'sessions.fields.hosts' | transloco"
+        [removeLabel]="'sessions.form.removeHost' | transloco"
+        [emptyLabel]="'sessions.form.noHost' | transloco"
+        [formField]="fields.hostIds"
+      />
+    } @else {
+      <ul>
+        @for (host of choices().hostOptions(); track host.id) {
+          <li class="font-semibold">{{ host.label }}</li>
+        }
+      </ul>
+    }
+  </app-form-field>
+
+  @if (mode() === 'SELF_SIGNED') {
+    <app-form-field
+      required
+      [label]="'sessions.fields.building' | transloco"
+      [hint]="
+        (choices().canReadBuildings() ? 'sessions.hints.building' : 'sessions.hints.buildingRight')
+          | transloco
+      "
+      [error]="fields.buildingId() | fieldError"
+    >
+      <select appSelectInput [formField]="fields.buildingId">
+        <option value="">{{ 'teaching.choose' | transloco }}</option>
+        @for (building of choices().buildings(); track building.id) {
+          <option [value]="building.id">{{ building.name }}</option>
+        }
+      </select>
+    </app-form-field>
+    @if (choices().buildings()?.length === 0) {
+      <p>
+        {{ 'sessions.form.noBuilding' | transloco }}
+        <a appTextLink [routerLink]="['/structure/sites', choices().siteId()]">{{
+          'sessions.form.addBuilding' | transloco
+        }}</a>
+      </p>
+    }
+  }
+
+  @if (mode() !== 'NONE') {
+    <fieldset>
+      <legend class="font-semibold">{{ 'sessions.fields.signatures' | transloco }}</legend>
+      @if (fields.signatures().value().length === 0) {
+        <p>{{ 'sessions.form.oneSignature' | transloco }}</p>
+        <button appButton type="button" variant="outline" class="mt-2" (click)="addSignature()">
+          {{ 'sessions.form.split' | transloco }}
+        </button>
+      } @else {
+        @for (signature of fields.signatures; track signature; let place = $index) {
+          <div class="mt-3 rounded-control border border-outline p-3">
+            <div class="flex items-center justify-between gap-3">
+              <p class="font-semibold">
+                {{ 'sessions.form.signatureNamed' | transloco: { number: place + 1 } }}
+              </p>
+              <button
+                appButton
+                type="button"
+                variant="outline"
+                [attr.aria-label]="
+                  'sessions.form.removeSignature' | transloco: { number: place + 1 }
+                "
+                (click)="removeSignature(place)"
+              >
+                <app-icon name="x" size="small" />
+              </button>
+            </div>
+            <div class="mt-2 grid gap-3" [class.grid-cols-3]="mode() === 'SELF_SIGNED'">
+              <app-form-field
+                required
+                [label]="'sessions.fields.hours' | transloco"
+                [error]="signature.hours() | fieldError"
+              >
+                <input
+                  appTextInput
+                  type="number"
+                  inputmode="decimal"
+                  step="any"
+                  [formField]="signature.hours"
+                />
+              </app-form-field>
+              @if (mode() === 'SELF_SIGNED') {
+                <app-form-field
+                  required
+                  [label]="'sessions.fields.start' | transloco"
+                  [error]="signature.from() | fieldError"
+                >
+                  <input appTextInput type="time" [formField]="signature.from" />
+                </app-form-field>
+                <app-form-field
+                  required
+                  [label]="'sessions.fields.end' | transloco"
+                  [error]="signature.to() | fieldError"
+                >
+                  <input appTextInput type="time" [formField]="signature.to" />
+                </app-form-field>
+              }
+            </div>
+          </div>
+        }
+        <p
+          class="mt-3 flex items-start gap-2 font-semibold"
+          aria-live="polite"
+          [class.text-danger]="hoursDiffer()"
+        >
+          <app-icon size="small" [name]="hoursDiffer() ? 'warning-circle' : 'check-circle'" />
+          {{
+            (hoursDiffer() ? 'sessions.form.hoursDiffer' : 'sessions.form.hoursMatch')
+              | transloco
+                : { signed: signedHours() | localNumber, duration: duration() | localNumber }
+          }}
+        </p>
+        <div class="mt-3 flex flex-wrap gap-2">
+          @if (canAddSignature()) {
+            <button appButton type="button" variant="outline" (click)="addSignature()">
+              <app-icon name="plus" size="small" />
+              {{ 'sessions.form.addSignature' | transloco }}
+            </button>
+          }
+          <button appButton type="button" variant="outline" (click)="useOneSignature()">
+            {{ 'sessions.form.useOne' | transloco }}
+          </button>
+        </div>
+      }
+    </fieldset>
+  }
+
+  <app-form-field
+    [label]="'sessions.fields.description' | transloco"
+    [hint]="'sessions.hints.description' | transloco"
+    [error]="fields.description() | fieldError"
+  >
+    <input appTextInput autocomplete="off" [formField]="fields.description" />
+  </app-form-field>
+
+  @if (task() === 'correct') {
+    <app-form-field
+      required
+      [label]="'sessions.fields.reason' | transloco"
+      [hint]="'sessions.hints.correction' | transloco"
+      [error]="fields.reason() | fieldError"
+    >
+      <input appTextInput autocomplete="off" [formField]="fields.reason" />
+    </app-form-field>
+  }
+
+  @if (failure(); as refusal) {
+    <app-rule-notice
+      [message]="
+        lost()
+          ? ('sessions.form.lost' | transloco)
+          : (refusal.message ?? (refusal.fallbackKey | transloco))
+      "
+    >
+      @if (refusedDays().length > 0) {
+        <ul class="mt-2 flex flex-col gap-2">
+          @for (one of refusedDays(); track one.day) {
+            <li>
+              <span class="font-semibold">{{ one.day | localDate: 'full' }}</span>
+              @for (reason of one.reasons; track $index) {
+                <span class="block">{{ reason }}</span>
+              }
+            </li>
+          }
+        </ul>
+        @if (canDropRefused()) {
+          <button appButton type="button" variant="outline" class="mt-3" (click)="dropRefused()">
+            {{ 'sessions.form.dropRefused' | transloco: { count: refusedDays().length } }}
+          </button>
+        }
+      }
+    </app-rule-notice>
+  }
+
+  <app-form-footer
+    [submitLabel]="
+      (task() === 'plan' ? 'sessions.form.plan' : 'common.save')
+        | transloco: { count: days().length }
+    "
+    [cancelLabel]="'common.cancel' | transloco"
+    [saving]="saving()"
+    [blockedReason]="lost() ? ('sessions.form.lostBlocked' | transloco) : blockedReason()"
+    (abandon)="abandon.emit()"
+  />
+</form>

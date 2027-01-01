@@ -70,7 +70,7 @@ export class Overview {
 
   private readonly classes = this.structure.classesResource(this.openDepartmentId);
   private readonly promotions = this.structure.promotionsResource(this.openDepartmentId);
-  private readonly buildings = this.siteApi.buildingsResource(this.openSiteId);
+  private readonly buildings = this.structure.buildingsResource(this.openSiteId);
   private readonly placements = this.structure.yearPlacementsResource(() => this.year()?.id);
 
   private readonly resources = [

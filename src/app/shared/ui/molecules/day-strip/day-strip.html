@@ -1,0 +1,25 @@
+@for (day of days(); track day.day) {
+  <button
+    type="button"
+    class="flex min-h-16 min-w-0 flex-1 cursor-pointer flex-col items-center gap-0.5 rounded-control border py-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+    [class]="
+      day.day === selected()
+        ? 'border-primary bg-primary text-on-primary'
+        : 'border-outline bg-surface text-content'
+    "
+    [attr.aria-pressed]="day.day === selected()"
+    [attr.aria-label]="day.description"
+    [attr.aria-current]="day.isToday ? 'date' : null"
+    (click)="choose.emit(day.day)"
+  >
+    <span>{{ day.weekday }}</span>
+    <span class="font-title text-lg font-bold tabular-nums" [class.underline]="day.isToday">{{
+      day.number
+    }}</span>
+    <span class="flex h-1.5 gap-0.5">
+      @for (dot of dotsOf(day); track dot) {
+        <span class="size-1.5 rounded-full bg-current"></span>
+      }
+    </span>
+  </button>
+}

@@ -1,0 +1,275 @@
+<app-content-page [title]="'timetable.title' | transloco" [subtitle]="studentName()">
+  @if (failure(); as failure) {
+    <app-error-state
+      [message]="failure.message ?? (failure.fallbackKey | transloco)"
+      [retryLabel]="'common.retry' | transloco"
+      (retry)="reload()"
+    />
+    @if (failure.code === 'TIMETABLE_TOO_LARGE') {
+      <p class="text-center">{{ 'timetable.tooLarge' | transloco }}</p>
+    }
+  }
+  @if (owners.nobody()) {
+    <app-empty-state icon="calendar-blank" [message]="'timetable.nobody' | transloco" />
+  } @else {
+    <div class="mb-4 flex flex-wrap items-end gap-4">
+      @if (owners.canBrowse() && personId() === undefined) {
+        <app-form-field class="w-full sm:w-72" [label]="'timetable.whose' | transloco">
+          <select appSelectInput (change)="chooseOwner($event)">
+            @if (owners.hasOwn()) {
+              <option value="me" [selected]="ownerValue() === 'me'">
+                {{ 'timetable.mine' | transloco }}
+              </option>
+            }
+            <option value="all" [selected]="ownerValue() === 'all'">
+              {{ 'timetable.everyone' | transloco }}
+            </option>
+            @if (owners.classes().length > 0) {
+              <optgroup [label]="'structure.classes' | transloco">
+                @for (one of owners.classes(); track one.placementId) {
+                  <option
+                    [value]="'class-' + one.placementId"
+                    [selected]="ownerValue() === 'class-' + one.placementId"
+                  >
+                    {{
+                      'teaching.activities.classNamed'
+                        | transloco: { class: one.className, promotion: one.promotionName }
+                    }}
+                  </option>
+                }
+              </optgroup>
+            }
+            @if (owners.departments().length > 0) {
+              <optgroup [label]="'timetable.departments' | transloco">
+                @for (one of owners.departments(); track one.id) {
+                  <option
+                    [value]="'department-' + one.id"
+                    [selected]="ownerValue() === 'department-' + one.id"
+                  >
+                    {{ one.name }}
+                  </option>
+                }
+              </optgroup>
+            }
+            @if (owners.sites().length > 0) {
+              <optgroup [label]="'timetable.sites' | transloco">
+                @for (one of owners.sites(); track one.id) {
+                  <option [value]="'site-' + one.id" [selected]="ownerValue() === 'site-' + one.id">
+                    {{ one.name }}
+                  </option>
+                }
+              </optgroup>
+            }
+          </select>
+        </app-form-field>
+      }
+      @if (childOptions().length > 1) {
+        <app-choice-switch
+          [label]="'timetable.child' | transloco"
+          [options]="childOptions()"
+          [value]="shownChild()"
+          (choose)="chooseChild($event)"
+        />
+      }
+      <app-choice-switch
+        [label]="'timetable.layout.label' | transloco"
+        [options]="layoutOptions()"
+        [value]="layout()"
+        (choose)="chooseLayout($event)"
+      />
+    </div>
+
+    <div class="mb-4 flex flex-wrap items-center gap-3">
+      <div class="flex w-full items-center justify-between gap-3 sm:w-auto">
+        <button
+          appButton
+          variant="outline"
+          [attr.aria-label]="'timetable.previousWeek' | transloco"
+          (click)="moveWeeks(-1)"
+        >
+          <app-icon name="caret-left" size="small" />
+        </button>
+        <h2
+          class="min-w-0 text-center font-title text-lg font-semibold sm:text-xl"
+          aria-live="polite"
+        >
+          {{
+            'timetable.week'
+              | transloco
+                : { start: week()[0] | localDate: 'medium', end: lastDay() | localDate: 'medium' }
+          }}
+        </h2>
+        <button
+          appButton
+          variant="outline"
+          [attr.aria-label]="'timetable.nextWeek' | transloco"
+          (click)="moveWeeks(1)"
+        >
+          <app-icon name="caret-right" size="small" />
+        </button>
+      </div>
+      @if (day() !== today()) {
+        <button appButton variant="outline" (click)="goTo(today())">
+          {{ 'timetable.today' | transloco }}
+        </button>
+      }
+      <div class="min-w-0 grow sm:ml-auto sm:max-w-48">
+        <input
+          appTextInput
+          type="date"
+          [attr.aria-label]="'timetable.goToDate' | transloco"
+          [value]="day()"
+          (change)="chooseDate($event)"
+        />
+      </div>
+    </div>
+    @if (!onSchoolTime) {
+      <p class="mb-4 flex items-center gap-2">
+        <app-icon class="text-primary" name="info" size="small" />
+        {{ 'sessions.schoolTime' | transloco }}
+      </p>
+    }
+
+    @if (overlapFailure(); as failure) {
+      <p class="mb-4 flex items-start gap-2 text-warning">
+        <app-icon name="warning-circle" size="small" />
+        {{ 'timetable.overlapsUnknown' | transloco }}
+      </p>
+    }
+    @if (overlaps().length > 0) {
+      <section
+        class="mb-6 rounded-card border border-outline bg-surface p-4"
+        aria-labelledby="overlap-title"
+      >
+        <h2
+          class="flex items-center gap-2 font-title text-lg font-semibold text-warning"
+          id="overlap-title"
+        >
+          <app-icon name="warning-circle" />
+          {{ 'timetable.overlaps' | transloco: { count: overlaps().length } }}
+        </h2>
+        <ul class="mt-2 flex max-h-60 flex-col gap-2 overflow-y-auto" tabindex="0">
+          @for (one of overlaps(); track one.key) {
+            <li>
+              <a appTextLink [routerLink]="['/sessions', one.sessionId]">{{ one.name }}</a>
+              <span class="block">{{ one.day | localDate: 'full' }}. {{ one.message }}</span>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    @if (sessions()) {
+      @if (layout() === 'lanes') {
+        <app-day-strip
+          class="mb-4"
+          [label]="'timetable.days' | transloco"
+          [days]="stripDays()"
+          [selected]="day()"
+          (choose)="goTo($event)"
+        />
+        <app-lane-view
+          [lanes]="lanes() ?? []"
+          [nowMinute]="day() === today() ? nowMinute() : null"
+          [emptyText]="'timetable.emptyLane' | transloco"
+          (choose)="open($event)"
+        />
+      } @else {
+        @if (layout() === 'calendar') {
+          <div class="lg:hidden" appSwipe (forward)="moveDays(1)" (back)="moveDays(-1)">
+            <app-day-strip
+              class="mb-4"
+              [label]="'timetable.days' | transloco"
+              [days]="stripDays()"
+              [selected]="day()"
+              (choose)="goTo($event)"
+            />
+            @if (dayBlocks().length > 0) {
+              <h3 class="mb-3 font-title text-lg font-semibold">{{ day() | localDate: 'full' }}</h3>
+              <app-day-ribbon
+                [label]="day() | localDate: 'full'"
+                [blocks]="dayBlocks()"
+                [nowMinute]="day() === today() ? nowMinute() : null"
+                [nowLabel]="nowTime()"
+                [freeText]="freeText()"
+                (choose)="open($event)"
+              />
+            } @else if (!isEmpty()) {
+              <app-empty-state
+                icon="calendar-blank"
+                [message]="'timetable.emptyDay' | transloco: { day: day() | localDate: 'full' }"
+              />
+            }
+          </div>
+          @if (!isEmpty()) {
+            <app-week-canvas
+              class="hidden lg:block"
+              [days]="canvasDays()"
+              [blocks]="blocks()"
+              [nowMinute]="nowMinute()"
+              (choose)="open($event)"
+            />
+          }
+        } @else {
+          @for (one of filledDays(); track one.day) {
+            <section class="mb-6" [attr.aria-label]="one.day | localDate: 'full'">
+              <h3 class="mb-2 font-title text-lg font-semibold">
+                {{ one.day | localDate: 'full' }}
+              </h3>
+              <ul class="grid gap-2 md:grid-cols-2 lg:grid-cols-3">
+                @for (block of one.blocks; track block.id) {
+                  <li>
+                    <app-time-block class="h-full" [block]="block" (choose)="open(block.id)" />
+                  </li>
+                }
+              </ul>
+            </section>
+          }
+        }
+        @if (isEmpty()) {
+          <app-empty-state icon="calendar-blank" [message]="'timetable.emptyWeek' | transloco">
+            @if (nextSession(); as next) {
+              <p>
+                {{
+                  'timetable.next'
+                    | transloco
+                      : {
+                          activity: next.activity.name,
+                          day: next.day | localDate: 'full',
+                          time: next.startTime,
+                        }
+                }}
+              </p>
+              <button appButton (click)="goTo(next.day)">
+                {{ 'timetable.seeNext' | transloco }}
+              </button>
+            }
+            @if (ownerValue() === 'me' && owners.canBrowse()) {
+              <button appButton variant="outline" (click)="showEveryone()">
+                {{ 'timetable.seeEveryone' | transloco }}
+              </button>
+            }
+          </app-empty-state>
+        }
+      }
+    } @else if (!failure()) {
+      <div class="flex flex-col gap-3 lg:hidden">
+        <app-skeleton class="h-16" />
+        <app-skeleton class="h-32" />
+        <app-skeleton class="h-20" />
+        <app-skeleton class="h-48" />
+      </div>
+      <app-skeleton class="hidden h-96 lg:block" />
+    }
+  }
+</app-content-page>
+
+@if (opened(); as one) {
+  <app-detail-sheet
+    [heading]="one.session.activity.name"
+    [closeLabel]="'common.close' | transloco"
+    (dismiss)="closeDetail()"
+  >
+    <app-session-facts [session]="one.session" [block]="one.block" />
+  </app-detail-sheet>
+}

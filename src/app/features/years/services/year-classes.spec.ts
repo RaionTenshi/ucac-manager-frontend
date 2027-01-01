@@ -9,7 +9,7 @@ const schoolClass = (id: number, level: number): SchoolClass => ({
   hasSpecialties: false,
   deleted: false,
 });
-const promotion = (id: number) => ({ id, name: `P${id}`, deleted: false });
+const promotion = (id: number) => ({ id, departmentId: 1, name: `P${id}`, deleted: false });
 const placement = (promotionId: number, classId: number) => ({
   id: promotionId,
   academicYearId: 1,

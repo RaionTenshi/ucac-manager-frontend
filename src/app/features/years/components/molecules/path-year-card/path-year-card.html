@@ -52,3 +52,14 @@
     }
   </ul>
 }
+@if (showsProgramme()) {
+  <a
+    appTextLink
+    class="mt-2"
+    [routerLink]="['/programme', line().placementId]"
+    [queryParams]="{ student: line().personId }"
+  >
+    <app-icon name="books" size="small" />
+    {{ 'teaching.programme.open' | transloco }}
+  </a>
+}

@@ -2,7 +2,16 @@ import { inject, Pipe, PipeTransform } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { localeOf } from '@shared/models/language';
 
-export type DateStyle = 'long' | 'medium' | 'short';
+/**
+ * `full` écrit aussi le jour de la semaine : « mardi 12 janvier 2027 ». `weekday` n'écrit que lui, en
+ * court : « mar. ». `dayNumber` n'écrit que le numéro : « 12 ».
+ */
+export type DateStyle = 'full' | 'long' | 'medium' | 'short' | 'weekday' | 'dayNumber';
+
+const PART_STYLES: Readonly<Partial<Record<DateStyle, Intl.DateTimeFormatOptions>>> = {
+  weekday: { weekday: 'short' },
+  dayNumber: { day: 'numeric' },
+};
 
 const CALENDAR_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -29,7 +38,12 @@ export class LocalDatePipe implements PipeTransform {
     let formatter = this.formatters.get(key);
     if (!formatter) {
       // Un jour n'a pas d'heure. Sans UTC, il reculerait d'un jour à l'ouest de Greenwich.
-      formatter = new Intl.DateTimeFormat(locale, { dateStyle: style, timeZone: 'UTC' });
+      formatter = new Intl.DateTimeFormat(locale, {
+        ...(style === 'weekday' || style === 'dayNumber'
+          ? PART_STYLES[style]
+          : { dateStyle: style }),
+        timeZone: 'UTC',
+      });
       this.formatters.set(key, formatter);
     }
     return formatter;

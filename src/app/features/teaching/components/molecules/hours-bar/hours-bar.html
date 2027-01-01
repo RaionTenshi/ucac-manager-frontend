@@ -1,0 +1,32 @@
+@if (line().hours; as hours) {
+  <app-bullet-bar
+    [label]="'teaching.hours.students' | transloco"
+    [done]="hours.doneForStudents"
+    [planned]="hours.planned"
+    [target]="hours.announced"
+  />
+  <p class="mt-1 tabular-nums">
+    {{
+      'teaching.hours.summary'
+        | transloco
+          : { done: hours.doneForStudents | localNumber, planned: hours.planned | localNumber }
+    }}
+  </p>
+  <p class="tabular-nums" [class.font-semibold]="!!line().missing">
+    @if (hours.announced === null) {
+      <span class="text-content-muted">{{ 'teaching.hours.noTotal' | transloco }}</span>
+    } @else if (line().missing) {
+      {{
+        'teaching.hours.missing'
+          | transloco
+            : { missing: line().missing | localNumber, total: hours.announced | localNumber }
+      }}
+    } @else {
+      <span class="text-success">{{
+        'teaching.hours.complete' | transloco: { total: hours.announced | localNumber }
+      }}</span>
+    }
+  </p>
+} @else {
+  <p class="text-content-muted">{{ 'teaching.hours.unknown' | transloco }}</p>
+}

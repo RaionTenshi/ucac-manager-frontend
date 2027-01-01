@@ -1,0 +1,61 @@
+<div class="flex">
+  <div class="w-12 shrink-0 pt-10" aria-hidden="true">
+    <div class="relative" [style.height.rem]="height()">
+      @for (hour of marks(); track hour) {
+        <span
+          class="absolute right-2 -translate-y-1/2 text-content-muted tabular-nums"
+          [style.top.%]="($index / marks().length) * 100"
+          >{{ hour }} h</span
+        >
+      }
+    </div>
+  </div>
+  @for (column of columns(); track column.day) {
+    <section
+      class="flex-1 border-l border-outline"
+      [style.min-width.rem]="column.minWidth"
+      [attr.aria-label]="column.label"
+    >
+      <h3
+        class="h-10 px-2 font-title font-semibold"
+        [class.text-primary]="column.isToday"
+        [class.underline]="column.isToday"
+        [attr.aria-current]="column.isToday ? 'date' : null"
+      >
+        {{ column.label }}
+      </h3>
+      <div class="relative" [style.height.rem]="height()">
+        @for (hour of marks(); track hour) {
+          <span
+            class="absolute inset-x-0 border-t border-track"
+            aria-hidden="true"
+            [style.top.%]="($index / marks().length) * 100"
+          ></span>
+        }
+        @if (column.isToday && nowTop() !== null) {
+          <span
+            class="pointer-events-none absolute inset-x-0 border-t-2 border-tertiary"
+            aria-hidden="true"
+            [style.top.%]="nowTop()"
+          ></span>
+        }
+        @for (one of column.placed; track one.block.id) {
+          <div
+            class="absolute p-0.5"
+            [style.top.%]="one.top"
+            [style.height.%]="one.height"
+            [style.left.%]="one.left"
+            [style.width.%]="one.width"
+          >
+            <app-time-block
+              compact
+              class="h-full"
+              [block]="one.block"
+              (choose)="choose.emit(one.block.id)"
+            />
+          </div>
+        }
+      </div>
+    </section>
+  }
+</div>

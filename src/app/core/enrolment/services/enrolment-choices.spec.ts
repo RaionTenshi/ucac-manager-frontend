@@ -25,7 +25,12 @@ describe('enrolment choices', () => {
       hasSpecialties: false,
       deleted: false,
     }));
-    const promotions = [7, 8, 9].map((id) => ({ id, name: `P${id}`, deleted: false }));
+    const promotions = [7, 8, 9].map((id) => ({
+      id,
+      departmentId: 1,
+      name: `P${id}`,
+      deleted: false,
+    }));
     const placements = [
       { id: 1, academicYearId: 12, classId: 2, promotionId: 7 },
       { id: 2, academicYearId: 12, classId: 1, promotionId: 9 },

@@ -1,0 +1,336 @@
+<app-content-page
+  [title]="'teaching.catalogue.title' | transloco"
+  [subtitle]="'teaching.catalogue.question' | transloco"
+>
+  @if (canCreate()) {
+    <ng-container ngProjectAs="[actions]">
+      <button appButton (click)="panel.open({ kind: 'newUnit' })">
+        <app-icon name="plus" size="small" />
+        {{ 'teaching.units.new' | transloco }}
+      </button>
+      <button appButton variant="outline" (click)="panel.open({ kind: 'newModule' })">
+        <app-icon name="plus" size="small" />
+        {{ 'teaching.modules.new' | transloco }}
+      </button>
+    </ng-container>
+  }
+
+  @if (failure(); as failure) {
+    <app-error-state
+      [message]="failure.message ?? (failure.fallbackKey | transloco)"
+      [retryLabel]="'common.retry' | transloco"
+      (retry)="reload()"
+    />
+  } @else {
+    @if (segments(); as segments) {
+      <section class="mb-8" aria-labelledby="credits-title">
+        <h2 class="mb-3 font-title text-xl font-semibold" id="credits-title">
+          {{ 'teaching.modules.credits' | transloco }}
+        </h2>
+        <app-segmented-bar
+          [label]="'teaching.modules.credits' | transloco"
+          [segments]="segments"
+          [selected]="address().missing ? 'missing' : null"
+          (choose)="chooseCredits($event)"
+        />
+        @if (address().missing) {
+          <p class="mt-4 max-w-prose">{{ 'teaching.modules.missingHelp' | transloco }}</p>
+        }
+      </section>
+    } @else {
+      <app-skeleton class="mb-8 h-28" />
+    }
+
+    @if (renewed(); as number) {
+      <div
+        class="mb-6 flex items-start gap-3 rounded-card bg-surface p-5 shadow-card"
+        role="status"
+      >
+        <app-icon class="text-info" name="info" />
+        <div>
+          <p>{{ 'teaching.units.renewed' | transloco: { name: number } }}</p>
+          @if (canViewProgrammes()) {
+            <a appTextLink routerLink="/programme">{{
+              'teaching.units.openProgrammes' | transloco
+            }}</a>
+          }
+        </div>
+      </div>
+    }
+
+    <app-choice-switch
+      class="mb-4 block"
+      [label]="'teaching.catalogue.views' | transloco"
+      [options]="viewOptions()"
+      [value]="address().view"
+      (choose)="changeView($event)"
+    />
+    <app-search-box
+      [label]="
+        (address().view === 'units' ? 'teaching.units.search' : 'teaching.modules.search')
+          | transloco
+      "
+      [placeholder]="
+        (address().view === 'units' ? 'teaching.units.search' : 'teaching.modules.search')
+          | transloco
+      "
+      [value]="address().query"
+      (find)="find($event)"
+    />
+
+    @if (address().view === 'units') {
+      @if (units(); as page) {
+        <h2 class="mt-6 mb-3 font-title text-2xl font-semibold" aria-live="polite">
+          {{ 'teaching.units.count' | transloco: { count: page.total } }}
+        </h2>
+        <ul class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          @for (unit of page.items; track unit.id) {
+            <li>
+              <app-unit-card [unit]="unit">
+                @if (canCreate()) {
+                  <button
+                    appButton
+                    variant="outline"
+                    [attr.aria-label]="
+                      'teaching.units.versionNamed' | transloco: { name: unit.number }
+                    "
+                    (click)="panel.open({ kind: 'version', unit })"
+                  >
+                    <app-icon name="books" size="small" />
+                    {{ 'teaching.units.changeModules' | transloco }}
+                  </button>
+                }
+                @if (canUpdate()) {
+                  <button
+                    appButton
+                    variant="outline"
+                    [attr.aria-label]="'common.editNamed' | transloco: { name: unit.number }"
+                    (click)="panel.open({ kind: 'editUnit', unit })"
+                  >
+                    <app-icon name="pencil-simple" size="small" />
+                    {{ 'common.edit' | transloco }}
+                  </button>
+                }
+                @if (canDelete()) {
+                  <button
+                    appButton
+                    variant="danger"
+                    [attr.aria-label]="'common.deleteNamed' | transloco: { name: unit.number }"
+                    (click)="panel.open({ kind: 'deleteUnit', unit })"
+                  >
+                    <app-icon name="trash" size="small" />
+                    {{ 'common.delete' | transloco }}
+                  </button>
+                }
+              </app-unit-card>
+            </li>
+          }
+        </ul>
+      } @else {
+        <div class="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <app-skeleton class="h-48" />
+          <app-skeleton class="h-48" />
+          <app-skeleton class="h-48" />
+        </div>
+      }
+    } @else if (modules(); as page) {
+      <h2 class="mt-6 mb-3 font-title text-2xl font-semibold" aria-live="polite">
+        {{ 'teaching.modules.count' | transloco: { count: page.total } }}
+      </h2>
+      <ul class="flex flex-col gap-3">
+        @for (module of page.items; track module.id) {
+          <li
+            class="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-card bg-surface p-4 shadow-card"
+          >
+            <div class="min-w-0 grow basis-60">
+              <h3 class="text-lg font-semibold wrap-anywhere">{{ module | moduleTitle }}</h3>
+              @if (module.titleEn && module.titleEn !== module.title) {
+                <p class="wrap-anywhere text-content-muted">
+                  {{ (module | moduleTitle) === module.title ? module.titleEn : module.title }}
+                </p>
+              }
+            </div>
+            @if (module.credits === null) {
+              <p class="flex items-center gap-1 font-semibold text-warning">
+                <app-icon name="warning-circle" size="small" />
+                {{ 'teaching.credits.toComplete' | transloco }}
+              </p>
+            } @else {
+              <p class="font-title text-xl font-bold text-primary">
+                {{ 'teaching.credits.count' | transloco: { count: module.credits } }}
+              </p>
+            }
+            <div class="flex flex-wrap gap-2 empty:hidden">
+              @if (canUpdate()) {
+                <button
+                  appButton
+                  variant="outline"
+                  [attr.aria-label]="'common.editNamed' | transloco: { name: module | moduleTitle }"
+                  (click)="panel.open({ kind: 'editModule', module })"
+                >
+                  <app-icon name="pencil-simple" size="small" />
+                  {{ 'common.edit' | transloco }}
+                </button>
+              }
+              @if (canDelete()) {
+                <button
+                  appButton
+                  variant="danger"
+                  [attr.aria-label]="
+                    'common.deleteNamed' | transloco: { name: module | moduleTitle }
+                  "
+                  (click)="panel.open({ kind: 'deleteModule', module })"
+                >
+                  <app-icon name="trash" size="small" />
+                  {{ 'common.delete' | transloco }}
+                </button>
+              }
+            </div>
+          </li>
+        }
+      </ul>
+    } @else {
+      <div class="mt-6 flex flex-col gap-3">
+        <app-skeleton class="h-20" />
+        <app-skeleton class="h-20" />
+        <app-skeleton class="h-20" />
+      </div>
+    }
+
+    @if ((units() ?? modules())?.items?.length === 0) {
+      <app-empty-state
+        icon="books"
+        [message]="
+          (address().missing && !address().query
+            ? 'teaching.modules.allComplete'
+            : filtered()
+              ? 'teaching.catalogue.noMatch'
+              : 'teaching.catalogue.empty'
+          ) | transloco
+        "
+      >
+        @if (filtered()) {
+          <button appButton variant="outline" (click)="clear()">
+            {{ 'teaching.catalogue.clear' | transloco }}
+          </button>
+        }
+      </app-empty-state>
+    }
+    <app-pagination
+      class="mt-6"
+      [label]="'common.pages.label' | transloco"
+      [previousLabel]="'common.pages.previous' | transloco"
+      [nextLabel]="'common.pages.next' | transloco"
+      [positionText]="
+        'common.pages.position' | transloco: { page: address().page + 1, count: pageCount() }
+      "
+      [page]="address().page"
+      [pageCount]="pageCount()"
+      (move)="movePage($event)"
+    />
+  }
+</app-content-page>
+
+@if (panel.current(); as open) {
+  @if (open.kind === 'deleteUnit' || open.kind === 'deleteModule') {
+    <app-confirm-dialog
+      [heading]="heading()"
+      [message]="'teaching.catalogue.deleteHelp' | transloco"
+      [confirmLabel]="'common.delete' | transloco"
+      [cancelLabel]="'common.cancel' | transloco"
+      [pending]="panel.saving()"
+      [blockedReason]="online() ? null : ('offline.action' | transloco)"
+      (dismiss)="panel.requestClose()"
+      (accept)="deleteOpened()"
+    >
+      @if (panel.failure(); as refusal) {
+        <app-rule-notice
+          [message]="refusal.message ?? (refusal.fallbackKey | transloco)"
+          [details]="refusal.details"
+        />
+      }
+    </app-confirm-dialog>
+  } @else {
+    <app-form-panel
+      [heading]="heading()"
+      [closeLabel]="'common.close' | transloco"
+      [question]="'forms.discardQuestion' | transloco"
+      [discardLabel]="'forms.discard' | transloco"
+      [keepLabel]="'forms.keep' | transloco"
+      [dirty]="panel.dirty()"
+      [asking]="panel.asking()"
+      (dismiss)="panel.requestClose()"
+      (discard)="panel.close()"
+      (keep)="panel.keepEditing()"
+    >
+      @if (optionsFailure(); as failure) {
+        <app-error-state
+          [message]="failure.message ?? (failure.fallbackKey | transloco)"
+          [retryLabel]="'common.retry' | transloco"
+          (retry)="reloadOptions()"
+        />
+      }
+      @switch (open.kind) {
+        @case ('newUnit') {
+          <app-unit-form
+            [modules]="moduleOptions()"
+            [saving]="panel.saving()"
+            [failure]="panel.failure()"
+            [blockedReason]="online() ? null : ('offline.action' | transloco)"
+            (input)="panel.edited()"
+            (abandon)="panel.requestClose()"
+            (save)="createUnit($event)"
+          />
+        }
+        @case ('editUnit') {
+          <app-unit-form
+            [initial]="open.unit"
+            [saving]="panel.saving()"
+            [failure]="panel.failure()"
+            [blockedReason]="online() ? null : ('offline.action' | transloco)"
+            (input)="panel.edited()"
+            (abandon)="panel.requestClose()"
+            (save)="correctUnit(open.unit, $event)"
+          />
+        }
+        @case ('version') {
+          <app-version-form
+            [unit]="open.unit"
+            [modules]="moduleOptions()"
+            [saving]="panel.saving()"
+            [failure]="panel.failure()"
+            [blockedReason]="online() ? null : ('offline.action' | transloco)"
+            (input)="panel.edited()"
+            (abandon)="panel.requestClose()"
+            (save)="createVersion(open.unit, $event)"
+          />
+        }
+        @case ('newModule') {
+          <app-module-form
+            [submitLabel]="'common.save' | transloco"
+            [saving]="panel.saving()"
+            [failure]="panel.failure()"
+            [blockedReason]="online() ? null : ('offline.action' | transloco)"
+            (input)="panel.edited()"
+            (abandon)="panel.requestClose()"
+            (save)="createModule($event)"
+          />
+        }
+        @case ('editModule') {
+          <app-module-form
+            [initial]="open.module"
+            [submitLabel]="
+              (address().missing ? 'teaching.modules.saveAndNext' : 'common.save') | transloco
+            "
+            [saving]="panel.saving()"
+            [failure]="panel.failure()"
+            [blockedReason]="online() ? null : ('offline.action' | transloco)"
+            (input)="panel.edited()"
+            (abandon)="panel.requestClose()"
+            (save)="updateModule(open.module, $event)"
+          />
+        }
+      }
+    </app-form-panel>
+  }
+}

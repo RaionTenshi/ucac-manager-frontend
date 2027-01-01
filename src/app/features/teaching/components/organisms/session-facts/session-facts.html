@@ -1,0 +1,46 @@
+<app-status-chip class="-ml-2" [tone]="block().phaseTone" [icon]="block().phaseIcon">{{
+  block().phaseText
+}}</app-status-chip>
+@if (block().note; as note) {
+  <p class="mt-2 wrap-anywhere">{{ note }}</p>
+}
+<p class="mt-4 font-title text-lg font-semibold">{{ session().day | localDate: 'full' }}</p>
+<p class="font-title text-3xl font-bold">{{ block().times }}</p>
+<dl class="mt-6 grid gap-4">
+  <div>
+    <dt class="text-content-muted">{{ 'teaching.fields.type' | transloco }}</dt>
+    <dd class="font-semibold wrap-anywhere">{{ session().activity.typeName }}</dd>
+  </div>
+  @if (session().activity.module; as module) {
+    <div>
+      <dt class="text-content-muted">{{ 'teaching.fields.module' | transloco }}</dt>
+      <dd class="font-semibold wrap-anywhere">{{ module | moduleTitle }}</dd>
+    </div>
+  }
+  <div>
+    <dt class="text-content-muted">{{ 'sessions.fields.hosts' | transloco }}</dt>
+    <dd class="font-semibold wrap-anywhere">{{ hosts() || ('sessions.noHost' | transloco) }}</dd>
+  </div>
+  <div>
+    <dt class="text-content-muted">{{ 'teaching.fields.classes' | transloco }}</dt>
+    <dd class="font-semibold wrap-anywhere">{{ block().audience }}</dd>
+  </div>
+  <div>
+    <dt class="text-content-muted">{{ 'teaching.fields.site' | transloco }}</dt>
+    <dd class="font-semibold wrap-anywhere">
+      {{ session().activity.siteName }}
+      @if (session().building; as building) {
+        <span class="block">{{ building.name }}</span>
+      }
+    </dd>
+  </div>
+  @if (session().description; as description) {
+    <div>
+      <dt class="text-content-muted">{{ 'sessions.fields.description' | transloco }}</dt>
+      <dd class="wrap-anywhere">{{ description }}</dd>
+    </div>
+  }
+</dl>
+<a appButtonLink class="mt-6 w-full" [routerLink]="['/sessions', session().id]">{{
+  'timetable.openSession' | transloco
+}}</a>

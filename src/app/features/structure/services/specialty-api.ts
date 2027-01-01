@@ -1,23 +1,15 @@
-import { HttpClient, httpResource, HttpResourceRef } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import { API_BASE_URL } from '@core/config/api-base-url';
-import { PAGE_SIZE, toPage } from '@core/http/mappers/page-mapper';
-import { Page } from '@core/http/models/page';
-import { toSpecialty } from '../mappers/structure-mappers';
-import { Specialty, SpecialtyValues } from '../models/specialty';
+import { toSpecialty } from '@core/school-structure/mappers/school-structure-mappers';
+import { Specialty, SpecialtyValues } from '@core/school-structure/models/specialty';
 
+/** Modifie les spécialités. `SchoolStructure` les lit. */
 @Service()
 export class SpecialtyApi {
   private readonly http = inject(HttpClient);
   private readonly url = `${inject(API_BASE_URL)}/specialties`;
-
-  /** À appeler en créant la page. */
-  specialtiesResource(): HttpResourceRef<Page<Specialty> | undefined> {
-    return httpResource(() => ({ url: this.url, params: { size: PAGE_SIZE } }), {
-      parse: toPage(toSpecialty),
-    });
-  }
 
   create(values: SpecialtyValues): Observable<Specialty> {
     return this.http.post(this.url, values).pipe(map(toSpecialty));

@@ -1,0 +1,10 @@
+<h3 class="font-title text-xl font-bold wrap-anywhere text-primary">{{ type().name }}</h3>
+<ul class="mt-3 flex grow flex-col gap-1.5">
+  @for (need of needs(); track need.key) {
+    <li class="flex items-start gap-2">
+      <app-icon class="text-primary" size="small" [name]="need.icon" />
+      {{ need.key | transloco }}
+    </li>
+  }
+</ul>
+<div class="mt-4 flex flex-wrap gap-2 empty:hidden"><ng-content /></div>

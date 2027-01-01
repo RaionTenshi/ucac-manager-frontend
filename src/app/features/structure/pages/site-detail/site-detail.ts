@@ -8,6 +8,7 @@ import { Confirmation } from '@core/feedback/services/confirmation';
 import { PanelState } from '@core/forms/services/panel-state';
 import { ApiFailure } from '@core/http/models/api-failure';
 import { firstFailureOf, reloadAll, valueOf } from '@core/http/services/resource-reading';
+import { SchoolStructure } from '@core/school-structure/services/school-structure';
 import { NetworkStatus } from '@core/pwa/services/network-status';
 import { Coordinates } from '@shared/models/coordinates';
 import { Button } from '@shared/ui/atoms/button/button';
@@ -24,7 +25,7 @@ import { ContentPage } from '@shared/ui/templates/content-page/content-page';
 import { BuildingCard } from '../../components/molecules/building-card/building-card';
 import { BuildingForm } from '../../components/organisms/building-form/building-form';
 import { SiteForm } from '../../components/organisms/site-form/site-form';
-import { Building, BuildingValues } from '../../models/building';
+import { Building, BuildingValues } from '@core/school-structure/models/building';
 import { Site, SiteValues } from '@core/school-structure/models/site';
 import { SiteApi } from '../../services/site-api';
 
@@ -65,7 +66,7 @@ export class SiteDetail {
   readonly siteId = input.required({ transform: numberAttribute });
 
   private readonly site = this.api.siteResource(this.siteId);
-  private readonly buildings = this.api.buildingsResource(this.siteId);
+  private readonly buildings = inject(SchoolStructure).buildingsResource(this.siteId);
   private readonly resources = [this.site, this.buildings];
 
   protected readonly failure = computed(() => firstFailureOf(this.resources));

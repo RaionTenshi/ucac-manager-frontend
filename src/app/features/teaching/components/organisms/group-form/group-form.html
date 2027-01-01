@@ -1,0 +1,45 @@
+<form novalidate class="flex flex-col gap-5" (submit)="send($event)">
+  <app-form-field
+    required
+    [label]="'groups.fields.name' | transloco"
+    [error]="fields.name() | fieldError"
+  >
+    <input appTextInput autocomplete="off" [formField]="fields.name" />
+  </app-form-field>
+  @if (units().length > 0) {
+    <fieldset>
+      <legend class="font-semibold">{{ 'groups.fields.units' | transloco }}</legend>
+      <p class="mb-2 text-content-muted">{{ 'groups.hints.units' | transloco }}</p>
+      <ul class="flex flex-col">
+        @for (unit of units(); track unit.unitId) {
+          <li>
+            <label class="flex min-h-11 cursor-pointer items-center gap-3 py-1">
+              <input
+                appCheckbox
+                type="checkbox"
+                [checked]="unitIds().includes(unit.unitId)"
+                (change)="toggleUnit(unit.unitId)"
+              />
+              <span class="min-w-0 wrap-anywhere">
+                {{ unit.number }}
+                @for (module of unit.modules; track module.id) {
+                  <span class="block text-content-muted">{{ module | moduleTitle }}</span>
+                }
+              </span>
+            </label>
+          </li>
+        }
+      </ul>
+    </fieldset>
+  }
+  @if (failure(); as refusal) {
+    <app-rule-notice [message]="refusal.message ?? (refusal.fallbackKey | transloco)" />
+  }
+  <app-form-footer
+    [submitLabel]="'common.save' | transloco"
+    [cancelLabel]="'common.cancel' | transloco"
+    [saving]="saving()"
+    [blockedReason]="blockedReason()"
+    (abandon)="abandon.emit()"
+  />
+</form>

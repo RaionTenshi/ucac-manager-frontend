@@ -28,6 +28,21 @@ describe('toApiFailure', () => {
     });
   });
 
+  it('should keep what is already planned at that time', () => {
+    const overlap = {
+      otherActivity: 'Anglais',
+      otherStart: '2027-01-12T08:00:00+01:00',
+      otherEnd: '2027-01-12T10:00:00+01:00',
+      who: 'X1',
+    };
+    const details = [{ field: 'sessions[3]', message: 'Anglais, X1', overlap }];
+    const error = new HttpErrorResponse({
+      status: 409,
+      error: { code: 'SESSION_OVERLAP', message: 'Déjà pris.', details },
+    });
+    expect(toApiFailure(error).details[0]?.overlap).toEqual(overlap);
+  });
+
   it('should accept an answer without rule or details', () => {
     const error = new HttpErrorResponse({
       status: 403,

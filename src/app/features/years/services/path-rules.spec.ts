@@ -19,6 +19,7 @@ function line(startYear: number, level: number, changes: Partial<Progression> = 
     yearId: startYear,
     yearStart: `${startYear}-10-01`,
     yearEnd: `${startYear + 1}-06-30`,
+    placementId: 3,
     className: `X${level}`,
     level,
     hasSpecialties: level > 3,

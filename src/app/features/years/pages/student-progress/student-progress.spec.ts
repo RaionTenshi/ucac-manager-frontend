@@ -18,6 +18,7 @@ describe('StudentProgress', () => {
     student: { personId: 7, firstName: 'Amina', lastName: 'Abena', matricule: null },
     year: { id: 11, startDate: '2025-09-01', endDate: '2026-08-31' },
     place: {
+      placementId: 3,
       className: 'X2',
       level: 2,
       hasSpecialties: false,
@@ -39,7 +40,10 @@ describe('StudentProgress', () => {
       { id: 12, startDate: '2026-09-01', endDate: '2027-08-31', state: 'OPEN' },
     ],
     '/api/sites': { items: [{ id: 1, name: 'Douala', timeZone: 'Africa/Douala' }], total: 1 },
-    '/api/departments/1/promotions': { items: [{ id: 4, name: 'X2029' }], total: 1 },
+    '/api/departments/1/promotions': {
+      items: [{ id: 4, name: 'X2029', departmentId: 1 }],
+      total: 1,
+    },
     '/api/departments/1/classes': {
       items: [{ id: 2, name: 'X2', level: 2, cycle: 1, hasSpecialties: false }],
       total: 1,

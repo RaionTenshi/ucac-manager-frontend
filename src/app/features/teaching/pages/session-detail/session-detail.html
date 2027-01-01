@@ -1,0 +1,191 @@
+<app-content-page
+  [title]="session()?.activity?.name ?? ('sessions.one' | transloco)"
+  [subtitle]="session()?.activity?.typeName ?? null"
+>
+  <app-breadcrumb
+    [label]="'navigation.breadcrumb' | transloco"
+    [parents]="parents()"
+    [current]="(session()?.day | localDate) || ('sessions.one' | transloco)"
+  />
+  @if (look(); as look) {
+    <app-status-chip status [tone]="look.tone" [icon]="look.icon">{{
+      look.key | transloco
+    }}</app-status-chip>
+  }
+  <ng-container ngProjectAs="[actions]">
+    @if (actions(); as actions) {
+      @if (actions.change) {
+        <button appButton (click)="panel.open('change')">
+          <app-icon name="calendar-blank" size="small" />
+          {{ 'sessions.change' | transloco }}
+        </button>
+      }
+      @if (actions.correct) {
+        <button appButton (click)="panel.open('correct')">
+          <app-icon name="pencil-simple" size="small" />
+          {{ 'sessions.correct' | transloco }}
+        </button>
+      }
+      @if (actions.cancel) {
+        <button appButton variant="outline" (click)="panel.open('cancel')">
+          <app-icon name="prohibit" size="small" />
+          {{ 'sessions.cancel' | transloco }}
+        </button>
+      }
+      @if (actions.markNotHeld) {
+        <button appButton variant="outline" (click)="panel.open('notHeld')">
+          <app-icon name="minus" size="small" />
+          {{ 'sessions.markNotHeld' | transloco }}
+        </button>
+      }
+    }
+  </ng-container>
+
+  @if (notFound()) {
+    <app-empty-state icon="calendar-blank" [message]="'sessions.notFound' | transloco">
+      <a appButtonLink routerLink="/timetable">{{ 'timetable.open' | transloco }}</a>
+    </app-empty-state>
+  } @else if (failure(); as failure) {
+    <app-error-state
+      [message]="failure.message ?? (failure.fallbackKey | transloco)"
+      [retryLabel]="'common.retry' | transloco"
+      (retry)="reload()"
+    />
+  } @else if (session(); as session) {
+    <section class="rounded-card bg-primary p-6 text-on-primary" aria-labelledby="when-title">
+      <h2 class="font-title text-2xl font-semibold" id="when-title">
+        {{ session.day | localDate: 'full' }}
+      </h2>
+      <p class="mt-2 font-title text-3xl font-bold sm:text-4xl">
+        {{ 'sessions.times' | transloco: { from: session.startTime, to: session.endTime } }}
+      </p>
+      @if (!onSchoolTime) {
+        <p class="mt-2">{{ 'sessions.schoolTime' | transloco }}</p>
+      }
+    </section>
+    @if (session.reason; as reason) {
+      <p class="mt-6 flex items-start gap-3 rounded-card bg-surface p-5 shadow-card">
+        <app-icon class="text-danger" name="info" />
+        <span class="wrap-anywhere">{{ 'sessions.reasonGiven' | transloco: { reason } }}</span>
+      </p>
+    }
+    <div class="mt-6 grid gap-6 lg:grid-cols-2">
+      <section class="rounded-card bg-surface p-5 shadow-card" aria-labelledby="with-title">
+        <h2 class="mb-4 font-title text-2xl font-semibold" id="with-title">
+          {{ 'sessions.fields.hosts' | transloco }}
+        </h2>
+        @if (session.hosts.length > 0) {
+          <div class="flex flex-wrap items-center gap-4">
+            <app-avatar-stack [names]="hostNames()" />
+            <p class="font-semibold wrap-anywhere">{{ hostNames().join(', ') }}</p>
+          </div>
+        } @else {
+          <p>{{ 'sessions.noHost' | transloco }}</p>
+        }
+        @if (session.description; as description) {
+          <p class="mt-4 wrap-anywhere">{{ description }}</p>
+        }
+      </section>
+      <section class="rounded-card bg-surface p-5 shadow-card" aria-labelledby="what-title">
+        <h2 class="mb-4 font-title text-2xl font-semibold" id="what-title">
+          {{ 'sessions.details' | transloco }}
+        </h2>
+        <dl class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <dt class="text-content-muted">{{ 'teaching.fields.classes' | transloco }}</dt>
+            <dd class="font-semibold wrap-anywhere">{{ classNames() }}</dd>
+          </div>
+          @if (session.activity.module; as module) {
+            <div>
+              <dt class="text-content-muted">{{ 'teaching.fields.module' | transloco }}</dt>
+              <dd class="font-semibold wrap-anywhere">{{ module | moduleTitle }}</dd>
+            </div>
+          }
+          <div>
+            <dt class="text-content-muted">{{ 'teaching.fields.site' | transloco }}</dt>
+            <dd class="font-semibold wrap-anywhere">{{ session.activity.siteName }}</dd>
+          </div>
+          @if (session.building; as building) {
+            <div>
+              <dt class="text-content-muted">{{ 'sessions.fields.building' | transloco }}</dt>
+              <dd class="font-semibold wrap-anywhere">{{ building.name }}</dd>
+            </div>
+          }
+          @if (session.signatures.length > 0) {
+            <div>
+              <dt class="text-content-muted">{{ 'sessions.fields.signatures' | transloco }}</dt>
+              @for (signature of session.signatures; track signature.id) {
+                <dd class="font-semibold tabular-nums">
+                  {{ 'teaching.hours.count' | transloco: { hours: signature.hours | localNumber } }}
+                  @if (signature.from && signature.to) {
+                    <span class="font-normal">{{
+                      'sessions.times' | transloco: { from: signature.from, to: signature.to }
+                    }}</span>
+                  }
+                </dd>
+              }
+            </div>
+          }
+        </dl>
+      </section>
+    </div>
+  } @else {
+    <app-skeleton class="h-32" />
+    <div class="mt-6 grid gap-6 lg:grid-cols-2">
+      <app-skeleton class="h-48" />
+      <app-skeleton class="h-48" />
+    </div>
+  }
+</app-content-page>
+
+@if (panel.current(); as open) {
+  <app-form-panel
+    [heading]="panelTitle()"
+    [closeLabel]="'common.close' | transloco"
+    [question]="'forms.discardQuestion' | transloco"
+    [discardLabel]="'forms.discard' | transloco"
+    [keepLabel]="'forms.keep' | transloco"
+    [dirty]="panel.dirty()"
+    [asking]="panel.asking()"
+    (dismiss)="panel.requestClose()"
+    (discard)="panel.close()"
+    (keep)="panel.keepEditing()"
+  >
+    @if (open === 'change' || open === 'correct') {
+      @if (choicesFailure(); as failure) {
+        <app-error-state
+          [message]="failure.message ?? (failure.fallbackKey | transloco)"
+          [retryLabel]="'common.retry' | transloco"
+          (retry)="reloadChoices()"
+        />
+      }
+      @if (session(); as session) {
+        <p class="mb-5">{{ noticeText() }}</p>
+        <app-session-form
+          [task]="open"
+          [mode]="session.activity.presenceMode"
+          [initial]="session"
+          [choices]="choices"
+          [saving]="panel.saving()"
+          [failure]="panel.failure()"
+          [blockedReason]="online() ? null : ('offline.action' | transloco)"
+          (input)="panel.edited()"
+          (adjust)="panel.edited()"
+          (abandon)="panel.requestClose()"
+          (save)="save($event)"
+        />
+      }
+    } @else {
+      <app-reason-form
+        [message]="reasonMessage()"
+        [submitLabel]="panelTitle()"
+        [saving]="panel.saving()"
+        [failure]="panel.failure()"
+        [blockedReason]="online() ? null : ('offline.action' | transloco)"
+        (input)="panel.edited()"
+        (abandon)="panel.requestClose()"
+        (save)="giveReason($event)"
+      />
+    }
+  </app-form-panel>
+}

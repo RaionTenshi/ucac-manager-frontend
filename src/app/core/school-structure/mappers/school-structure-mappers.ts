@@ -5,11 +5,13 @@ import {
   readOptional,
   readString,
 } from '@core/http/services/response-reader';
+import { Building } from '../models/building';
 import { Department } from '../models/department';
 import { Placement } from '../models/placement';
 import { Promotion } from '../models/promotion';
 import { SchoolClass } from '../models/school-class';
 import { Site } from '../models/site';
+import { Specialty } from '../models/specialty';
 
 /*
  * Chaque fonction vérifie une réponse de l'API et la transforme pour l'app. Un élément avec une date
@@ -47,7 +49,23 @@ export function toSchoolClass(value: unknown): SchoolClass {
 }
 
 export function toPromotion(value: unknown): Promotion {
-  return readNamedItem(readItem(value));
+  const item = readItem(value);
+  return { ...readNamedItem(item), departmentId: readNumber(item, 'departmentId') };
+}
+
+export function toSpecialty(value: unknown): Specialty {
+  const item = readItem(value);
+  return { ...readNamedItem(item), acronym: readString(item, 'acronym') };
+}
+
+export function toBuilding(value: unknown): Building {
+  const item = readItem(value);
+  return {
+    ...readNamedItem(item),
+    latitude: readNumber(item, 'latitude'),
+    longitude: readNumber(item, 'longitude'),
+    signingRadiusMeters: readNumber(item, 'signingRadiusMeters'),
+  };
 }
 
 export function toPlacement(value: unknown): Placement {

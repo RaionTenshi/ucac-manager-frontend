@@ -16,6 +16,12 @@ const ERROR_KEYS: Readonly<Record<string, string>> = {
   endAfterStart: 'forms.endAfterStart',
   outsideDates: 'forms.outsideDates',
   yearOverlap: 'forms.yearOverlap',
+  tooMany: 'forms.tooMany',
+  positive: 'forms.positive',
+  timeOrder: 'forms.timeOrder',
+  mustBeFuture: 'forms.mustBeFuture',
+  mustBePast: 'forms.mustBePast',
+  outsideTimes: 'forms.outsideTimes',
   beforePlannedEnd: 'forms.beforePlannedEnd',
 };
 

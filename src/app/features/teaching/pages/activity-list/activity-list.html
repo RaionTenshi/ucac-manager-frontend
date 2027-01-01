@@ -1,0 +1,161 @@
+<app-content-page
+  [title]="'teaching.activities.title' | transloco"
+  [subtitle]="'teaching.activities.question' | transloco"
+>
+  @if (canCreate()) {
+    <a actions appButtonLink routerLink="/activities/new">
+      <app-icon name="plus" size="small" />
+      {{ 'teaching.activities.new' | transloco }}
+    </a>
+  }
+  @if (failure(); as failure) {
+    <app-error-state
+      [message]="failure.message ?? (failure.fallbackKey | transloco)"
+      [retryLabel]="'common.retry' | transloco"
+      (retry)="reload()"
+    />
+  } @else {
+    <app-search-box
+      [label]="'teaching.activities.search' | transloco"
+      [placeholder]="'teaching.activities.search' | transloco"
+      [value]="address().query"
+      (find)="find($event)"
+    />
+    <div class="mt-4 grid gap-4 sm:grid-cols-3">
+      <app-form-field [label]="'structure.fields.year' | transloco">
+        <select appSelectInput (change)="chooseYear($event)">
+          @for (one of years(); track one.id) {
+            <option [value]="one.id" [selected]="one.id === year()?.id">{{ one.name }}</option>
+          }
+        </select>
+      </app-form-field>
+      @if (classes().length > 0) {
+        <app-form-field [label]="'structure.fields.class' | transloco">
+          <select appSelectInput (change)="chooseClass($event)">
+            <option value="">{{ 'teaching.activities.everyClass' | transloco }}</option>
+            @for (one of classes(); track one.placementId) {
+              <option
+                [value]="one.placementId"
+                [selected]="one.placementId === address().placementId"
+              >
+                {{ one.className }}
+              </option>
+            }
+          </select>
+        </app-form-field>
+      }
+      <app-form-field [label]="'teaching.fields.type' | transloco">
+        <select appSelectInput (change)="chooseType($event)">
+          <option value="">{{ 'teaching.activities.everyType' | transloco }}</option>
+          @for (one of types(); track one.id) {
+            <option [value]="one.id" [selected]="one.id === address().typeId">
+              {{ one.name }}
+            </option>
+          }
+        </select>
+      </app-form-field>
+    </div>
+
+    @if (lines(); as lines) {
+      <h2 class="mt-6 mb-3 font-title text-2xl font-semibold" aria-live="polite">
+        {{ 'teaching.activities.count' | transloco: { count: total() } }}
+      </h2>
+      @if (total() > lines.length) {
+        <p class="mb-3">
+          {{ 'common.partial' | transloco: { shown: lines.length, total: total() } }}
+        </p>
+      }
+      @if (hoursFailure(); as failure) {
+        <app-rule-notice
+          class="mb-4"
+          [message]="failure.message ?? (failure.fallbackKey | transloco)"
+        >
+          <button appButton variant="outline" (click)="reloadHours()">
+            {{ 'common.retry' | transloco }}
+          </button>
+        </app-rule-notice>
+      }
+      @if (canViewHours() && lines.length > 0) {
+        <ul class="mb-4 flex flex-wrap gap-x-5 gap-y-1" aria-hidden="true">
+          <li class="flex items-center gap-2">
+            <span class="size-3 rounded-full bg-chart-1"></span
+            >{{ 'teaching.hours.done' | transloco }}
+          </li>
+          <li class="flex items-center gap-2">
+            <span class="size-3 rounded-full bg-heat-1"></span
+            >{{ 'teaching.hours.planned' | transloco }}
+          </li>
+          <li class="flex items-center gap-2">
+            <span class="h-4 border-r-3 border-heat-5"></span
+            >{{ 'teaching.hours.announced' | transloco }}
+          </li>
+        </ul>
+      }
+      <ul class="grid gap-4 md:grid-cols-2 lg:grid-cols-3" [class.lg:hidden]="canViewHours()">
+        @for (line of pageLines(); track line.activity.id) {
+          <li><app-activity-card [line]="line" [showsHours]="canViewHours()" /></li>
+        }
+      </ul>
+      @if (canViewHours() && lines.length > 0) {
+        <app-data-table
+          class="hidden lg:block"
+          [caption]="'teaching.activities.title' | transloco"
+          [columns]="columnNames()"
+        >
+          @for (line of pageLines(); track line.activity.id) {
+            <tr appTableRow>
+              <th appTableCell scope="row">
+                <a
+                  appTextLink
+                  class="font-title text-lg"
+                  [routerLink]="['/activities', line.activity.id]"
+                  >{{ line.activity.name }}</a
+                >
+                <span class="block text-content-muted">{{ line.activity.type.name }}</span>
+              </th>
+              <td appTableCell>
+                {{ classNames(line.activity) }}
+                <span class="block text-content-muted">{{ line.activity.site.name }}</span>
+              </td>
+              <td appTableCell class="w-2/5"><app-hours-bar [line]="line" /></td>
+            </tr>
+          }
+        </app-data-table>
+      }
+      @if (lines.length === 0) {
+        <app-empty-state
+          icon="calendar-blank"
+          [message]="
+            (filtered() ? 'teaching.activities.noMatch' : 'teaching.activities.none') | transloco
+          "
+        >
+          @if (filtered()) {
+            <button appButton variant="outline" (click)="clear()">
+              {{ 'teaching.catalogue.clear' | transloco }}
+            </button>
+          }
+        </app-empty-state>
+      }
+      <app-pagination
+        class="mt-6"
+        [label]="'common.pages.label' | transloco"
+        [previousLabel]="'common.pages.previous' | transloco"
+        [nextLabel]="'common.pages.next' | transloco"
+        [positionText]="
+          'common.pages.position' | transloco: { page: address().page + 1, count: pageCount() }
+        "
+        [page]="address().page"
+        [pageCount]="pageCount()"
+        (move)="movePage($event)"
+      />
+    } @else if (noYear()) {
+      <app-empty-state icon="calendar-blank" [message]="'teaching.activities.noYear' | transloco" />
+    } @else {
+      <div class="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <app-skeleton class="h-48" />
+        <app-skeleton class="h-48" />
+        <app-skeleton class="h-48" />
+      </div>
+    }
+  }
+</app-content-page>

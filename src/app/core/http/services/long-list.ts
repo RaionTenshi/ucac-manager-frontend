@@ -21,7 +21,7 @@ export function longList<T>(
   needed: () => boolean,
   url: string | (() => string),
   toOne: (value: unknown) => T,
-  filters: () => Readonly<Record<string, number>> = () => ({}),
+  filters: () => Readonly<Record<string, string | number>> = () => ({}),
 ): LongList<T> {
   const resources: HttpResourceRef<Page<T> | undefined>[] = [];
   const isNeeded = (page: number) =>

@@ -150,9 +150,9 @@ export class EmptyState {
 
 **Où le trouver ?**
 - `src/app/core/auth/services/current-account.ts`, ligne 25 : le service du compte.
-- `src/app/features/home/pages/home/home.ts`, ligne 37 : une page qui le demande.
+- `src/app/features/home/pages/home/home.ts`, ligne 55 : une page qui le demande.
 
-**Le code expliqué :** (`src/app/features/home/pages/home/home.ts`, à partir de la ligne 37)
+**Le code expliqué :** (`src/app/features/home/pages/home/home.ts`, à partir de la ligne 55)
 
 ```ts
 private readonly account = inject(CurrentAccount);
@@ -173,7 +173,7 @@ private readonly years = this.api.yearsResource();
 **Pourquoi on en a besoin ici ?** On doit pouvoir garder une adresse, l'envoyer, ou recharger la page sans revenir au début.
 
 **Où le trouver ?**
-- `src/app/app.routes.ts`, ligne 11 : toutes les routes.
+- `src/app/app.routes.ts`, ligne 13 : toutes les routes.
 - `src/app/features/structure/structure.routes.ts`, ligne 6 : celles de la structure.
 
 **Le code expliqué :** (`src/app/features/structure/structure.routes.ts`, à partir de la ligne 38)
@@ -201,9 +201,9 @@ loadComponent: () => import('./pages/site-detail/site-detail').then((m) => m.Sit
 **Pourquoi on en a besoin ici ?** Avec un réseau lent, tout télécharger d'un coup ferait attendre longtemps.
 
 **Où le trouver ?**
-- `src/app/app.routes.ts`, ligne 41 : la structure, chargée à part.
+- `src/app/app.routes.ts`, ligne 43 : la structure, chargée à part.
 
-**Le code expliqué :** (`src/app/app.routes.ts`, à partir de la ligne 41)
+**Le code expliqué :** (`src/app/app.routes.ts`, à partir de la ligne 43)
 
 ```ts
 loadChildren: () =>
@@ -283,7 +283,7 @@ protected toggleSidebar(): void {
 - `src/app/shell/shell.ts`, ligne 42 : le nom dans le menu du profil.
 - `src/app/features/structure/pages/department-detail/department-detail.ts`, ligne 133 : qui est où cette année-là.
 
-**Le code expliqué :** (`src/app/features/home/pages/home/home.ts`, à partir de la ligne 80)
+**Le code expliqué :** (`src/app/features/home/pages/home/home.ts`, à partir de la ligne 101)
 
 ```ts
 protected readonly openYear = computed(() => {
@@ -409,10 +409,10 @@ effect(() => {
 **Pourquoi on en a besoin ici ?** La date « 2026-10-01 » doit devenir « 1 octobre 2026 » en français et « 1 October 2026 » en anglais.
 
 **Où le trouver ?**
-- `src/app/shared/pipes/local-date-pipe.ts`, ligne 14 : les dates.
-- `src/app/shared/pipes/field-error-pipe.ts`, ligne 27 : les erreurs de formulaire.
+- `src/app/shared/pipes/local-date-pipe.ts`, ligne 23 : les dates.
+- `src/app/shared/pipes/field-error-pipe.ts`, ligne 33 : les erreurs de formulaire.
 
-**Le code expliqué :** (`src/app/shared/pipes/field-error-pipe.ts`, à partir de la ligne 30)
+**Le code expliqué :** (`src/app/shared/pipes/field-error-pipe.ts`, à partir de la ligne 36)
 
 ```ts
 transform(field: FieldState<unknown>, serverMessage: string | null = null): string | null {
@@ -522,9 +522,9 @@ export type SiteValues = Pick<Site, 'name' | 'timeZone'>;
 
 **Où le trouver ?**
 - `src/app/core/academic-years/models/academic-year.ts`, ligne 1 : l'état d'une année.
-- `src/app/features/structure/pages/site-detail/site-detail.ts`, ligne 31 : les panneaux possibles.
+- `src/app/features/structure/pages/site-detail/site-detail.ts`, ligne 32 : les panneaux possibles.
 
-**Le code expliqué :** (`src/app/features/structure/pages/site-detail/site-detail.ts`, à partir de la ligne 31)
+**Le code expliqué :** (`src/app/features/structure/pages/site-detail/site-detail.ts`, à partir de la ligne 32)
 
 ```ts
 type SitePanel =
@@ -580,9 +580,9 @@ async freshToken(): Promise<string> {
 **Pourquoi on en a besoin ici ?** Le frontend et le backend sont deux programmes séparés. Ils ont besoin d'une langue commune.
 
 **Où le trouver ?**
-- `src/app/features/structure/services/site-api.ts`, ligne 14 : les commandes sur les sites.
+- `src/app/features/structure/services/site-api.ts`, ligne 11 : les commandes sur les sites.
 
-**Le code expliqué :** (`src/app/features/structure/services/site-api.ts`, à partir de la ligne 39)
+**Le code expliqué :** (`src/app/features/structure/services/site-api.ts`, à partir de la ligne 23)
 
 ```ts
 updateSite(id: number, values: SiteValues): Observable<Site> {
@@ -604,10 +604,10 @@ updateSite(id: number, values: SiteValues): Observable<Site> {
 **Pourquoi on en a besoin ici ?** Les années passées doivent rester lisibles (règle GEN-01 : rien n'est jamais effacé).
 
 **Où le trouver ?**
-- `src/app/features/structure/services/site-api.ts`, ligne 44 : la suppression d'un site.
-- `src/app/core/school-structure/mappers/school-structure-mappers.ts`, ligne 26 : comment on reconnaît un élément rangé.
+- `src/app/features/structure/services/site-api.ts`, ligne 28 : la suppression d'un site.
+- `src/app/core/school-structure/mappers/school-structure-mappers.ts`, ligne 28 : comment on reconnaît un élément rangé.
 
-**Le code expliqué :** (`src/app/features/structure/services/site-api.ts`, à partir de la ligne 44)
+**Le code expliqué :** (`src/app/features/structure/services/site-api.ts`, à partir de la ligne 28)
 
 ```ts
 deleteSite(id: number): Observable<Site> {
@@ -628,10 +628,10 @@ deleteSite(id: number): Observable<Site> {
 **Pourquoi on en a besoin ici ?** Quand on choisit une autre année, la page doit relire les placements de cette année, sans code en plus.
 
 **Où le trouver ?**
-- `src/app/core/school-structure/services/school-structure.ts`, ligne 81 : les placements d'une année.
+- `src/app/core/school-structure/services/school-structure.ts`, ligne 111 : les placements d'une année.
 - `src/app/core/http/services/resource-reading.ts`, ligne 6 : lire la valeur sans danger.
 
-**Le code expliqué :** (`src/app/core/school-structure/services/school-structure.ts`, à partir de la ligne 84)
+**Le code expliqué :** (`src/app/core/school-structure/services/school-structure.ts`, à partir de la ligne 91)
 
 ```ts
 return httpResource(
@@ -677,7 +677,7 @@ result = await firstValueFrom(action);
 **Pourquoi on en a besoin ici ?** Si le serveur change un nom de champ, on veut une erreur claire tout de suite, et non un écran bizarre plus loin.
 
 **Où le trouver ?**
-- `src/app/core/school-structure/mappers/school-structure-mappers.ts`, ligne 30 : la vérification d'un site.
+- `src/app/core/school-structure/mappers/school-structure-mappers.ts`, ligne 32 : la vérification d'un site.
 - `src/app/core/http/services/response-reader.ts`, ligne 27 : la vérification d'un texte.
 
 **Le code expliqué :** (`src/app/core/http/services/response-reader.ts`, à partir de la ligne 27)
@@ -944,9 +944,9 @@ this.refusal.set(null);
 **Pourquoi on en a besoin ici ?** Chaque page a ses propres panneaux. On écrit `PanelState` une fois, et chaque page dit ce qu'elle met dedans.
 
 **Où le trouver ?**
-- `src/app/features/structure/pages/site-detail/site-detail.ts`, ligne 98 : l'étiquette remplie.
+- `src/app/features/structure/pages/site-detail/site-detail.ts`, ligne 99 : l'étiquette remplie.
 
-**Le code expliqué :** (`src/app/features/structure/pages/site-detail/site-detail.ts`, à partir de la ligne 98)
+**Le code expliqué :** (`src/app/features/structure/pages/site-detail/site-detail.ts`, à partir de la ligne 99)
 
 ```ts
 protected readonly panel = new PanelState<SitePanel>();
@@ -1269,16 +1269,16 @@ it('should only offer the next class the year after', () => {
 Suivons une vraie action : **placer la promotion X2032 dans la classe X1**.
 
 1. **Le doigt.** Sur la page de la promotion, l'utilisateur appuie sur « Placer dans une classe ». Le bouton est dans `src/app/features/structure/pages/promotion-detail/promotion-detail.html`, ligne 28.
-2. **Le panneau s'ouvre.** La fonction `openPlacement` note l'année et ouvre le panneau : `src/app/features/structure/pages/promotion-detail/promotion-detail.ts`, ligne 221. Le changement d'année lance la lecture des classes déjà occupées.
+2. **Le panneau s'ouvre.** La fonction `openPlacement` note l'année et ouvre le panneau : `src/app/features/structure/pages/promotion-detail/promotion-detail.ts`, ligne 228. Le changement d'année lance la lecture des classes déjà occupées.
 3. **Les bonnes classes sont proposées.** `placementChoices` regarde chaque classe et dit ce qui empêche de la choisir : `src/app/features/structure/services/placement-rules.ts`, ligne 43.
 4. **L'utilisateur choisit X1 et enregistre.** Le formulaire vérifie qu'une classe est choisie, puis annonce son choix : `src/app/features/structure/components/organisms/placement-form/placement-form.ts`, ligne 75.
-5. **La page envoie.** Elle appelle `place`, qui passe par `panel.run` pour envoyer une seule fois : `src/app/features/structure/pages/promotion-detail/promotion-detail.ts`, ligne 234.
+5. **La page envoie.** Elle appelle `place`, qui passe par `panel.run` pour envoyer une seule fois : `src/app/features/structure/pages/promotion-detail/promotion-detail.ts`, ligne 241.
 6. **La demande est préparée.** Le service écrit l'adresse et le contenu : `src/app/features/structure/services/placement-api.ts`, ligne 26.
 7. **Les timbres sont collés.** La demande traverse les intercepteurs, dans l'ordre de `src/app/app.config.ts`, ligne 46 : la langue, le temps maximum, puis le jeton.
 8. **Le serveur décide.** Il vérifie le jeton, le droit, l'année, le niveau et la place libre. Il enregistre, ou il refuse en disant pourquoi.
-9. **La réponse est vérifiée.** `toPlacement` contrôle chaque case : `src/app/core/school-structure/mappers/school-structure-mappers.ts`, ligne 53.
+9. **La réponse est vérifiée.** `toPlacement` contrôle chaque case : `src/app/core/school-structure/mappers/school-structure-mappers.ts`, ligne 71.
 10. **L'écran change.**
-    - Si c'est accepté, le panneau se ferme, `finish` affiche « Promotion X2032 placée » et relit les données : `src/app/features/structure/pages/promotion-detail/promotion-detail.ts`, ligne 277. Les signaux changent, et la marche X1 montre l'année.
+    - Si c'est accepté, le panneau se ferme, `finish` affiche « Promotion X2032 placée » et relit les données : `src/app/features/structure/pages/promotion-detail/promotion-detail.ts`, ligne 284. Les signaux changent, et la marche X1 montre l'année.
     - Si c'est refusé, le panneau reste ouvert avec la saisie. Le message du serveur s'affiche : `src/app/features/structure/components/organisms/placement-form/placement-form.html`, ligne 40.
 
 ## 4. La carte des fichiers
@@ -1392,12 +1392,14 @@ Un fichier `.spec.ts` contient des tests. Un fichier `.html` est l'écran du fic
 | `routing/route-id.spec.ts` | Teste `route-id.ts`. |
 | `routing/route-id.ts` | Lit et vérifie un numéro dans une adresse. |
 | `school-structure/mappers/school-structure-mappers.spec.ts` | Teste `school-structure-mappers.ts`. |
-| `school-structure/mappers/school-structure-mappers.ts` | Vérifie et traduit les réponses sur les sites, départements, classes, promotions et placements. |
+| `school-structure/mappers/school-structure-mappers.ts` | Vérifie et traduit les réponses sur les sites, départements, classes, promotions, spécialités, bâtiments et placements. |
+| `school-structure/models/building.ts` | La fiche d'un bâtiment. Elle est dans `core` depuis le module 5, car une séance s'en sert aussi. |
 | `school-structure/models/department.ts` | La fiche d'un département. |
 | `school-structure/models/placement.ts` | La fiche d'un placement : une promotion, une classe, une année. |
 | `school-structure/models/promotion.ts` | La fiche d'une promotion. |
 | `school-structure/models/school-class.ts` | La fiche d'une classe. |
 | `school-structure/models/site.ts` | La fiche d'un site. |
+| `school-structure/models/specialty.ts` | La fiche d'une spécialité. |
 | `school-structure/services/school-structure.spec.ts` | Teste `school-structure.ts`. |
 | `school-structure/services/school-structure.ts` | Lit la structure de l'école, pour toutes les parties de l'app. |
 
@@ -1438,10 +1440,6 @@ Un fichier `.spec.ts` contient des tests. Un fichier `.html` est l'écran du fic
 | `structure/components/organisms/specialty-form/specialty-form.html` | L'écran de `specialty-form.ts`. |
 | `structure/components/organisms/specialty-form/specialty-form.ts` | Le formulaire d'une spécialité. |
 | `structure/components/organisms/structure-forms.spec.ts` | Teste les formulaires de la structure. |
-| `structure/mappers/structure-mappers.spec.ts` | Teste `structure-mappers.ts`. |
-| `structure/mappers/structure-mappers.ts` | Vérifie les réponses sur les bâtiments et les spécialités. |
-| `structure/models/building.ts` | La fiche d'un bâtiment. |
-| `structure/models/specialty.ts` | La fiche d'une spécialité. |
 | `structure/pages/department-detail/department-detail.html` | L'écran de `department-detail.ts`. |
 | `structure/pages/department-detail/department-detail.spec.ts` | Teste `department-detail.ts`. |
 | `structure/pages/department-detail/department-detail.ts` | P2 : un département. |

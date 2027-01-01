@@ -1,0 +1,58 @@
+<div [style.min-width.rem]="width()">
+  <div class="ml-20 h-8 border-b border-outline" aria-hidden="true">
+    <div class="relative">
+      @for (hour of marks(); track hour) {
+        <span
+          class="absolute text-content-muted tabular-nums"
+          [style.left.%]="($index / marks().length) * 100"
+          >{{ hour }} h</span
+        >
+      }
+    </div>
+  </div>
+  <ul>
+    @for (lane of rows(); track lane.id) {
+      <li class="flex border-b border-outline last:border-b-0">
+        <h3
+          class="sticky left-0 z-10 w-20 shrink-0 bg-surface py-2 font-title font-semibold wrap-anywhere"
+        >
+          {{ lane.label }}
+        </h3>
+        <div class="relative grow" [style.height.rem]="lane.height">
+          @for (hour of marks(); track hour) {
+            <span
+              class="absolute inset-y-0 border-l border-track"
+              aria-hidden="true"
+              [style.left.%]="($index / marks().length) * 100"
+            ></span>
+          }
+          @if (nowLeft() !== null) {
+            <span
+              class="pointer-events-none absolute inset-y-0 border-l-2 border-tertiary"
+              aria-hidden="true"
+              [style.left.%]="nowLeft()"
+            ></span>
+          }
+          @for (one of lane.placed; track one.block.id) {
+            <div
+              class="absolute p-0.5"
+              [style.top.%]="one.top"
+              [style.height.%]="one.height"
+              [style.left.%]="one.left"
+              [style.width.%]="one.width"
+            >
+              <app-time-block
+                compact
+                class="h-full"
+                [block]="one.block"
+                (choose)="choose.emit(one.block.id)"
+              />
+            </div>
+          } @empty {
+            <p class="relative p-2 text-content-muted">{{ emptyText() }}</p>
+          }
+        </div>
+      </li>
+    }
+  </ul>
+</div>

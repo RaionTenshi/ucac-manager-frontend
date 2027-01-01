@@ -1,0 +1,43 @@
+<form novalidate class="flex flex-col gap-4" (submit)="send($event)">
+  <p>{{ 'teaching.units.versionHelp' | transloco }}</p>
+  <app-form-field
+    required
+    [label]="'teaching.modules.title' | transloco"
+    [error]="fields.moduleIds() | fieldError"
+  >
+    <app-search-select
+      [options]="modules()"
+      [placeholder]="'teaching.modules.search' | transloco"
+      [listLabel]="'teaching.modules.title' | transloco"
+      [removeLabel]="'teaching.modules.takeOut' | transloco"
+      [emptyLabel]="'teaching.modules.noMatch' | transloco"
+      [formField]="fields.moduleIds"
+    />
+  </app-form-field>
+  <div aria-live="polite">
+    @if (changes(); as changes) {
+      <app-change-comparison
+        [lists]="changes"
+        [beforeLabel]="'teaching.units.currentVersion' | transloco"
+        [afterLabel]="'teaching.units.nextVersion' | transloco"
+        [removedLabel]="'teaching.units.removed' | transloco"
+        [addedLabel]="'teaching.units.added' | transloco"
+      />
+    }
+  </div>
+  @if (failure(); as refusal) {
+    <app-rule-notice
+      [message]="refusal.message ?? (refusal.fallbackKey | transloco)"
+      [details]="refusal.details"
+    />
+  }
+  <app-form-footer
+    [submitLabel]="'teaching.units.createVersion' | transloco"
+    [cancelLabel]="'common.cancel' | transloco"
+    [saving]="saving()"
+    [blockedReason]="
+      blockedReason() ?? (changes() ? null : ('teaching.units.noChange' | transloco))
+    "
+    (abandon)="abandon.emit()"
+  />
+</form>

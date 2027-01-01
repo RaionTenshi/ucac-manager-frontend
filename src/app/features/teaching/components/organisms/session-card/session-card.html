@@ -1,0 +1,15 @@
+<div class="min-w-0 grow">
+  <a appTextLink class="font-title text-lg" [routerLink]="['/sessions', session().id]">{{
+    session().day | localDate: 'full'
+  }}</a>
+  <p class="tabular-nums">
+    {{ 'sessions.times' | transloco: { from: session().startTime, to: session().endTime } }}
+  </p>
+  @if (session().hosts.length > 0) {
+    <p class="wrap-anywhere text-content-muted">{{ hostNames().join(', ') }}</p>
+  }
+</div>
+<app-avatar-stack [names]="hostNames()" />
+<app-status-chip [tone]="look().tone" [icon]="look().icon">{{
+  look().key | transloco
+}}</app-status-chip>

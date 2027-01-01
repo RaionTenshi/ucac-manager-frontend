@@ -4,7 +4,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { Icon } from '@shared/ui/atoms/icon/icon';
 import { Skeleton } from '@shared/ui/atoms/skeleton/skeleton';
 import { TextLink } from '@shared/ui/atoms/text-link/text-link';
-import { Building } from '../../../models/building';
+import { Building } from '@core/school-structure/models/building';
 import { Department } from '@core/school-structure/models/department';
 import { Site } from '@core/school-structure/models/site';
 import { ClassOccupant } from '../../../services/class-occupants';

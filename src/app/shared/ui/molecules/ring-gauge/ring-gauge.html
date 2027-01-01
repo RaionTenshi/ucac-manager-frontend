@@ -1,0 +1,42 @@
+<svg class="size-40 shrink-0 -rotate-90" viewBox="0 0 100 100" aria-hidden="true">
+  @for (ring of drawn(); track ring.label) {
+    <circle
+      class="fill-transparent stroke-track"
+      cx="50"
+      cy="50"
+      stroke-width="10"
+      [attr.r]="ring.radius"
+    />
+    @if (ring.percent > 0) {
+      <circle
+        class="fill-transparent transition-all duration-300 motion-reduce:transition-none"
+        cx="50"
+        cy="50"
+        stroke-width="10"
+        pathLength="100"
+        [class]="ring.color.stroke"
+        [attr.r]="ring.radius"
+        [attr.stroke-dasharray]="ring.percent + ' 100'"
+      />
+    }
+  }
+</svg>
+<dl class="flex flex-col gap-3" [attr.aria-label]="label()">
+  <div>
+    <dt class="text-content-muted">{{ maxLabel() }}</dt>
+    <dd class="font-title text-2xl font-bold">{{ maxText() }}</dd>
+  </div>
+  @for (ring of drawn(); track ring.label) {
+    <div>
+      <dt class="flex items-center gap-2 text-content-muted">
+        <span
+          class="size-3 shrink-0 rounded-full"
+          aria-hidden="true"
+          [class]="ring.color.dot"
+        ></span>
+        {{ ring.label }}
+      </dt>
+      <dd class="font-title text-2xl font-bold">{{ ring.valueText }}</dd>
+    </div>
+  }
+</dl>

@@ -23,10 +23,10 @@ Le module 1 a construit l'école. Maintenant, des gens y entrent.
 **Pourquoi on en a besoin ici ?** Les personnes ont besoin des promotions et des sites, qui étaient dans `features/structure`. Une partie n'a pas le droit d'en importer une autre. La **lecture** de la structure a donc déménagé dans `core/school-structure`. Copier le code aurait donné deux versions, qui finiraient par être différentes.
 
 **Où le trouver ?**
-- `src/app/core/school-structure/services/school-structure.ts`, ligne 33 : le service commun de lecture.
+- `src/app/core/school-structure/services/school-structure.ts`, ligne 45 : le service commun de lecture.
 - `src/app/features/structure/services/department-api.ts`, ligne 21 : ce qui est resté : modifier un département.
 
-**Le code expliqué :** (`src/app/core/school-structure/services/school-structure.ts`, à partir de la ligne 81)
+**Le code expliqué :** (`src/app/core/school-structure/services/school-structure.ts`, à partir de la ligne 111)
 
 ```ts
 yearPlacementsResource(
@@ -89,10 +89,10 @@ readonly step = computed(() => {
 **Le code expliqué :** (`src/app/features/people/pages/person-record/person-record.ts`, à partir de la ligne 135)
 
 ```ts
-providers: [FullNamePipe, LocalDatePipe, LocalTimePipe, StoryText],
+providers: [FullNamePipe, LocalDatePipe, StoryText],
 ```
 
-- `FullNamePipe` écrit un nom, `LocalDatePipe` un jour, `LocalTimePipe` une heure.
+- `FullNamePipe` écrit un nom, `LocalDatePipe` un jour.
 - `StoryText` raconte un moment de la vie en se servant de `LocalDatePipe`.
 
 **Le piège à éviter :** oublier `providers`. Angular dit alors `No provider for...` : « personne n'a apporté cet outil ».
@@ -183,7 +183,7 @@ export function gapsOf(contract: Contract): readonly ContractGap[] {
 **Où le trouver ?**
 - `src/app/core/calendar/services/calendar-day.ts`, ligne 7 : le jour d'aujourd'hui.
 - `src/app/core/calendar/services/calendar-day.ts`, ligne 13 : avancer de quelques jours.
-- `src/app/shared/pipes/local-time-pipe.ts`, ligne 10 : écrire l'heure d'un moment.
+- `src/app/core/calendar/services/school-time.ts`, ligne 19 : lire l'heure d'un moment, à l'école (module 5).
 
 **Le code expliqué :** (`src/app/core/calendar/services/calendar-day.ts`, à partir de la ligne 13)
 
@@ -636,11 +636,11 @@ constructor() {
 **Pourquoi on en a besoin ici ?** Chacun peut lire sa propre fiche. Deux pages presque pareilles seraient deux fois plus de travail et d'erreurs. La page regarde donc les droits pour chaque morceau.
 
 **Où le trouver ?**
-- `src/app/features/people/pages/person-record/person-record.ts`, ligne 155 : est-ce ma fiche ?
-- `src/app/features/people/pages/person-record/person-record.ts`, ligne 540 : ne pas demander ce qu'on n'a pas le droit de lire.
-- `src/app/shell/shell.ts`, ligne 136 : « Ma fiche » dans le menu du profil.
+- `src/app/features/people/pages/person-record/person-record.ts`, ligne 154 : est-ce ma fiche ?
+- `src/app/features/people/pages/person-record/person-record.ts`, ligne 545 : ne pas demander ce qu'on n'a pas le droit de lire.
+- `src/app/shell/shell.ts`, ligne 155 : « Ma fiche » dans le menu du profil.
 
-**Le code expliqué :** (`src/app/features/people/pages/person-record/person-record.ts`, à partir de la ligne 173)
+**Le code expliqué :** (`src/app/features/people/pages/person-record/person-record.ts`, à partir de la ligne 172)
 
 ```ts
 private readonly studentRecord = this.studentApi.studentResource(() =>
@@ -716,7 +716,7 @@ Un fichier `.spec.ts` contient des tests. Un fichier `.html` est l'écran du fic
 | `http/services/to-api-failure.spec.ts` | Teste `to-api-failure.ts`. |
 | `http/services/to-api-failure.ts` | Transforme toute erreur en une forme unique. |
 | `school-structure/mappers/school-structure-mappers.spec.ts` | Teste `school-structure-mappers.ts`. |
-| `school-structure/mappers/school-structure-mappers.ts` | Vérifie les réponses sur les sites, départements, classes, promotions et placements. |
+| `school-structure/mappers/school-structure-mappers.ts` | Vérifie les réponses sur les sites, départements, classes, promotions, bâtiments et placements. |
 | `school-structure/models/department.ts` | La forme d'un département. |
 | `school-structure/models/placement.ts` | La place d'une promotion dans une classe, une année. |
 | `school-structure/models/promotion.ts` | La forme d'une promotion. |
@@ -834,8 +834,6 @@ Un fichier `.spec.ts` contient des tests. Un fichier `.html` est l'écran du fic
 | `structure/components/organisms/class-form/class-form.ts` | Formulaire d'une classe. Adresse d'un import changée. |
 | `structure/components/organisms/school-tree/school-tree.ts` | L'arbre de l'école. Adresse d'un import changée. |
 | `structure/components/organisms/site-form/site-form.ts` | Formulaire d'un site. Adresse d'un import changée. |
-| `structure/mappers/structure-mappers.spec.ts` | Teste `structure-mappers.ts`. |
-| `structure/mappers/structure-mappers.ts` | Il ne garde que les bâtiments et les spécialités. |
 | `structure/pages/department-detail/department-detail.ts` | Page d'un département. Lit par le service commun. |
 | `structure/pages/overview/overview.ts` | Vue d'ensemble. Lit par le service commun. |
 | `structure/pages/promotion-detail/promotion-detail.ts` | Page d'une promotion. Lit par le service commun. |
@@ -856,8 +854,6 @@ Un fichier `.spec.ts` contient des tests. Un fichier `.html` est l'écran du fic
 | `directives/focus-on-show.spec.ts` | Teste `focus-on-show.ts`. |
 | `directives/focus-on-show.ts` | Pose le focus sur le titre d'une étape. |
 | `pipes/field-error-pipe.ts` | Le texte d'une erreur de champ. Quatre erreurs ajoutées. |
-| `pipes/local-time-pipe.spec.ts` | Teste `local-time-pipe.ts`. |
-| `pipes/local-time-pipe.ts` | Écrit une heure dans la langue affichée. |
 | `ui/atoms/button/button-link.ts` | Un lien qui ressemble à un bouton. |
 | `ui/atoms/button/button.ts` | Le bouton. |
 | `ui/atoms/button/button.variants.ts` | Les couleurs et la forme des boutons. |

@@ -75,6 +75,16 @@
                 <span class="text-content-muted">({{ 'structure.deleted' | transloco }})</span>
               }
             </span>
+            @if (canViewProgrammes()) {
+              <a
+                appTextLink
+                [routerLink]="['/programme', passage.placementId]"
+                [queryParams]="{ year: passage.year.id }"
+              >
+                <app-icon name="books" size="small" />
+                {{ 'teaching.programme.open' | transloco }}
+              </a>
+            }
             @if (view.editable && passage.year.state !== 'CLOSED') {
               @if (canCreate() && canUpdate()) {
                 <button

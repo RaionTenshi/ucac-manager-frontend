@@ -1,0 +1,35 @@
+<form novalidate class="flex flex-col gap-4" (submit)="send($event)">
+  <app-form-field
+    required
+    [label]="'teaching.fields.title' | transloco"
+    [error]="fields.title() | fieldError: titleRefusal()"
+  >
+    <input appTextInput autocomplete="off" [formField]="fields.title" />
+  </app-form-field>
+  <app-form-field
+    [label]="'teaching.fields.titleEn' | transloco"
+    [error]="fields.titleEn() | fieldError"
+  >
+    <input appTextInput autocomplete="off" lang="en" [formField]="fields.titleEn" />
+  </app-form-field>
+  <app-form-field
+    [label]="'teaching.fields.credits' | transloco"
+    [hint]="'teaching.hints.credits' | transloco"
+    [error]="fields.credits() | fieldError: creditRefusal()"
+  >
+    <input appTextInput type="number" inputmode="numeric" [formField]="fields.credits" />
+  </app-form-field>
+  @if (refusal(); as refusal) {
+    <app-rule-notice
+      [message]="refusal.message ?? (refusal.fallbackKey | transloco)"
+      [details]="refusal.details"
+    />
+  }
+  <app-form-footer
+    [submitLabel]="submitLabel()"
+    [cancelLabel]="'common.cancel' | transloco"
+    [saving]="saving()"
+    [blockedReason]="blockedReason()"
+    (abandon)="abandon.emit()"
+  />
+</form>

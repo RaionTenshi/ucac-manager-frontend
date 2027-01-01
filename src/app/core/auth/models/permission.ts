@@ -24,6 +24,21 @@ export const PERMISSIONS = {
   updateRoles: 'ROLE.MODIFIER',
   deleteRoles: 'ROLE.SUPPRIMER',
   assignRoles: 'ROLE.AFFECTER',
+  viewCourses: 'COURS.VOIR',
+  createCourses: 'COURS.CREER',
+  updateCourses: 'COURS.MODIFIER',
+  deleteCourses: 'COURS.DESACTIVER',
+  viewProgrammes: 'PROGRAMME.VOIR',
+  updateProgrammes: 'PROGRAMME.MODIFIER',
+  planTeaching: 'ENSEIGNEMENT.PLANIFIER',
+  viewTimetables: 'ENSEIGNEMENT.VOIR_PLANNING',
+  viewHours: 'ENSEIGNEMENT.VOIR_HEURES',
+  correctSessions: 'ENSEIGNEMENT.CORRIGER_SESSION',
+  createSessions: 'SESSION.CREER',
+  cancelSessions: 'SESSION.ANNULER',
+  viewGroups: 'GROUPE.VOIR',
+  createGroups: 'GROUPE.CREER',
+  updateGroups: 'GROUPE.MODIFIER',
 } as const;
 
 export type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];

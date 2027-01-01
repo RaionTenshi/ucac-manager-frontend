@@ -28,6 +28,7 @@ describe('YearClosing', () => {
             firstName: 'Amina',
             lastName: 'Abena',
             promotionName: 'X2031',
+            placementId: 3,
             className: 'X1',
             reason: 'UNDECIDED',
           };

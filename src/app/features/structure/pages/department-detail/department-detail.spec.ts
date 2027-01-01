@@ -16,7 +16,7 @@ const YEARS = [
 ];
 const x1 = { id: 1, name: 'X1', archivedAt: null, level: 1, cycle: 1, hasSpecialties: false };
 const oldClass = { ...x1, id: 9, name: 'Prépa', archivedAt: '2026-08-01T00:00:00Z' };
-const promotion = { id: 7, name: 'X2031', archivedAt: null };
+const promotion = { departmentId: 1, id: 7, name: 'X2031', archivedAt: null };
 const list = (...items: object[]) => ({ items, total: items.length });
 
 describe('DepartmentDetail', () => {

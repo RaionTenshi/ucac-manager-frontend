@@ -87,7 +87,7 @@ return steps.find((step) => canDo(step.kind)) ?? null;
 
 **Où le trouver ?**
 - `src/app/features/years/services/path-rules.ts`, ligne 32 : l'escalier d'un étudiant.
-- `src/app/features/years/services/path-rules.spec.ts`, ligne 59 : le redoublement, testé.
+- `src/app/features/years/services/path-rules.spec.ts`, ligne 60 : le redoublement, testé.
 
 **Le code expliqué :** (`src/app/features/years/services/path-rules.ts`, à partir de la ligne 37)
 
@@ -214,7 +214,7 @@ return from(groups).pipe(concatMap(send), toArray());
 **Où le trouver ?**
 - `src/app/features/years/pages/year-results/year-results.ts`, ligne 229 : ce qui est affiché, en un seul texte.
 - `src/app/features/years/pages/year-results/year-results.ts`, ligne 234 : les étudiants cochés.
-- `src/app/features/years/pages/year-results/year-results.spec.ts`, ligne 168 : le test.
+- `src/app/features/years/pages/year-results/year-results.spec.ts`, ligne 170 : le test.
 
 **Le code expliqué :** (`src/app/features/years/pages/year-results/year-results.ts`, à partir de la ligne 229)
 
@@ -350,7 +350,7 @@ protected readonly year = computed(() => {
 
 **Où le trouver ?**
 - `src/app/core/progressions/services/path-reading.ts`, ligne 23 : enlever les motifs.
-- `src/app/features/people/pages/person-record/person-record.ts`, ligne 212 : la même règle sur la fiche.
+- `src/app/features/people/pages/person-record/person-record.ts`, ligne 211 : la même règle sur la fiche.
 - `src/app/features/years/pages/student-progress/student-progress.ts`, ligne 109 : la règle sur le parcours.
 
 **Le code expliqué :** (`src/app/core/progressions/services/path-reading.ts`, à partir de la ligne 23)
@@ -427,7 +427,7 @@ Un fichier `.spec.ts` contient des tests. Un fichier `.html` est l'écran du fic
 
 | Fichier | Rôle |
 |---|---|
-| `home/models/child.ts` | L'enfant d'un parent connecté. |
+| `home/models/child.ts` | L'enfant d'un parent connecté. Parti dans `core/people/models/child.ts` au module 5. |
 | `home/pages/home/home.html` | L'écran de `home.ts`. |
 | `home/pages/home/home.ts` | L'accueil. Raccourcis « Années », « Mon parcours » et un par enfant. |
 | `home/services/home-api.ts` | Les appels de l'accueil. La liste des enfants ajoutée. |

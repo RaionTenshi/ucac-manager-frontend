@@ -1,4 +1,4 @@
-import { Component, computed, input } from '@angular/core';
+import { booleanAttribute, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Progression } from '@core/progressions/models/progression';
@@ -18,6 +18,8 @@ import { yearNameOf } from '../../../services/path-rules';
 })
 export class PathYearCard {
   readonly line = input.required<Progression>();
+  /** L'utilisateur peut lire le programme de cette classe. */
+  readonly showsProgramme = input(false, { transform: booleanAttribute });
 
   protected readonly yearName = computed(() => yearNameOf(this.line()));
   protected readonly look = computed(() => YEAR_RESULT_LOOKS[this.line().result]);

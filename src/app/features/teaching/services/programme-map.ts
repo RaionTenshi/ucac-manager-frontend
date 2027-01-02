@@ -1,9 +1,10 @@
 import { inject, Service } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { MapColumn, MapTag } from '@shared/ui/organisms/block-map/map-column';
+import { titleIn } from '@shared/pipes/title-in';
 import { ProgrammeClass } from '../models/programme-class';
 import { ProgrammeUnit } from '../models/programme-unit';
-import { CreditCount, moduleTitle, SemesterProgramme } from './programme-reading';
+import { CreditCount, SemesterProgramme } from './programme-reading';
 
 /** Écrit un programme pour la carte en colonnes : ses textes, dans la langue affichée. */
 @Service()
@@ -28,7 +29,7 @@ export class ProgrammeMap {
         tags: this.tagsOf(unit, shown?.hasSpecialties ?? false, showsOutdated),
         items: unit.modules.map((module) => ({
           id: module.lineId,
-          label: moduleTitle(module, this.transloco.activeLang()),
+          label: titleIn(module, this.transloco.activeLang()),
           note: this.credits(module.credits, 'teaching.credits.unknown'),
         })),
       })),

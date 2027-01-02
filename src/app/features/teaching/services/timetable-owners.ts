@@ -40,7 +40,8 @@ export class TimetableOwners {
 
   private readonly yearList = this.structure.yearsResource();
   private readonly years = computed(() => valueOf(this.yearList) ?? []);
-  private readonly year = computed(() => this.yearOf(this.asked.day()));
+  /** L'année du jour montré. */
+  readonly year = computed(() => this.yearOf(this.asked.day()));
   private readonly yearClasses = new YearClasses(this.canReadStructure, () => this.year()?.id);
   private readonly departmentList = this.structure.departmentsResource(this.canReadStructure);
   private readonly siteList = this.structure.sitesResource(this.canReadStructure);
@@ -113,6 +114,23 @@ export class TimetableOwners {
     return isShared && this.departments().length === 1
       ? this.classes().map((one) => one.className)
       : null;
+  });
+
+  /**
+   * L'étudiant dont on peut aussi lire la présence : soi-même, son enfant, ou n'importe lequel avec
+   * le droit. Pour les autres, on ne la demande pas : le serveur la refuserait.
+   */
+  readonly presenceOf = computed<number | null>(() => {
+    const [shown, user] = [this.shown(), this.account.user()];
+    if (shown?.kind === 'me') {
+      return user && this.situations().includes('STUDENT') ? user.personId : null;
+    }
+    if (shown?.kind !== 'student') {
+      return null;
+    }
+    const isOwn =
+      shown.id === user?.personId || this.children().some((one) => one.personId === shown.id);
+    return isOwn || this.account.has(PERMISSIONS.viewPresence) ? shown.id : null;
   });
 
   constructor(private readonly asked: AskedTimetable) {}

@@ -27,6 +27,7 @@ import { SegmentedBar } from '@shared/ui/molecules/segmented-bar/segmented-bar';
 import { ConfirmDialog } from '@shared/ui/organisms/confirm-dialog/confirm-dialog';
 import { FormPanel } from '@shared/ui/organisms/form-panel/form-panel';
 import { ContentPage } from '@shared/ui/templates/content-page/content-page';
+import { LocalTitlePipe } from '@shared/pipes/local-title-pipe';
 import { ActivityForm } from '../../components/organisms/activity-form/activity-form';
 import { SessionCard } from '../../components/organisms/session-card/session-card';
 import {
@@ -35,7 +36,6 @@ import {
 } from '../../components/organisms/session-form/session-form';
 import { ActivityValues } from '../../models/activity';
 import { ActivityType } from '../../models/activity-type';
-import { ModuleTitlePipe } from '../../pipes/module-title-pipe';
 import { ActivityApi } from '../../services/activity-api';
 import { ActivityChoices } from '../../services/activity-choices';
 import { groupOf, inOrder, locksOf, SessionGroup } from '../../services/activity-locks';
@@ -71,7 +71,7 @@ const GROUP_KEYS: Readonly<Record<SessionGroup, string>> = {
     FormPanel,
     FullNamePipe,
     Icon,
-    ModuleTitlePipe,
+    LocalTitlePipe,
     RingGauge,
     RuleNotice,
     SegmentedBar,
@@ -102,6 +102,14 @@ export class ActivityDetail {
   );
   private readonly participantList = this.api.participantsResource(this.activityId);
   private readonly sessionList = this.sessionApi.sessionsOf(this.activityId, () => true);
+  /** Une lecture par page de séances, et seulement pour les pages qui existent. */
+  private readonly countLists = this.sessionList.resources.map((sessions, page) =>
+    this.sessionApi.presenceCountsResource(
+      this.activityId,
+      page,
+      () => (valueOf(sessions)?.items.length ?? 0) > 0,
+    ),
+  );
   private readonly yearList = inject(SchoolStructure).yearsResource();
   protected readonly panel = new PanelState<ActivityPanel>();
   private readonly typeList = inject(ActivityTypeApi).typesResource();
@@ -114,7 +122,7 @@ export class ActivityDetail {
   ];
   protected readonly failure = computed(() => firstFailureOf(this.resources));
   /** Les heures et les participants ont leurs propres droits : un refus n'empêche pas de lire le reste. */
-  private readonly extras = [this.hourCount, this.participantList];
+  private readonly extras = [this.hourCount, this.participantList, ...this.countLists];
   protected readonly extraFailure = computed(() => {
     const failures = this.extras.map((one) => firstFailureOf([one]));
     return failures.find((one) => one !== null && !REFUSALS.includes(one.code ?? '')) ?? null;
@@ -186,6 +194,14 @@ export class ActivityDetail {
     const group = this.shownGroup();
     return (this.sessions() ?? []).filter((one) => group === null || groupOf(one) === group);
   });
+
+  /** Combien étaient là, par numéro de séance. */
+  protected readonly counts = computed(
+    () =>
+      new Map(
+        this.countLists.flatMap((list) => valueOf(list) ?? []).map((one) => [one.sessionId, one]),
+      ),
+  );
 
   private readonly writable = computed(() => {
     const year = this.year();

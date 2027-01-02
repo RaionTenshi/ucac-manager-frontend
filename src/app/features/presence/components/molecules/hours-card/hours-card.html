@@ -1,0 +1,20 @@
+<p class="font-title text-lg font-semibold wrap-anywhere">{{ name() }}</p>
+<app-bullet-bar
+  class="my-2"
+  [done]="hours().done"
+  [planned]="0"
+  [target]="hours().planned"
+  [label]="
+    'presence.hours.line'
+      | transloco: { done: hours().done | localNumber, planned: hours().planned | localNumber }
+  "
+/>
+<p class="flex flex-wrap justify-between gap-x-4">
+  <span class="font-semibold tabular-nums">{{
+    'presence.hours.line'
+      | transloco: { done: hours().done | localNumber, planned: hours().planned | localNumber }
+  }}</span>
+  <span class="text-content-muted">{{
+    'presence.hours.sessions' | transloco: { count: hours().sessions }
+  }}</span>
+</p>

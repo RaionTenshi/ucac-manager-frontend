@@ -4,8 +4,8 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { Skeleton } from '@shared/ui/atoms/skeleton/skeleton';
 import { SearchBox } from '@shared/ui/molecules/search-box/search-box';
 import { plain } from '@shared/ui/organisms/search-select/search-options';
+import { LocalTitlePipe } from '@shared/pipes/local-title-pipe';
 import { TeachingUnit } from '../../../models/teaching-unit';
-import { ModuleTitlePipe } from '../../../pipes/module-title-pipe';
 
 let lastPickerNumber = 0;
 
@@ -15,7 +15,7 @@ let lastPickerNumber = 0;
  */
 @Component({
   selector: 'app-unit-picker',
-  imports: [ModuleTitlePipe, SearchBox, Skeleton, TranslocoPipe],
+  imports: [LocalTitlePipe, SearchBox, Skeleton, TranslocoPipe],
   templateUrl: './unit-picker.html',
   host: { class: 'block' },
 })

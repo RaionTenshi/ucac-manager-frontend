@@ -1,0 +1,52 @@
+<div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+  <div class="min-w-0">
+    <a
+      appTextLink
+      class="font-title text-lg wrap-anywhere"
+      [routerLink]="['/sessions', record().sessionId]"
+      >{{ record().activityName }}</a
+    >
+    @if (record().module; as module) {
+      <p class="wrap-anywhere">{{ module | localTitle }}</p>
+    }
+    <p class="text-content-muted tabular-nums">
+      @if (day()) {
+        {{ day() }},
+      }
+      {{ 'sessions.times' | transloco: { from: record().startTime, to: record().endTime } }}
+    </p>
+  </div>
+  <app-status-chip [tone]="look().tone" [icon]="look().icon">{{
+    look().key | transloco
+  }}</app-status-chip>
+</div>
+<p class="mt-1 font-semibold">
+  {{
+    'presence.report.hoursOf'
+      | transloco
+        : {
+            counted: record().countedHours | localNumber,
+            total: record().sessionHours | localNumber,
+          }
+  }}
+</p>
+<button
+  appButton
+  class="mt-3"
+  variant="outline"
+  [attr.aria-expanded]="opened()"
+  (click)="toggleSignatures.emit()"
+>
+  {{ (opened() ? 'presence.report.hideSignatures' : 'presence.report.signatures') | transloco }}
+</button>
+@if (opened()) {
+  <div class="mt-4">
+    @if (problem(); as message) {
+      <app-rule-notice [message]="message" />
+    } @else if (signatures(); as list) {
+      <app-signature-cards [label]="'presence.signature.all' | transloco" [signatures]="list" />
+    } @else {
+      <app-skeleton class="h-32" />
+    }
+  </div>
+}

@@ -1,0 +1,7 @@
+<span>{{ least() }}</span>
+<span class="flex gap-1" aria-hidden="true">
+  @for (color of colors; track color) {
+    <span class="h-4 w-6 rounded-sm" [class]="color"></span>
+  }
+</span>
+<span>{{ most() }}</span>

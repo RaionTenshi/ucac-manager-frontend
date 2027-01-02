@@ -87,6 +87,31 @@ export const routes: Routes = [
           ),
       },
       {
+        // Sans droit demandé : un intervenant n'en a pas besoin (ACC-10). Le serveur refuse les autres.
+        path: 'sessions/:sessionId/presence',
+        title: 'presence.sheet.title',
+        canMatch: [numericIdsGuard],
+        canDeactivate: [openPanelGuard],
+        loadComponent: () =>
+          import('@features/presence/pages/session-presence/session-presence').then(
+            (m) => m.SessionPresence,
+          ),
+      },
+      {
+        path: 'presence',
+        loadChildren: () =>
+          import('@features/presence/presence.routes').then((m) => m.presenceRoutes),
+      },
+      {
+        path: 'hours',
+        loadChildren: () => import('@features/presence/hours.routes').then((m) => m.hoursRoutes),
+      },
+      {
+        path: 'sign',
+        title: 'presence.sign.title',
+        loadComponent: () => import('@features/presence/pages/sign/sign').then((m) => m.Sign),
+      },
+      {
         path: 'accounts',
         loadChildren: () =>
           import('@features/accounts/accounts.routes').then((m) => m.accountRoutes),

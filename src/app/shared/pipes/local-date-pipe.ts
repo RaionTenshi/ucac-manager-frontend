@@ -4,13 +4,21 @@ import { localeOf } from '@shared/models/language';
 
 /**
  * `full` écrit aussi le jour de la semaine : « mardi 12 janvier 2027 ». `weekday` n'écrit que lui, en
- * court : « mar. ». `dayNumber` n'écrit que le numéro : « 12 ».
+ * court : « mar. ». `dayNumber` n'écrit que le numéro : « 12 ». `dayMonth` écrit « 12 janv. », et
+ * `month` « janvier 2027 ».
  */
-export type DateStyle = 'full' | 'long' | 'medium' | 'short' | 'weekday' | 'dayNumber';
+export type DateStyle =
+  'full' | 'long' | 'medium' | 'short' | 'weekday' | 'dayNumber' | 'dayMonth' | 'month';
 
-const PART_STYLES: Readonly<Partial<Record<DateStyle, Intl.DateTimeFormatOptions>>> = {
+const STYLES: Readonly<Record<DateStyle, Intl.DateTimeFormatOptions>> = {
+  full: { dateStyle: 'full' },
+  long: { dateStyle: 'long' },
+  medium: { dateStyle: 'medium' },
+  short: { dateStyle: 'short' },
   weekday: { weekday: 'short' },
   dayNumber: { day: 'numeric' },
+  dayMonth: { day: 'numeric', month: 'short' },
+  month: { month: 'long', year: 'numeric' },
 };
 
 const CALENDAR_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -39,9 +47,7 @@ export class LocalDatePipe implements PipeTransform {
     if (!formatter) {
       // Un jour n'a pas d'heure. Sans UTC, il reculerait d'un jour à l'ouest de Greenwich.
       formatter = new Intl.DateTimeFormat(locale, {
-        ...(style === 'weekday' || style === 'dayNumber'
-          ? PART_STYLES[style]
-          : { dateStyle: style }),
+        ...STYLES[style],
         timeZone: 'UTC',
       });
       this.formatters.set(key, formatter);

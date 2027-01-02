@@ -39,6 +39,10 @@ export const PERMISSIONS = {
   viewGroups: 'GROUPE.VOIR',
   createGroups: 'GROUPE.CREER',
   updateGroups: 'GROUPE.MODIFIER',
+  viewPresence: 'PRESENCE.VOIR',
+  updatePresence: 'PRESENCE.MODIFIER',
+  correctPresence: 'PRESENCE.CORRIGER',
+  justifyPresence: 'PRESENCE.JUSTIFIER',
 } as const;
 
 export type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];

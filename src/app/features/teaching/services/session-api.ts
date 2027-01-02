@@ -2,9 +2,12 @@ import { HttpClient, httpResource, HttpResourceRef } from '@angular/common/http'
 import { inject, Service } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import { API_BASE_URL } from '@core/config/api-base-url';
+import { PAGE_SIZE } from '@core/http/mappers/page-mapper';
 import { longList, LongList } from '@core/http/services/long-list';
 import { toSession, toSessions } from '@core/sessions/mappers/session-mapper';
 import { Session } from '@core/sessions/models/session';
+import { toPresenceCounts } from '../mappers/presence-count-mapper';
+import { PresenceCount } from '../models/presence-count';
 import { SessionDraft } from '../models/session-draft';
 
 /** Les séances (PRG-10 à PRG-13, PRG-19). Une séance ne s'efface jamais : elle s'annule. */
@@ -16,6 +19,27 @@ export class SessionApi {
   /** Toutes les séances d'une activité, annulées comprises. */
   sessionsOf(activityId: () => number, needed: () => boolean): LongList<Session> {
     return longList(needed, () => this.seriesUrl(activityId()), toSession);
+  }
+
+  /**
+   * Les présents d'une page de séances : la page 1 d'ici parle des séances de la page 1 de
+   * `sessionsOf`. Une séance sans statut enregistré n'y est pas.
+   */
+  presenceCountsResource(
+    activityId: () => number,
+    page: number,
+    needed: () => boolean,
+  ): HttpResourceRef<readonly PresenceCount[] | undefined> {
+    return httpResource(
+      () =>
+        needed()
+          ? {
+              url: `${this.baseUrl}/activities/${activityId()}/presence-counts`,
+              params: { page, size: PAGE_SIZE },
+            }
+          : undefined,
+      { parse: toPresenceCounts },
+    );
   }
 
   sessionResource(id: () => number): HttpResourceRef<Session | undefined> {

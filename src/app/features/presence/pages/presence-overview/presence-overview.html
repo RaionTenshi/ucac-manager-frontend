@@ -1,0 +1,46 @@
+<app-content-page
+  [title]="'presence.classes.title' | transloco"
+  [subtitle]="'presence.classes.question' | transloco"
+>
+  @if (period.days(); as days) {
+    <div class="mb-6 flex flex-wrap items-end gap-4">
+      <app-form-field [label]="'presence.report.year' | transloco">
+        <select appSelectInput (change)="period.chooseYear($event)">
+          @for (one of period.years(); track one.id) {
+            <option [value]="one.id" [selected]="one.id === period.year()?.id">
+              {{ one.name }}
+            </option>
+          }
+        </select>
+      </app-form-field>
+      <app-period-choice
+        allowsWholeYear
+        [year]="days"
+        [period]="period.asked()"
+        (choose)="period.choosePeriod($event)"
+      />
+    </div>
+  }
+  @if (failure(); as failure) {
+    <app-error-state
+      [message]="failure.message ?? (failure.fallbackKey | transloco)"
+      [retryLabel]="'common.retry' | transloco"
+      (retry)="reload()"
+    />
+  } @else if (period.noYear()) {
+    <app-empty-state icon="calendar-blank" [message]="'home.noOpenYear' | transloco" />
+  } @else if (rows(); as rows) {
+    @if (rows.length > 0) {
+      <p class="mb-3 text-content-muted">{{ 'presence.classes.order' | transloco }}</p>
+      <app-ranked-bars [label]="'presence.classes.title' | transloco" [rows]="rows" />
+    } @else {
+      <app-empty-state icon="check-square" [message]="'presence.classes.empty' | transloco" />
+    }
+  } @else {
+    <div class="flex flex-col gap-3">
+      @for (place of [1, 2, 3, 4]; track place) {
+        <app-skeleton class="h-28" />
+      }
+    </div>
+  }
+</app-content-page>

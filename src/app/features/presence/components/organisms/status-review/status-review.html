@@ -1,0 +1,24 @@
+@for (group of groups(); track group.status) {
+  <app-disclosure-section
+    [icon]="group.look.icon"
+    [label]="group.look.key | transloco"
+    [summary]="'presence.sheet.students' | transloco: { count: group.students.length }"
+    [open]="group.status !== 'PRESENT'"
+  >
+    <ul class="grid gap-3 lg:grid-cols-2">
+      @for (student of group.students; track student.personId) {
+        <li>
+          <app-status-row
+            [student]="student"
+            [draft]="drafts().get(student.personId) ?? null"
+            [opened]="opened()"
+            [editable]="group.editable"
+            [justifiable]="justifiable()"
+            (choose)="choose.emit({ student, status: $event })"
+            (justify)="justify.emit(student)"
+          />
+        </li>
+      }
+    </ul>
+  </app-disclosure-section>
+}

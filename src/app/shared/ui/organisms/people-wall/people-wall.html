@@ -1,0 +1,32 @@
+<ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4" [attr.aria-label]="label()">
+  @for (person of people(); track person.id) {
+    <li>
+      <button
+        type="button"
+        class="flex h-full min-h-32 w-full flex-col items-center justify-center gap-2 rounded-card border-2 bg-surface p-3 text-center transition-shadow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary enabled:cursor-pointer enabled:hover:shadow-raised motion-reduce:transition-none"
+        [class]="person.lit ? 'border-primary' : 'border-dashed border-outline'"
+        [disabled]="!pressable() || person.busy"
+        [attr.aria-pressed]="pressable() ? person.lit : null"
+        [attr.aria-busy]="person.busy"
+        (click)="press.emit(person.id)"
+      >
+        @if (person.busy) {
+          <span
+            class="m-1.5 size-8 animate-spin rounded-full border-2 border-primary border-t-transparent motion-reduce:animate-none"
+            aria-hidden="true"
+          ></span>
+        } @else if (person.lit) {
+          <app-icon
+            class="my-1.5 animate-rise text-success motion-reduce:animate-none"
+            name="check-circle"
+            size="large"
+          />
+        } @else {
+          <app-initials-avatar [name]="person.name" />
+        }
+        <span class="w-full font-semibold wrap-anywhere">{{ person.name }}</span>
+        <span class="text-content-muted">{{ person.state }}</span>
+      </button>
+    </li>
+  }
+</ul>

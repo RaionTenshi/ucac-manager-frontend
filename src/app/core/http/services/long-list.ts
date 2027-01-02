@@ -7,6 +7,12 @@ import { valueOf } from './resource-reading';
 /** Assez pour 500 éléments. Au-delà, une recherche par le serveur serait nécessaire. */
 const MOST_PAGES = 5;
 
+export interface LongListOptions {
+  /** Où est la page dans la réponse, quand le serveur l'a rangée avec autre chose. */
+  readonly pageOf?: (response: unknown) => unknown;
+  readonly mostPages?: number;
+}
+
 export interface LongList<T> {
   /** `null` tant que tout n'est pas lu : une liste coupée ferait croire que le reste n'existe pas. */
   readonly items: Signal<readonly T[] | null>;
@@ -22,11 +28,12 @@ export function longList<T>(
   url: string | (() => string),
   toOne: (value: unknown) => T,
   filters: () => Readonly<Record<string, string | number>> = () => ({}),
+  { pageOf = (response: unknown) => response, mostPages = MOST_PAGES }: LongListOptions = {},
 ): LongList<T> {
   const resources: HttpResourceRef<Page<T> | undefined>[] = [];
   const isNeeded = (page: number) =>
     page === 0 ? needed() : (valueOf(resources[0] ?? null)?.total ?? 0) > page * PAGE_SIZE;
-  for (let page = 0; page < MOST_PAGES; page++) {
+  for (let page = 0; page < mostPages; page++) {
     resources.push(
       httpResource(
         () =>
@@ -36,7 +43,7 @@ export function longList<T>(
                 params: { ...filters(), page, size: PAGE_SIZE },
               }
             : undefined,
-        { parse: toPage(toOne) },
+        { parse: (response: unknown) => toPage(toOne)(pageOf(response)) },
       ),
     );
   }

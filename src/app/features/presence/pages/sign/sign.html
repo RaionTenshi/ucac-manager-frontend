@@ -1,0 +1,120 @@
+<app-content-page [title]="'presence.sign.title' | transloco">
+  @if (failure(); as failure) {
+    <app-error-state
+      [message]="failure.message ?? (failure.fallbackKey | transloco)"
+      [retryLabel]="'common.retry' | transloco"
+      (retry)="reload()"
+    />
+  } @else if (loading()) {
+    <app-skeleton class="mx-auto h-72 max-w-md" />
+  } @else {
+    <div class="mx-auto flex max-w-md flex-col items-center gap-6 text-center">
+      @if (current(); as signature) {
+        <div>
+          <h2 class="font-title text-2xl font-semibold wrap-anywhere">
+            {{ signature.activityName }}
+          </h2>
+          <p class="text-content-muted">
+            {{ 'presence.signature.number' | transloco: { number: signature.number } }}
+          </p>
+        </div>
+        @if (signature.positionRequired && !signature.signed) {
+          <p class="flex items-start gap-3 rounded-card bg-surface p-4 text-left shadow-card">
+            <app-icon class="text-primary" name="map-pin" />
+            <span>{{ 'presence.sign.whyPosition' | transloco }}</span>
+          </p>
+        }
+        @if (signature.signed) {
+          <app-progress-ring class="size-64" [percent]="100">
+            <div class="flex flex-col items-center gap-2 p-6" role="status">
+              <app-icon
+                class="animate-rise text-success motion-reduce:animate-none"
+                name="check-circle"
+                size="drawing"
+              />
+              <p class="font-title text-2xl font-bold">{{ 'presence.sign.done' | transloco }}</p>
+              @if (signedTime(); as time) {
+                <p class="text-lg tabular-nums">{{ 'presence.sign.at' | transloco: { time } }}</p>
+              }
+            </div>
+          </app-progress-ring>
+        } @else {
+          <app-progress-ring class="size-64" [percent]="countdown()?.percent ?? 0">
+            <button
+              appRoundButton
+              class="size-52"
+              [busy]="signing.busy()"
+              [disabled]="!online()"
+              (click)="sign(signature)"
+            >
+              {{ (signing.busy() ? 'presence.sign.sending' : 'presence.sign.action') | transloco }}
+            </button>
+          </app-progress-ring>
+          <p class="text-lg tabular-nums">
+            {{ 'presence.timeLeft' | transloco: { time: countdown()?.text } }}
+          </p>
+          @if (!online()) {
+            <p class="font-semibold">{{ 'presence.sign.offline' | transloco }}</p>
+          }
+        }
+      } @else {
+        <app-icon class="text-primary" name="clock" size="drawing" />
+        <p class="text-lg">
+          {{ (running() ? 'presence.sign.waiting' : 'presence.sign.nothing') | transloco }}
+        </p>
+        @if (session(); as session) {
+          <div class="w-full rounded-card bg-surface p-5 shadow-card">
+            <p class="text-content-muted">
+              {{ (running() ? 'home.now' : 'home.next') | transloco }}
+            </p>
+            <p class="font-title text-2xl font-semibold wrap-anywhere">
+              {{ session.activity.name }}
+            </p>
+            <p class="tabular-nums">
+              {{
+                'home.when'
+                  | transloco
+                    : {
+                        day: session.day | localDate: 'full',
+                        from: session.startTime,
+                        to: session.endTime,
+                      }
+              }}
+            </p>
+            <a appTextLink class="mt-2" [routerLink]="['/sessions', session.id]">{{
+              'timetable.openSession' | transloco
+            }}</a>
+          </div>
+        }
+        <button appButton variant="outline" (click)="reload()">
+          <app-icon name="arrow-clockwise" size="small" />
+          {{ 'presence.sign.refresh' | transloco }}
+        </button>
+      }
+
+      @if (signing.problem(); as problem) {
+        <app-rule-notice
+          class="w-full text-left"
+          [message]="problem.message ?? (problem.messageKey | transloco)"
+        >
+          @if (problem.adviceKey; as advice) {
+            <p>{{ advice | transloco }}</p>
+          }
+        </app-rule-notice>
+      }
+
+      @if (signatures().length > 0) {
+        <section class="w-full" aria-labelledby="signatures-title">
+          <h3 class="mb-3 font-title text-xl font-semibold" id="signatures-title">
+            {{ 'presence.signature.all' | transloco }}
+          </h3>
+          <app-signature-cards
+            [label]="'presence.signature.all' | transloco"
+            [signatures]="signatures()"
+            [openNumber]="current()?.number ?? null"
+          />
+        </section>
+      }
+    </div>
+  }
+</app-content-page>

@@ -1,5 +1,5 @@
 import { ApiFailure, ApiFailureDetail } from '@core/http/models/api-failure';
-import { daysInTheWay, knownName, refusalsBySession } from './session-refusals';
+import { daysInTheWay, refusalsBySession } from './session-refusals';
 
 describe('session refusals', () => {
   const failure = (code: string, details: readonly ApiFailureDetail[]): ApiFailure => ({
@@ -34,7 +34,6 @@ describe('session refusals', () => {
   it('should name the person without a contract', () => {
     const one = failure('HOST_WITHOUT_CONTRACT', [detail('sessions[0]', 'Paul Essomba')]);
     expect(refusalsBySession(one).get(0)).toEqual([{ overlap: null, person: 'Paul Essomba' }]);
-    expect(knownName('null')).toBe('');
   });
 
   it('should only list the days that prevent a deletion', () => {

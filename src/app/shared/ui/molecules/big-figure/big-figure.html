@@ -1,0 +1,6 @@
+<p class="text-lg">{{ label() }}</p>
+<p class="font-title text-6xl font-bold">{{ value() }}</p>
+@if (detail()) {
+  <p class="mt-1 text-lg">{{ detail() }}</p>
+}
+<ng-content />

@@ -1,0 +1,312 @@
+<app-content-page
+  [title]="'presence.sheet.title' | transloco"
+  [subtitle]="sheet()?.session?.activity?.name ?? null"
+>
+  <app-breadcrumb
+    [label]="'navigation.breadcrumb' | transloco"
+    [parents]="parents()"
+    [current]="'presence.sheet.title' | transloco"
+  />
+  @if (look(); as look) {
+    <app-status-chip status [tone]="look.tone" [icon]="look.icon">{{
+      look.key | transloco
+    }}</app-status-chip>
+  }
+
+  @if (failure(); as failure) {
+    <app-error-state
+      [message]="messageOf(failure) ?? ''"
+      [retryLabel]="'common.retry' | transloco"
+      (retry)="reload()"
+    />
+  } @else if (sheet(); as sheet) {
+    <section class="rounded-card bg-primary p-6 text-on-primary" aria-labelledby="hero-title">
+      <div class="flex flex-wrap items-center gap-6">
+        @if (openedCount() > 0 && stage() === 'during') {
+          <app-progress-ring class="size-40 shrink-0" tone="panel" [percent]="signedPercent()">
+            <p class="flex flex-col items-center leading-none">
+              <span class="font-title text-4xl font-bold tabular-nums">{{ signedCount() }}</span>
+              <span class="mt-1">{{
+                'presence.sheet.outOf' | transloco: { total: sheet.students.length }
+              }}</span>
+            </p>
+          </app-progress-ring>
+        }
+        <div class="min-w-0 flex-1 basis-60">
+          <h2 class="font-title text-2xl font-semibold" id="hero-title">
+            {{ sheet.session.day | localDate: 'full' }}
+          </h2>
+          <p class="tabular-nums">
+            {{
+              'sessions.times'
+                | transloco: { from: sheet.session.startTime, to: sheet.session.endTime }
+            }}
+          </p>
+          @switch (stage()) {
+            @case ('before') {
+              <p class="mt-3 text-lg">
+                {{
+                  (selfSigned() ? 'presence.sheet.selfSigned' : 'presence.sheet.before') | transloco
+                }}
+              </p>
+            }
+            @case ('during') {
+              @if (shownOpening(); as opening) {
+                <p class="mt-3 font-title text-2xl font-semibold tabular-nums">
+                  @if (countdown()?.over) {
+                    {{ 'presence.sheet.closed' | transloco: { number: opening.number } }}
+                  } @else {
+                    {{
+                      'presence.sheet.open'
+                        | transloco: { number: opening.number, time: countdown()?.text }
+                    }}
+                  }
+                </p>
+              } @else {
+                <p class="mt-3 text-lg">
+                  {{
+                    (selfSigned() ? 'presence.sheet.selfSigned' : 'presence.sheet.nothingOpen')
+                      | transloco
+                  }}
+                </p>
+              }
+            }
+            @case ('after') {
+              @if (finalMoment(); as final) {
+                <p class="mt-3 text-lg">
+                  {{
+                    'presence.sheet.finalOn'
+                      | transloco: { day: final.day | localDate: 'full', time: final.time }
+                  }}
+                </p>
+              }
+            }
+            @case ('final') {
+              <p class="mt-3 text-lg">{{ 'presence.sheet.final' | transloco }}</p>
+            }
+            @default {
+              <p class="mt-3 text-lg">{{ 'presence.sheet.none' | transloco }}</p>
+            }
+          }
+        </div>
+      </div>
+      @if (actions()?.run) {
+        @if (nextSignature(); as next) {
+          <div class="mt-6 border-t border-on-primary pt-5">
+            <p class="mb-3">
+              {{ 'presence.open.worth' | transloco: { hours: next.hours | localNumber } }}
+              {{ 'presence.open.onlyOnce' | transloco }}
+            </p>
+            <div class="flex flex-wrap items-center gap-4">
+              <app-choice-switch
+                [label]="'presence.open.duration' | transloco"
+                [options]="durations()"
+                [value]="duration()"
+                (choose)="duration.set($event)"
+              />
+              <button
+                appButton
+                variant="outline"
+                class="grow sm:grow-0"
+                [loading]="direct.saving()"
+                [disabled]="!online()"
+                (click)="openSignature(next.number)"
+              >
+                {{ 'presence.open.action' | transloco: { number: next.number } }}
+              </button>
+            </div>
+            @if (!online()) {
+              <p class="mt-3">{{ 'offline.action' | transloco }}</p>
+            }
+          </div>
+        }
+      }
+    </section>
+
+    @if (outdated()) {
+      <app-rule-notice class="mt-6" [message]="'presence.sheet.outdated' | transloco">
+        <button appButton variant="outline" (click)="reload()">
+          {{ 'common.retry' | transloco }}
+        </button>
+      </app-rule-notice>
+    }
+    @if (messageOf(direct.failure() ?? marking.failure()); as message) {
+      <app-rule-notice class="mt-6" [message]="message" />
+    }
+
+    @if (sheet.students.length === 0) {
+      <app-empty-state icon="users-three" [message]="'presence.sheet.nobody' | transloco" />
+    } @else if (stage() !== 'none') {
+      @if (reviewShown()) {
+        <section class="mt-8" aria-labelledby="statuses-title">
+          <h2 class="mb-1 font-title text-2xl font-semibold" id="statuses-title">
+            {{ 'presence.sheet.statuses' | transloco }}
+          </h2>
+          <p class="mb-4 text-content-muted">
+            {{
+              (actions()?.set || actions()?.correct
+                ? 'presence.sheet.statusesHelp'
+                : 'presence.sheet.readOnly'
+              ) | transloco
+            }}
+          </p>
+          <app-status-review
+            [students]="sheet.students"
+            [drafts]="drafts()"
+            [opened]="openedCount()"
+            [editable]="(actions()?.set || actions()?.correct) ?? false"
+            [justifiable]="actions()?.justify ?? false"
+            [justifiedEditable]="justifiedEditable()"
+            (choose)="choose($event)"
+            (justify)="panel.open({ kind: 'justify', student: $event })"
+          />
+        </section>
+      } @else if (stage() === 'after' || stage() === 'final') {
+        <app-empty-state
+          icon="warning-circle"
+          [message]="
+            (selfSigned() ? 'presence.sheet.noStatusYet' : 'presence.sheet.neverOpened') | transloco
+          "
+        />
+      }
+      @if (stage() === 'during' || stage() === 'before') {
+        <section class="mt-8" aria-labelledby="wall-title">
+          <h2 class="mb-4 font-title text-2xl font-semibold" id="wall-title">
+            {{ 'presence.sheet.students' | transloco: { count: sheet.students.length } }}
+          </h2>
+          <div class="mb-4 flex flex-wrap items-center gap-3">
+            <app-search-box
+              class="min-w-0 flex-1 basis-60"
+              [label]="'presence.sheet.search' | transloco"
+              [placeholder]="'presence.sheet.search' | transloco"
+              [value]="search()"
+              (find)="search.set($event)"
+            />
+            @if (openingOptions().length > 1 && shownOpening(); as opening) {
+              <app-choice-switch
+                [label]="'presence.signature.all' | transloco"
+                [options]="openingOptions()"
+                [value]="'' + opening.number"
+                (choose)="showOpening($event)"
+              />
+            }
+            @if (openedCount() > 0) {
+              <button
+                appButton
+                variant="outline"
+                [attr.aria-pressed]="onlyMissing()"
+                (click)="onlyMissing.set(!onlyMissing())"
+              >
+                <app-icon [name]="onlyMissing() ? 'check-square' : 'funnel'" size="small" />
+                {{ 'presence.sheet.onlyMissing' | transloco }}
+              </button>
+            }
+          </div>
+          @if (actions()?.run && shownOpening()) {
+            <p class="mb-4 text-content-muted">{{ 'presence.sheet.pressHelp' | transloco }}</p>
+          }
+          @if (wall().length > 0) {
+            <app-people-wall
+              [label]="'presence.sheet.wall' | transloco"
+              [people]="wall()"
+              [pressable]="(actions()?.run ?? false) && shownOpening() !== null && online()"
+              (press)="toggle($event)"
+            />
+          } @else {
+            <p class="py-6 text-center">
+              {{ (search() ? 'presence.sheet.notFound' : 'presence.sheet.allSigned') | transloco }}
+            </p>
+          }
+        </section>
+      }
+    }
+    @if (drafts().size > 0) {
+      <app-action-bar
+        [label]="'presence.sheet.statuses' | transloco"
+        [message]="'presence.sheet.changeCount' | transloco: { count: drafts().size }"
+      >
+        <button appButton variant="outline" [disabled]="direct.saving()" (click)="forgetChanges()">
+          {{ 'common.cancel' | transloco }}
+        </button>
+        <button appButton [loading]="direct.saving()" [disabled]="!online()" (click)="save()">
+          {{ 'common.save' | transloco }}
+        </button>
+      </app-action-bar>
+    }
+  } @else {
+    <app-skeleton class="h-48" />
+    <div class="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+      @for (place of [1, 2, 3, 4, 5, 6, 7, 8]; track place) {
+        <app-skeleton class="h-32" />
+      }
+    </div>
+  }
+</app-content-page>
+
+@if (panel.current(); as open) {
+  <app-form-panel
+    [heading]="panelTitle(open)"
+    [closeLabel]="'common.close' | transloco"
+    [question]="'forms.discardQuestion' | transloco"
+    [discardLabel]="'forms.discard' | transloco"
+    [keepLabel]="'forms.keep' | transloco"
+    [dirty]="panel.dirty()"
+    [asking]="panel.asking()"
+    (dismiss)="panel.requestClose()"
+    (discard)="panel.close()"
+    (keep)="panel.keepEditing()"
+  >
+    <app-reason-form
+      [message]="
+        (open.kind === 'justify' ? 'presence.justify.help' : 'presence.correct.help') | transloco
+      "
+      [reasonLabel]="'sessions.fields.reason' | transloco"
+      [longest]="longestReason"
+      [submitLabel]="
+        (open.kind === 'justify' ? 'presence.justify.action' : 'presence.correct.action')
+          | transloco
+      "
+      [cancelLabel]="'common.close' | transloco"
+      [saving]="panel.saving()"
+      [refusal]="panelRefusal()"
+      [blockedReason]="online() ? null : ('offline.action' | transloco)"
+      (input)="panel.edited()"
+      (abandon)="panel.requestClose()"
+      (save)="giveReason(open, $event)"
+    >
+      @if (open.kind === 'correct') {
+        <ul class="flex flex-col gap-3">
+          @for (change of changes(); track change.personId) {
+            <li class="rounded-control border border-outline p-3">
+              <p class="font-semibold wrap-anywhere">{{ change.name }}</p>
+              <p class="flex flex-wrap items-center gap-1">
+                @if (change.before; as before) {
+                  <app-status-chip [tone]="looks[before].tone" [icon]="looks[before].icon">{{
+                    looks[before].key | transloco
+                  }}</app-status-chip>
+                  <app-icon name="caret-right" size="small" />
+                }
+                <app-status-chip
+                  [tone]="looks[change.after].tone"
+                  [icon]="looks[change.after].icon"
+                  >{{ looks[change.after].key | transloco }}</app-status-chip
+                >
+              </p>
+            </li>
+          }
+        </ul>
+      }
+    </app-reason-form>
+  </app-form-panel>
+}
+@if (leaving.asking()) {
+  <app-confirm-dialog
+    icon="sign-out"
+    [heading]="'forms.discardQuestion' | transloco"
+    [message]="'presence.sheet.leave' | transloco"
+    [confirmLabel]="'forms.discard' | transloco"
+    [cancelLabel]="'forms.keep' | transloco"
+    (dismiss)="leaving.answer(false)"
+    (accept)="leaving.answer(true)"
+  />
+}

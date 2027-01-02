@@ -18,9 +18,9 @@ import { TextInput } from '@shared/ui/atoms/text-input/text-input';
 import { FormField as LabelledField } from '@shared/ui/molecules/form-field/form-field';
 import { FormFooter } from '@shared/ui/molecules/form-footer/form-footer';
 import { RuleNotice } from '@shared/ui/molecules/rule-notice/rule-notice';
+import { LocalTitlePipe } from '@shared/pipes/local-title-pipe';
 import { ClassGroup, GroupValues } from '../../../models/class-group';
 import { ProgrammeUnit } from '../../../models/programme-unit';
-import { ModuleTitlePipe } from '../../../pipes/module-title-pipe';
 
 const LONGEST_NAME = 50;
 
@@ -33,7 +33,7 @@ const LONGEST_NAME = 50;
     FormField,
     FormFooter,
     LabelledField,
-    ModuleTitlePipe,
+    LocalTitlePipe,
     RuleNotice,
     TextInput,
     TranslocoPipe,

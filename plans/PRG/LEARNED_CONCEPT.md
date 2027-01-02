@@ -309,7 +309,7 @@ switch (mode) {
 
 **Où le trouver ?**
 - `src/app/features/teaching/services/session-actions.ts`, ligne 46 : quelle action montrer.
-- `src/app/features/teaching/services/session-api.ts`, ligne 36 : l'envoi.
+- `src/app/features/teaching/services/session-api.ts`, ligne 60 : l'envoi.
 
 **Le code expliqué :** (`src/app/features/teaching/services/session-actions.ts`, à partir de la ligne 58)
 
@@ -387,10 +387,10 @@ return [...draft]
 **Pourquoi on en a besoin ici ?** Sur vingt mardis, deux peuvent tomber en même temps qu'un autre cours. L'app montre lesquels, et propose d'enlever ces jours.
 
 **Où le trouver ?**
-- `src/app/features/teaching/services/session-refusals.ts`, ligne 18 : ranger les refus par séance.
+- `src/app/features/teaching/services/session-refusals.ts`, ligne 17 : ranger les refus par séance.
 - `src/app/core/http/services/to-api-failure.ts`, ligne 52 : lire ce qui a déjà lieu à cette heure.
 
-**Le code expliqué :** (`src/app/features/teaching/services/session-refusals.ts`, à partir de la ligne 23)
+**Le code expliqué :** (`src/app/features/teaching/services/session-refusals.ts`, à partir de la ligne 22)
 
 ```ts
 const place = Number(PLACE.exec(field ?? '')?.[1] ?? 0);
@@ -409,9 +409,9 @@ const place = Number(PLACE.exec(field ?? '')?.[1] ?? 0);
 
 **Pourquoi on en a besoin ici ?** Une seule page « Emploi du temps » sert à un étudiant, à un parent, à un intervenant et à un responsable.
 
-**Où le trouver ?** `src/app/features/teaching/services/timetable-owners.ts`, ligne 74.
+**Où le trouver ?** `src/app/features/teaching/services/timetable-owners.ts`, ligne 75.
 
-**Le code expliqué :** (`src/app/features/teaching/services/timetable-owners.ts`, à partir de la ligne 80)
+**Le code expliqué :** (`src/app/features/teaching/services/timetable-owners.ts`, à partir de la ligne 81)
 
 ```ts
 if (asked && (asked.kind === 'me' || this.canBrowse())) {
@@ -441,11 +441,11 @@ Une responsable planifie l'anglais chaque mardi, de 8 h à 10 h.
 3. **Les jours.** L'app calcule tous les mardis : `src/app/features/teaching/services/session-series.ts`, ligne 29.
 4. **Elle valide.** Le formulaire vérifie qu'il reste un jour et que les heures sont justes : `src/app/features/teaching/components/organisms/session-form/session-form.ts`, ligne 253.
 5. **L'heure de l'école.** Chaque séance est écrite avec le bon fuseau horaire : `src/app/features/teaching/services/session-series.ts`, ligne 52.
-6. **Le formulaire prévient la page,** qui lance l'envoi. Le panneau bloque le bouton pour éviter une double pression : `src/app/features/teaching/pages/activity-detail/activity-detail.ts`, ligne 263.
-7. **L'appel.** Une seule demande part, avec toutes les séances : `src/app/features/teaching/services/session-api.ts`, ligne 26. Les intercepteurs du module 1 ajoutent le jeton et la langue.
+6. **Le formulaire prévient la page,** qui lance l'envoi. Le panneau bloque le bouton pour éviter une double pression : `src/app/features/teaching/pages/activity-detail/activity-detail.ts`, ligne 279.
+7. **L'appel.** Une seule demande part, avec toutes les séances : `src/app/features/teaching/services/session-api.ts`, ligne 50. Les intercepteurs du module 1 ajoutent le jeton et la langue.
 8. **Le serveur.** Il vérifie les contrats et les horaires, puis enregistre tout, ou rien. Il prévient ensuite les personnes concernées.
 9. **Si c'est oui.** Le mapper vérifie la réponse : `src/app/core/sessions/mappers/session-mapper.ts`, ligne 25. Un message confirme, et la page relit les séances et les heures.
-10. **Si c'est non.** Les refus sont rangés par séance : `src/app/features/teaching/services/session-refusals.ts`, ligne 18. Le panneau reste ouvert, avec la saisie.
+10. **Si c'est non.** Les refus sont rangés par séance : `src/app/features/teaching/services/session-refusals.ts`, ligne 17. Le panneau reste ouvert, avec la saisie.
 
 ## 4. La carte des fichiers
 
@@ -553,8 +553,7 @@ Un fichier `.spec.ts` contient des tests. Un fichier `.html` est l'écran du fic
 | `teaching/components/organisms/module-form/module-form.ts` | Le formulaire d'un module. |
 | `teaching/components/organisms/programme-form/programme-form.html` | L'écran de `programme-form.ts`. |
 | `teaching/components/organisms/programme-form/programme-form.ts` | Ajouter, déplacer ou remplacer une UE d'un programme. |
-| `teaching/components/organisms/reason-form/reason-form.html` | L'écran de `reason-form.ts`. |
-| `teaching/components/organisms/reason-form/reason-form.ts` | Écrire un motif. |
+| `../shared/ui/organisms/reason-form/reason-form.ts` et `.html` | Écrire un motif. Déplacé dans `shared` au module 6, car la présence s'en sert aussi. |
 | `teaching/components/organisms/session-card/session-card.html` | L'écran de `session-card.ts`. |
 | `teaching/components/organisms/session-card/session-card.ts` | Une séance dans une liste. |
 | `teaching/components/organisms/session-facts/session-facts.html` | L'écran de `session-facts.ts`. |
@@ -613,7 +612,7 @@ Un fichier `.spec.ts` contient des tests. Un fichier `.html` est l'écran du fic
 | `teaching/pages/timetable/timetable.html` | L'écran de `timetable.ts`. |
 | `teaching/pages/timetable/timetable.spec.ts` | Teste `timetable.ts`. |
 | `teaching/pages/timetable/timetable.ts` | La page « Emploi du temps ». |
-| `teaching/pipes/module-title-pipe.ts` | Le titre d'un module dans la langue affichée. |
+| `teaching/pipes/module-title-pipe.ts` | Le titre d'un module dans la langue affichée. Devenu `src/app/shared/pipes/local-title-pipe.ts` au [module 6](../PRS/LEARNED_CONCEPT.md). |
 | `teaching/programme.routes.ts` | Les adresses des programmes et des groupes. |
 | `teaching/services/activity-api.ts` | Les appels des activités et de leurs heures. |
 | `teaching/services/activity-apis.spec.ts` | Teste les appels des activités et des séances. |

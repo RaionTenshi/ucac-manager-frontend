@@ -14,7 +14,7 @@
   @if (session().activity.module; as module) {
     <div>
       <dt class="text-content-muted">{{ 'teaching.fields.module' | transloco }}</dt>
-      <dd class="font-semibold wrap-anywhere">{{ module | moduleTitle }}</dd>
+      <dd class="font-semibold wrap-anywhere">{{ module | localTitle }}</dd>
     </div>
   }
   <div>

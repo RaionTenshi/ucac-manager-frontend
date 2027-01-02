@@ -13,3 +13,23 @@
 <app-status-chip [tone]="look().tone" [icon]="look().icon">{{
   look().key | transloco
 }}</app-status-chip>
+@if (count(); as count) {
+  <div class="flex w-full items-center gap-3 border-t border-outline pt-3">
+    <app-progress-ring class="size-14 shrink-0" [percent]="percent()">
+      <span class="font-semibold tabular-nums" aria-hidden="true">{{ count.attended }}</span>
+    </app-progress-ring>
+    <p class="min-w-0 grow">
+      <span class="block">{{
+        'presence.counts.present' | transloco: { present: count.attended, expected: count.expected }
+      }}</span>
+      @if (count.late > 0) {
+        <span class="block text-content-muted">{{
+          'presence.counts.late' | transloco: { late: count.late }
+        }}</span>
+      }
+      <a appTextLink [routerLink]="['/sessions', session().id, 'presence']">{{
+        'presence.sheet.see' | transloco
+      }}</a>
+    </p>
+  </div>
+}

@@ -7,12 +7,12 @@ import { TimeBlock } from '@shared/models/time-block';
 import { LocalDatePipe } from '@shared/pipes/local-date-pipe';
 import { ButtonLink } from '@shared/ui/atoms/button/button-link';
 import { StatusChip } from '@shared/ui/atoms/status-chip/status-chip';
-import { ModuleTitlePipe } from '../../../pipes/module-title-pipe';
+import { LocalTitlePipe } from '@shared/pipes/local-title-pipe';
 
 /** L'essentiel d'une séance, quand on appuie dessus dans un emploi du temps. */
 @Component({
   selector: 'app-session-facts',
-  imports: [ButtonLink, LocalDatePipe, ModuleTitlePipe, RouterLink, StatusChip, TranslocoPipe],
+  imports: [ButtonLink, LocalDatePipe, LocalTitlePipe, RouterLink, StatusChip, TranslocoPipe],
   templateUrl: './session-facts.html',
 })
 export class SessionFacts {

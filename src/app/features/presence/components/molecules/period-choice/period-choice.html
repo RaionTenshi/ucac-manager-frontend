@@ -1,0 +1,34 @@
+<app-form-field [label]="'presence.period.label' | transloco">
+  <select appSelectInput #choice (change)="chooseKind(choice.value)">
+    @for (one of options(); track one.value) {
+      <option [value]="one.value" [selected]="one.value === kind()">{{ one.label }}</option>
+    }
+  </select>
+</app-form-field>
+@if (showsDates()) {
+  <app-form-field [label]="'presence.period.from' | transloco">
+    <input
+      appTextInput
+      type="date"
+      #start
+      [min]="year().from"
+      [max]="year().to"
+      [value]="from()"
+      (change)="from.set(start.value); changeDates()"
+    />
+  </app-form-field>
+  <app-form-field
+    [label]="'presence.period.to' | transloco"
+    [error]="isBackwards() ? ('presence.period.backwards' | transloco) : null"
+  >
+    <input
+      appTextInput
+      type="date"
+      #end
+      [min]="year().from"
+      [max]="year().to"
+      [value]="to()"
+      (change)="to.set(end.value); changeDates()"
+    />
+  </app-form-field>
+}

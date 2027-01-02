@@ -20,11 +20,11 @@ import { FormField } from '@shared/ui/molecules/form-field/form-field';
 import { StepTrail } from '@shared/ui/molecules/step-trail/step-trail';
 import { ConfirmDialog } from '@shared/ui/organisms/confirm-dialog/confirm-dialog';
 import { ContentPage } from '@shared/ui/templates/content-page/content-page';
+import { LocalTitlePipe } from '@shared/pipes/local-title-pipe';
 import { TypePicker } from '../../components/molecules/type-picker/type-picker';
 import { ActivityForm } from '../../components/organisms/activity-form/activity-form';
 import { ActivityValues } from '../../models/activity';
 import { ActivityType } from '../../models/activity-type';
-import { ModuleTitlePipe } from '../../pipes/module-title-pipe';
 import { ActivityApi } from '../../services/activity-api';
 import { ActivityChoices } from '../../services/activity-choices';
 import { ActivityTypeApi } from '../../services/activity-type-api';
@@ -53,13 +53,13 @@ const NAME_STEP = 2;
     TranslocoPipe,
     TypePicker,
   ],
-  providers: [ModuleTitlePipe],
+  providers: [LocalTitlePipe],
   templateUrl: './new-activity.html',
   host: { '(window:beforeunload)': 'warnBeforeReload($event)' },
 })
 export class NewActivity {
   private readonly api = inject(ActivityApi);
-  private readonly titles = inject(ModuleTitlePipe);
+  private readonly titles = inject(LocalTitlePipe);
   private readonly confirmation = inject(Confirmation);
   private readonly router = inject(Router);
 

@@ -217,6 +217,23 @@ export class PersonRecord {
       this.isStudent() &&
       (this.isSelf() || this.account.can(PERMISSIONS.viewTimetables, this.target())),
   );
+  protected readonly canOpenPresence = computed(
+    () =>
+      this.isStudent() &&
+      (this.isSelf() || this.account.can(PERMISSIONS.viewPresence, this.target())),
+  );
+  /** Ses propres heures ont leur page. Celles des autres demandent un droit. */
+  protected readonly hoursLink = computed(() => {
+    if (!this.isStaff()) {
+      return null;
+    }
+    if (this.isSelf()) {
+      return { path: '/hours/me', query: {} };
+    }
+    return this.account.has(PERMISSIONS.viewHours)
+      ? { path: '/hours', query: { person: this.personId() } }
+      : null;
+  });
   protected readonly contracts = computed(() => {
     const contracts = valueOf(this.contractList);
     return contracts && latestFirst(contracts);

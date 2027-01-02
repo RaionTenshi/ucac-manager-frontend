@@ -241,10 +241,10 @@ export function listParams(request: ListRequest): Record<string, string | number
 **Pourquoi on en a besoin ici ?** Pour choisir une nationalité, il faut les 190, mais le serveur en donne 100 au plus par page.
 
 **Où le trouver ?**
-- `src/app/core/http/services/long-list.ts`, ligne 20 : lire autant de pages qu'il faut.
+- `src/app/core/http/services/long-list.ts`, ligne 26 : lire autant de pages qu'il faut.
 - `src/app/features/people/services/person-api.ts`, ligne 51 : les nationalités.
 
-**Le code expliqué :** (`src/app/core/http/services/long-list.ts`, à partir de la ligne 27)
+**Le code expliqué :** (`src/app/core/http/services/long-list.ts`, à partir de la ligne 34)
 
 ```ts
 const isNeeded = (page: number) =>
@@ -637,8 +637,8 @@ constructor() {
 
 **Où le trouver ?**
 - `src/app/features/people/pages/person-record/person-record.ts`, ligne 154 : est-ce ma fiche ?
-- `src/app/features/people/pages/person-record/person-record.ts`, ligne 545 : ne pas demander ce qu'on n'a pas le droit de lire.
-- `src/app/shell/shell.ts`, ligne 155 : « Ma fiche » dans le menu du profil.
+- `src/app/features/people/pages/person-record/person-record.ts`, ligne 562 : ne pas demander ce qu'on n'a pas le droit de lire.
+- `src/app/shell/shell.ts`, ligne 165 : « Ma fiche » dans le menu du profil.
 
 **Le code expliqué :** (`src/app/features/people/pages/person-record/person-record.ts`, à partir de la ligne 172)
 

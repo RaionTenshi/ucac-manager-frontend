@@ -1,5 +1,6 @@
 import { schoolClockOf } from '@core/calendar/services/school-time';
 import { ApiFailure, TimeConflict } from '@core/http/models/api-failure';
+import { knownName } from '@core/people/services/known-text';
 
 /** Pourquoi une séance d'un envoi est refusée. Les deux peuvent manquer : le message suffit alors. */
 export interface SessionRefusal {
@@ -9,8 +10,6 @@ export interface SessionRefusal {
 }
 
 const PLACE = /^sessions\[(\d+)\]$/;
-/** Le serveur écrit « null null » quand le nom manque dans la base. */
-const MISSING_NAME = /^(null\s*)+$/;
 
 /**
  * Range un refus par séance, dans l'ordre de l'envoi. Sans numéro, c'est la seule séance de l'envoi.
@@ -28,11 +27,6 @@ export function refusalsBySession(
     refusals.set(place, [...(refusals.get(place) ?? []), refusal]);
   }
   return refusals;
-}
-
-/** Vide si le nom manque : la page écrit alors « Nom à compléter ». */
-export function knownName(name: string): string {
-  return MISSING_NAME.test(name.trim()) ? '' : name.trim();
 }
 
 /** Les jours des séances à venir, quand elles empêchent de supprimer une activité. */

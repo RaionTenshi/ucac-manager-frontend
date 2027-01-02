@@ -86,7 +86,7 @@
           <option value="">{{ 'teaching.choose' | transloco }}</option>
           @if (currentModule(); as module) {
             <option [value]="module.lineId">
-              {{ module.unitNumber }} · {{ module | moduleTitle }}
+              {{ module.unitNumber }} · {{ module | localTitle }}
             </option>
           }
           @for (group of choices().modules(); track group.schoolClass.placementId) {
@@ -94,7 +94,7 @@
               @for (unit of group.units; track unit.unitId) {
                 @for (module of unit.modules; track module.lineId) {
                   <option [value]="module.lineId">
-                    {{ unit.number }} · {{ module | moduleTitle }}
+                    {{ unit.number }} · {{ module | localTitle }}
                   </option>
                 }
               }

@@ -143,10 +143,10 @@
             class="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-card bg-surface p-4 shadow-card"
           >
             <div class="min-w-0 grow basis-60">
-              <h3 class="text-lg font-semibold wrap-anywhere">{{ module | moduleTitle }}</h3>
+              <h3 class="text-lg font-semibold wrap-anywhere">{{ module | localTitle }}</h3>
               @if (module.titleEn && module.titleEn !== module.title) {
                 <p class="wrap-anywhere text-content-muted">
-                  {{ (module | moduleTitle) === module.title ? module.titleEn : module.title }}
+                  {{ (module | localTitle) === module.title ? module.titleEn : module.title }}
                 </p>
               }
             </div>
@@ -165,7 +165,7 @@
                 <button
                   appButton
                   variant="outline"
-                  [attr.aria-label]="'common.editNamed' | transloco: { name: module | moduleTitle }"
+                  [attr.aria-label]="'common.editNamed' | transloco: { name: module | localTitle }"
                   (click)="panel.open({ kind: 'editModule', module })"
                 >
                   <app-icon name="pencil-simple" size="small" />
@@ -177,7 +177,7 @@
                   appButton
                   variant="danger"
                   [attr.aria-label]="
-                    'common.deleteNamed' | transloco: { name: module | moduleTitle }
+                    'common.deleteNamed' | transloco: { name: module | localTitle }
                   "
                   (click)="panel.open({ kind: 'deleteModule', module })"
                 >

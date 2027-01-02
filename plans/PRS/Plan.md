@@ -1,13 +1,13 @@
 # Plan du module PRS : séances et présence
 
-**État : en attente de ton accord.** Aucun code n'est écrit. 1er janvier 2027, à partir de `openapi.json` et du code du backend, commit `5b856bc`.
+**État : approuvé.** La première partie (étapes 1 à 7) est codée et attend ta relecture. Plan du 1er janvier 2027, à partir de `openapi.json` et du code du backend, commit `90281d4`, qui répond à nos demandes.
 
 ## 1. Résumé
 
 - **Ce que fait le module** : l'enseignant ouvre une signature, l'étudiant appuie sur « Je suis présent », puis l'enseignant vérifie les statuts. Chacun consulte ensuite les présences et les heures.
 - **Pour qui** : étudiants et intervenants d'abord, sur leur téléphone. Parents et administration pour consulter.
 - **Deux mots à ne pas confondre** : une **signature** est un moment où l'on signe, et une séance peut en avoir plusieurs. Le **statut** est le résultat final de la séance : Présent, En retard, Absent ou Justifié.
-- **Backend** : rien ne bloque. Cinq demandes sont dans `BACKEND_REQUEST.md`.
+- **Backend** : rien ne bloque et rien n'est en attente. Les réponses sont dans `BACKEND_REQUEST.md`.
 
 **Vraies données** (comptées en lecture seule, sans lire de fiche) :
 
@@ -31,7 +31,7 @@
 | PRS-06 | À la fin, un statut par étudiant, proposé d'après les signatures. Définitif un jour après | P2 | Seuls les statuts changés par l'enseignant sont envoyés. Après un jour, plus de bouton |
 | PRS-07 | Quand l'étudiant signe seul, le statut est automatique. Une personne autorisée peut le corriger | P2 + backend | L'intervenant ne peut pas le changer |
 | PRS-08 | « Justifié » demande un droit et un motif. Possible après le délai, tant que l'année est ouverte | P2 | Motif vide refusé. Bouton absent sans le droit |
-| PRS-09 | Le statut décide des heures comptées | **Backend**. Affiché sur P3 | L'app affiche les heures reçues, elle ne les calcule pas |
+| PRS-09 | Le statut décide des heures comptées. Présent compte les heures des signatures **ouvertes** | **Backend**. Affiché sur P3 | L'app affiche les heures reçues, elle ne les calcule pas |
 | PRS-10 | Ouvrir une signature crédite l'enseignant. Personne ne tape d'heures | **Backend**. Dit sur P2, affiché sur P5 | Aucun champ d'heures |
 | PRS-11 | Tous les intervenants sont crédités. Quand l'étudiant signe seul, ils le sont de la durée prévue | **Backend**. Affiché sur P5 | – |
 | PRS-12 | Sans aucune signature ouverte, la séance devient « non tenue » après un jour | **Backend**. P2 prévient avant | L'avertissement apparaît si rien n'est ouvert |
@@ -55,7 +55,7 @@
 | Situation | Où |
 |---|---|
 | Séance de 4 h, signatures de 3 h et 1 h. Un étudiant fait seulement la première et reste « En retard » : 3 heures | P2, P3 |
-| Un étudiant dont le téléphone était éteint est mis Présent par l'enseignant : 4 heures, **si les deux signatures ont été ouvertes** (voir section 7) | P2, P3 |
+| Un étudiant dont le téléphone était éteint est mis Présent par l'enseignant : 4 heures, **si les deux signatures ont été ouvertes** | P2, P3 |
 | Avec un enseignant, l'étudiant signe en appuyant une fois, sans code | P1 |
 | Un étudiant chez lui ne peut pas signer une séance « signée seul » | P1 |
 | Un enseignant qui a ouvert seulement la première signature est crédité de 3 heures | P5 |
@@ -83,9 +83,9 @@
 
 | Sur la maquette | Ce que je fais |
 |---|---|
-| Anneau « 2 / 4 étudiants présents » | Gardé, en grand sur P2. Sur les cartes de séance, il attend la demande B4 |
+| Anneau « 2 / 4 étudiants présents » | Gardé, en grand sur P2 et en petit sur les cartes de séance d'une activité. Sur une carte, il apparaît quand les statuts sont enregistrés, donc après la séance |
 | « View attendance » | Gardé : « Voir la présence », sur la page d'une activité et d'une séance |
-| « Open », « Close » | « Ouvrir » est gardé. « Fermer » attend la demande B3 |
+| « Open », « Close » | « Ouvrir » est gardé. « Fermer » est retiré : une signature se ferme seule à l'heure choisie (décision B3) |
 | « Reopen » | Retiré : une signature ne s'ouvre qu'une fois. L'enseignant pointe les absents à la main |
 | Code à six chiffres | Retiré : la spécification interdit les codes (PRS-02) |
 
@@ -94,7 +94,7 @@ P1, P3, P4 et P5 sont **nouvelles**.
 ### P1 : Signer
 
 - **Élément principal** : un très grand bouton rond « Je suis présent », dans un anneau qui montre le temps restant.
-- Au-dessus : le nom de l'activité. En dessous : un point par signature de la séance, avec ses heures.
+- Au-dessus : le nom de l'activité. En dessous : un point par signature de la séance, avec ses heures et son état : faite et à quelle heure, manquée, ou pas encore ouverte.
 - **Un appui signe.** Aucune confirmation. L'anneau se ferme, une coche se dessine et l'heure apparaît, **après** la réponse du serveur.
 - **Quand l'étudiant signe seul** : un texte explique pourquoi la position est demandée, **avant** la question du navigateur. Des ondes partent du bouton pendant le contrôle.
 - **Refus** :
@@ -125,7 +125,8 @@ Une seule page, qui change selon le moment.
 
 - **Centre** : le **mur des étudiants**. Une case par étudiant, toujours avec son nom. Elle s'allume avec une coche quand il signe.
 - Un filtre « Pas encore signé » et une recherche.
-- **Ouvrir** : l'app dit ce que la signature vaut, par exemple « 3 h pour les étudiants et les intervenants ». Durée au choix : 5, 10, 15 ou 30 minutes, et 10 par défaut.
+- **Ouvrir** : l'app dit ce que la signature vaut, par exemple « 3 h pour les étudiants et les intervenants ». Durée au choix : 5, 10, 15 ou 30 minutes, et 10 par défaut. L'app prévient qu'on ne pourra ni la fermer plus tôt, ni la rouvrir.
+- **Un étudiant a signé puis est parti** : l'intervenant le marque absent, même quand la signature est fermée, tant que la séance dure.
 - **Si rien n'est ouvert** : un avertissement dit que la séance deviendra « non tenue » et qu'aucune heure ne sera comptée.
 - **Le mur se met à jour tout seul** pendant la séance (Q2).
 - **Vérifier** : « Ces statuts deviennent définitifs demain à 10 h ». L'app envoie **seulement ce que l'enseignant a changé** : les autres suivent les signatures.
@@ -139,7 +140,7 @@ Une seule page, qui change selon le moment.
 - À côté : le taux, puis les nombres de présences, retards et absences. **Les absences justifiées sont à part** : elles ne comptent pas contre l'étudiant.
 - **Calendrier coloré** : plus il y a d'heures comptées dans un jour, plus la case est foncée. Un jour avec une absence porte aussi un signe, jamais la couleur seule.
 - **Téléphone** : un mois à la fois, avec des cases assez grandes pour le doigt. **Grand écran** : toute l'année ; on choisit un mois, puis un jour.
-- **Choisir un jour** montre ses séances, leur statut et leurs heures. L'heure de chaque signature attend la demande B2.
+- **Choisir un jour** montre ses séances, leur statut et leurs heures. Ouvrir une séance montre chaque signature : faite ou non, à quelle heure, et si la position a été vérifiée.
 - Une vue en liste existe aussi, pour les lecteurs d'écran.
 - Année et mois dans l'adresse. Jamais un nom.
 - **Parent** : même page, en lecture seule, avec le choix de l'enfant.
@@ -213,26 +214,31 @@ Les calculs (jours du calendrier, exceptions d'abord, temps restant) sont dans d
 | Ouvrir, pointer | `POST /sessions/{id}/signatures/{number}/open`, `PUT /sessions/{id}/signatures/{number}/students/{studentId}` |
 | Statuts | `PUT /sessions/{id}/statuses` (300 étudiants au plus), `POST /sessions/{id}/students/{studentId}/justification` |
 | À vérifier | `GET /me/sessions-to-check` |
-| Un étudiant | `GET /me/presence`, `GET /students/{personId}/presence` |
+| Un étudiant | `GET /me/presence`, `GET /students/{personId}/presence`. **Nouveau** : `GET /students/{personId}/sessions/{sessionId}/presence` |
+| Cartes de séance | **Nouveau** : `GET /activities/{activityId}/presence-counts`, avec les mêmes pages que la liste des séances |
 | Une classe | `GET /presence/summary` par étudiant, classe ou module, `GET /presence/weeks` |
 | Heures | `GET /me/hours`, `GET /staff/hours` |
 | Déjà lus | Séances, années, classes d'une année, enfants, parcours |
 
-**Manque** : rien ne bloque.
+**Manque** : rien. Réponses du backend, commit `90281d4` :
 
-| N° | Demande | Sans elle |
-|---|---|---|
-| B1 | Dire quels champs sont toujours présents dans les 14 réponses de présence | L'app vérifie elle-même, avec prudence |
-| B2 | Donner à un étudiant **ses** signatures d'une séance | P1 et P3 ne disent pas s'il a fait une signature passée |
-| B3 | Fermer une signature avant l'heure | Elle se ferme seule à la fin de la durée choisie |
-| B4 | Donner le nombre de présents dans la liste des séances | Pas d'anneau sur les cartes de séance |
-| B5 | Donner le titre anglais des modules dans les rapports | Le titre reste en français |
+| N° | Demande | Réponse | Ce que fait l'app |
+|---|---|---|---|
+| B1 | Dire quels champs sont toujours présents | **Fait**, pour les 14 réponses et les 3 nouvelles | Un champ obligatoire absent est une erreur. Peuvent être vides : les noms, le matricule, le statut, le taux, le titre d'un module |
+| B2 | Donner à un étudiant **ses** signatures d'une séance | **Fait** | P1 et P3 montrent chaque signature |
+| B3 | Fermer une signature avant l'heure | **Pas de code**, décision du 1er janvier : la base refuse de changer une ouverture | Durée choisie à l'ouverture, et correction à la main |
+| B4 | Donner le nombre de présents par séance | **Fait**, dans un appel à part | L'app lit les deux listes et les réunit |
+| B5 | Donner le titre anglais des modules dans les rapports | **Fait** | Le titre suit la langue. En français s'il manque |
 
 ## 7. Règles et cas particuliers
 
 | Cas | Ce que fait l'app |
 |---|---|
-| **Présent, mais une signature n'a pas été ouverte** | L'école a décidé le 27 décembre : seules les heures des signatures **ouvertes** comptent, pas toute la durée. La spécification dit encore l'inverse (Q4). L'app affiche le chiffre du serveur |
+| **Présent, mais une signature n'a pas été ouverte** | Seules les heures des signatures **ouvertes** comptent. La spécification le dit maintenant aussi (PRS-09). L'app affiche le chiffre du serveur |
+| Étudiant arrivé dans la classe après une séance | Le serveur ne donne aucun statut pour ses signatures. L'app dit « pas encore inscrit », jamais « absent » |
+| Carte de séance sans nombre | Rien n'est enregistré, ou la personne n'a pas le droit de le voir. L'anneau est absent, jamais « 0 présent » |
+| Nombre sur une carte | Il compte seulement les étudiants que la personne a le droit de voir |
+| Étudiant sans nom dans la base | Dans le tableau par semaine, le serveur écrit « null null ». L'app écrit « Nom inconnu » |
 | « En retard » sans aucune signature | Ce statut compte zéro heure. L'app le dit avant d'enregistrer |
 | Ouvrir avant le début ou après la fin | Impossible. Le bouton est fermé et dit pourquoi |
 | Ouverture près de la fin | La signature se ferme au plus tard avec la séance |
@@ -269,7 +275,7 @@ Les calculs (jours du calendrier, exceptions d'abord, temps restant) sont dans d
 | A11 | Statut définitif après un jour. Justifier reste possible | Suivi |
 | A12, A13 | Chaque intervenant est crédité. Rien d'ouvert : séance « non tenue » | Fait par le serveur, expliqué sur P2 |
 | A14 | Les positions sont vérifiées, pas gardées | Suivi |
-| O2 | Combien de temps une signature reste-t-elle ouverte ? L'école en discute | Réglable à chaque ouverture, 10 minutes par défaut (Q1) |
+| O2 | Combien de temps une signature reste-t-elle ouverte ? L'école en discute | Réglable à chaque ouverture, 10 minutes par défaut. Elle ne se ferme pas avant l'heure (Q1) |
 | O8 | Qui a quel droit ? | À régler dans « Rôles ». Un pilote a besoin de `PRESENCE.VOIR` et `PRESENCE.JUSTIFIER` sur sa promotion. Un rôle n'est pas nécessaire pour animer |
 | O13 | Le serveur aura-t-il une adresse sécurisée, en « https » ? | **Nécessaire pour essayer sur un vrai téléphone.** Sur ton ordinateur, `localhost` suffit |
 
@@ -288,22 +294,33 @@ Chaque étape fonctionne et peut être relue seule.
 | | Étape | Résultat visible |
 |---|---|---|
 | | **Première partie : signer et animer** | |
-| ☐ 1 | **Préparation** : droits, menu, adresses, `core/presence`, vérification des réponses | « Présence » apparaît |
-| ☐ 2 | **P1 Signer**, avec un enseignant | Un appui, une coche |
-| ☐ 3 | **P1 Position** : explication, contrôle, refus | Un étudiant trop loin est refusé |
-| ☐ 4 | **P2 Pendant** : ouvrir, mur, pointer | « 24 sur 31 » monte tout seul |
-| ☐ 5 | **P2 Après** : statuts proposés, exceptions d'abord | Trois noms à vérifier, pas trente |
-| ☐ 6 | **P2 Justifier et corriger** | Une absence justifiée, avec son motif |
-| ☐ 7 | **Accueil et séance** : panneau de signature, séances à vérifier, liens | On signe depuis l'accueil |
+| ☑ 1 | **Préparation** : droits, menu, adresses, `core/presence`, vérification des réponses | « Présence » apparaît |
+| ☑ 2 | **P1 Signer**, avec un enseignant | Un appui, une coche |
+| ☑ 3 | **P1 Position** : explication, contrôle, refus | Un étudiant trop loin est refusé |
+| ☑ 4 | **P2 Pendant** : ouvrir, mur, pointer | « 24 sur 31 » monte tout seul |
+| ☑ 5 | **P2 Après** : statuts proposés, exceptions d'abord | Trois noms à vérifier, pas trente |
+| ☑ 6 | **P2 Justifier et corriger** | Une absence justifiée, avec son motif |
+| ☑ 7 | **Accueil et séance** : panneau de signature, séances à vérifier, liens | On signe depuis l'accueil |
 | | **Deuxième partie : consulter** | |
-| ☐ 8 | **P3 Présence d'un étudiant** | Le calendrier de l'année |
-| ☐ 9 | **P4 Classes** : tableau par semaine, modules, période | On voit qui décroche |
-| ☐ 10 | **P5 Heures du personnel** et « Mes heures » | Prévu et fait, côte à côte |
-| ☐ 11 | **Liens** : emploi du temps, fiche, accueil du parent | Le statut sur chaque séance finie |
-| ☐ 12 | **Contrôles finaux** : lint, tests, build, 360 px, clavier, deux langues, hors ligne, une classe de 100 qui signe sur un faux serveur | Tout passe |
-| ☐ 13 | **`LEARNED_CONCEPT.md`** du module, et mise à jour des précédents | Tu peux expliquer ton code |
+| ☑ 8 | **P3 Présence d'un étudiant** | Le calendrier de l'année |
+| ☑ 9 | **P4 Classes** : tableau par semaine, modules, période | On voit qui décroche |
+| ☑ 10 | **P5 Heures du personnel** et « Mes heures » | Prévu et fait, côte à côte |
+| ☑ 11 | **Liens** : emploi du temps, cartes de séance, fiche, accueil du parent | Le statut sur chaque séance finie, et l'anneau sur chaque carte |
+| ☑ 12 | **Contrôles finaux** : lint, tests, build, 360 px, clavier, deux langues, hors ligne, une classe de 100 qui signe sur un faux serveur | Tout passe |
+| ☑ 13 | **`LEARNED_CONCEPT.md`** du module, et mise à jour des précédents | Tu peux expliquer ton code |
 
 **Les écritures se testeront sur un faux serveur, avec des données inventées.** Dans la vraie base, une présence ne s'efface pas et crée de vraies heures.
+
+### Écarts pendant le travail
+
+- **Noms « nonrenseigne »** : demandé avec ton accord. Ils sont traités comme vides partout, à la lecture des réponses du serveur.
+- **Formulaire de motif** : il était dans `features/teaching`. La présence s'en sert aussi, donc il est passé dans `shared/ui`.
+- **Sorties signées seul** : le serveur ne donne aucune « ouverture », car elles sont prévues d'avance. La feuille les calcule à partir des heures prévues, et n'annonce jamais « non tenue » à tort.
+- **Accueil du personnel** : il montre les séances encore modifiables, pas « non vérifiées », car le serveur ne sait pas si quelqu'un a déjà vérifié.
+- **« Combien de présents » par séance** : le serveur répond par un simple tableau, sans total. L'app lit donc la même page que celle de la liste des séances.
+- **Ma présence** : la page s'ouvre sur le dernier mois qui a quelque chose. Au début d'un mois, celui d'aujourd'hui serait vide.
+- **Heures du personnel** : elles viennent des signatures ouvertes, ou de la durée de la séance quand les étudiants signent seuls. Le texte de la page le dit. Elles montrent l'année ouverte, sans choix d'une autre année.
+- **Titre dans les deux langues** : il était dans `features/teaching`. La présence s'en sert aussi, donc il est passé dans `shared/pipes`.
 
 ## 12. Questions pour le développeur
 
@@ -311,8 +328,7 @@ Approuver le plan accepte les réponses recommandées.
 
 | N° | Question | Réponse recommandée |
 |---|---|---|
-| Q1 | Aujourd'hui, une signature ouverte ne peut **pas être fermée avant l'heure**. Un enseignant qui ouvre 10 minutes doit attendre la fin. Que faire ? | **Demander au backend un bouton « Fermer »** (B3), et commencer sans lui. Le choix de la durée, de 5 à 30 minutes, suffit pour démarrer |
+| Q1 | Une signature ouverte ne se ferme **pas avant l'heure** : c'est décidé côté backend. Quelles durées proposer ? | **5, 10, 15 et 30 minutes**, avec 10 par défaut. Le serveur accepte de 1 à 60 |
 | Q2 | L'écran doit voir les signatures arriver. Le serveur ne prévient pas l'app : elle doit redemander. À quel rythme ? | **Toutes les 5 secondes pour l'enseignant, toutes les 15 secondes pour l'étudiant**, seulement pendant une séance et si l'écran est allumé. Plus souvent userait la batterie et le forfait |
 | Q3 | Un étudiant peut-il voir qui d'autre est présent ? | **Non.** Le serveur ne le lui donne pas, et la spécification ne le demande pas |
-| Q4 | La spécification dit « Présent = toute la durée ». L'école a décidé « seulement les signatures ouvertes ». Qui a raison ? | **La décision de l'école**, déjà dans le backend. Il faudrait corriger la phrase de PRS-09 dans la spécification. **Je peux le faire si tu me le demandes** |
-| Q5 | Livrer en une fois ? | **En deux parties, avec un arrêt pour que tu relises** : étapes 1 à 7, puis 8 à 13 |
+| Q4 | Livrer en une fois ? | **En deux parties, avec un arrêt pour que tu relises** : étapes 1 à 7, puis 8 à 13 |

@@ -1,12 +1,6 @@
 import { ProgrammeUnit } from '../models/programme-unit';
 import { TeachingUnit } from '../models/teaching-unit';
-import {
-  bySemester,
-  countCredits,
-  moduleTitle,
-  semestersOfLevel,
-  unitChoices,
-} from './programme-reading';
+import { bySemester, countCredits, semestersOfLevel, unitChoices } from './programme-reading';
 
 const SEMESTERS = Array.from({ length: 10 }, (_one, place) => ({
   id: place + 1,
@@ -69,11 +63,5 @@ describe('programme reading', () => {
       unitChoices(catalogue, programme, replaced).map((one) => one.id);
     expect(ids(null)).toEqual([8, 9]);
     expect(ids(programme[0] ?? null)).toEqual([9, 8]);
-  });
-
-  it('should fall back to the French title', () => {
-    expect(moduleTitle({ title: 'Algèbre', titleEn: 'Algebra' }, 'en')).toBe('Algebra');
-    expect(moduleTitle({ title: 'Algèbre', titleEn: null }, 'en')).toBe('Algèbre');
-    expect(moduleTitle({ title: 'Algèbre', titleEn: 'Algebra' }, 'fr')).toBe('Algèbre');
   });
 });

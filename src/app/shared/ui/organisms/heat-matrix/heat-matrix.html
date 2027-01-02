@@ -1,0 +1,58 @@
+<div
+  class="relative overflow-x-auto rounded-card bg-surface shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+  role="region"
+  tabindex="0"
+  [attr.aria-label]="caption()"
+>
+  <table class="border-separate border-spacing-0 text-left">
+    <caption class="sr-only">
+      {{
+        caption()
+      }}
+    </caption>
+    <thead>
+      <tr>
+        <th
+          class="sticky left-0 z-10 w-44 min-w-44 border-r border-b border-outline bg-surface px-3 py-2 font-title font-semibold text-primary"
+          scope="col"
+        >
+          {{ rowHeading() }}
+        </th>
+        @for (column of columns(); track column.id) {
+          <th
+            class="border-b border-outline px-1 py-2 text-center font-regular font-normal whitespace-nowrap"
+            scope="col"
+          >
+            {{ column.label }}
+          </th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of rows(); track row.id) {
+        <tr>
+          <th
+            class="sticky left-0 z-10 w-44 min-w-44 border-r border-outline bg-surface px-3 py-1 font-regular font-normal"
+            scope="row"
+          >
+            <a appTextLink class="wrap-anywhere" [routerLink]="row.link" [queryParams]="query()">{{
+              row.label
+            }}</a>
+            <span class="block text-content-muted tabular-nums">{{ row.total }}</span>
+          </th>
+          @for (cell of row.cells; track $index) {
+            <td class="px-1 py-1 text-center align-middle">
+              @if (cell) {
+                <span class="mx-auto block h-4 w-12 rounded-sm" [class]="colors[cell.level]"></span>
+                <span class="tabular-nums" aria-hidden="true">{{ cell.text }}</span>
+                <span class="sr-only">{{ cell.description }}</span>
+              } @else {
+                <span class="sr-only">{{ emptyCell() }}</span>
+              }
+            </td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

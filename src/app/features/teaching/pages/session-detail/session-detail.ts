@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { PERMISSIONS } from '@core/auth/models/permission';
 import { CurrentAccount } from '@core/auth/services/current-account';
+import { SchoolClock } from '@core/calendar/services/school-clock';
 import { isOnSchoolTime } from '@core/calendar/services/school-time';
 import { Confirmation } from '@core/feedback/services/confirmation';
 import { PanelState } from '@core/forms/services/panel-state';
@@ -24,16 +25,18 @@ import { Breadcrumb } from '@shared/ui/molecules/breadcrumb/breadcrumb';
 import { EmptyState } from '@shared/ui/molecules/empty-state/empty-state';
 import { ErrorState } from '@shared/ui/molecules/error-state/error-state';
 import { FormPanel } from '@shared/ui/organisms/form-panel/form-panel';
+import { ReasonForm } from '@shared/ui/organisms/reason-form/reason-form';
 import { ContentPage } from '@shared/ui/templates/content-page/content-page';
-import { ReasonForm } from '../../components/organisms/reason-form/reason-form';
+import { LocalTitlePipe } from '@shared/pipes/local-title-pipe';
 import {
   SessionForm,
   SessionFormValues,
 } from '../../components/organisms/session-form/session-form';
-import { ModuleTitlePipe } from '../../pipes/module-title-pipe';
 import { ActivityApi } from '../../services/activity-api';
+import { LONGEST_REASON } from '../../services/activity-limits';
 import { sessionActionsOf } from '../../services/session-actions';
 import { SessionApi } from '../../services/session-api';
+import { presenceLinkOf } from '../../services/presence-link';
 import { SessionChoices } from '../../services/session-choices';
 
 type SessionPanel = 'change' | 'correct' | 'cancel' | 'notHeld';
@@ -67,7 +70,7 @@ const OUTDATED_CODES: readonly (string | null)[] = [
     Icon,
     LocalDatePipe,
     LocalNumberPipe,
-    ModuleTitlePipe,
+    LocalTitlePipe,
     ReasonForm,
     RouterLink,
     SessionForm,
@@ -84,6 +87,7 @@ export class SessionDetail {
   private readonly confirmation = inject(Confirmation);
   private readonly transloco = inject(TranslocoService);
   private readonly names = inject(FullNamePipe);
+  private readonly clock = inject(SchoolClock);
 
   readonly sessionId = input.required({ transform: numberAttribute });
 
@@ -145,6 +149,22 @@ export class SessionDetail {
       )
     );
   });
+  /** Signer, tenir la feuille, ou la lire : selon qui regarde, et quand. */
+  protected readonly presenceLink = computed(() => {
+    const session = this.session();
+    const user = this.account.user();
+    return session && user
+      ? presenceLinkOf(
+          session,
+          {
+            personId: user.personId,
+            isStudent: user.situations.includes('STUDENT'),
+            seesPresence: this.account.has(PERMISSIONS.viewPresence),
+          },
+          this.clock.now(),
+        )
+      : null;
+  });
   /** Pour une année prévue, le serveur ne prévient personne. */
   private readonly isPlannedYear = computed(() => this.year()?.state === 'PLANNED');
 
@@ -157,6 +177,11 @@ export class SessionDetail {
     const message =
       this.panel.current() === 'notHeld' ? 'sessions.notHeldHelp' : 'sessions.cancelHelp';
     return `${this.text(message)} ${this.noticeText()}`;
+  });
+  protected readonly longestReason = LONGEST_REASON;
+  protected readonly refusalText = computed(() => {
+    const failure = this.panel.failure();
+    return failure && (failure.message ?? this.text(failure.fallbackKey));
   });
   protected readonly noticeText = computed(() =>
     this.text(this.isPlannedYear() ? 'sessions.nobodyTold' : 'sessions.peopleTold'),

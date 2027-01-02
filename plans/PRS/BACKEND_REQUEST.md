@@ -2,17 +2,28 @@
 
 1er janvier 2027. Écrit à partir de `docs/api/openapi.json` et du code du backend, commit `5b856bc`.
 
+**Vérifié le même jour, commit `90281d4` : B1, B2, B4 et B5 sont faites. B3 reste sans code**, par décision. Le texte des demandes est gardé pour mémoire.
+
 ## En bref
 
 | N° | Demande | Exigences | Bloque le frontend ? | État |
 |---|---|---|---|---|
-| B1 | Dire quels champs des réponses sont toujours présents | QLT-06 | Non | En attente |
-| B2 | Donner à un étudiant ses propres signatures d'une séance | PRS-13 | Non, mais l'information manque à l'écran | En attente |
-| B3 | Fermer une signature avant l'heure | PRS-02, O2 | Non | En attente |
-| B4 | Donner le nombre de présents dans les listes de séances | PRS-13 | Non | En attente |
-| B5 | Donner le titre anglais des modules dans les rapports | PRS-13 | Non | En attente |
+| B1 | Dire quels champs des réponses sont toujours présents | QLT-06 | Non | **Fait** |
+| B2 | Donner à un étudiant ses propres signatures d'une séance | PRS-13 | Non, mais l'information manque à l'écran | **Fait** |
+| B3 | Fermer une signature avant l'heure | PRS-02, O2 | Non | **Pas de code** |
+| B4 | Donner le nombre de présents dans les listes de séances | PRS-13 | Non | **Fait**, dans un appel à part |
+| B5 | Donner le titre anglais des modules dans les rapports | PRS-13 | Non | **Fait** |
 
 Les noms d'adresses et de champs sont des **propositions**. Le frontend suivra ceux de `openapi.json`.
+
+## Ce que le backend a répondu
+
+- **B1** : les 14 réponses, et les 3 nouvelles, ont leur liste `required`. Les champs qui peuvent être `null` sont marqués.
+- **B2** : `GET /students/{personId}/sessions/{sessionId}/presence`, pour l'étudiant, ses parents et le personnel qui a `PRESENCE.VOIR` sur lui. 404 pour les autres. Le statut d'une signature est `null` tant qu'elle n'est pas ouverte, et pour un étudiant arrivé après la séance.
+- **B3** : la base refuse de modifier une ouverture. L'enseignant choisit une durée courte (1 à 60 minutes) et peut marquer absent à la main pendant la séance. Noté dans leur `STILL_TO_DO.md`.
+- **B4** : `GET /activities/{activityId}/presence-counts`, mêmes pages et même ordre que `/sessions`, à réunir par `sessionId`. Une séance sans statut enregistré, ou que le lecteur n'a pas le droit de voir, n'y est pas.
+- **B5** : `moduleTitleEn` dans `PresenceRecord`, `nameEn` dans `PresenceSummaryLine`.
+- **PRS-09** : la spécification est corrigée. Présent compte les heures des signatures ouvertes.
 
 ---
 
@@ -54,7 +65,3 @@ Les noms d'adresses et de champs sont des **propositions**. Le frontend suivra c
 **Problème.** `PresenceRecord.moduleTitle`, et `PresenceSummaryLine.name` avec `by=MODULE`, n'existent qu'en français. Les séances donnent déjà `moduleTitle` et `moduleTitleEn`.
 
 **Demande.** Ajouter `moduleTitleEn` au premier et `nameEn` au second. `null` quand il manque.
-
-## Une remarque, rien d'urgent
-
-La décision du 27 décembre sur PRS-09 (un étudiant Présent n'a que les heures des signatures ouvertes) n'est pas encore écrite dans la spécification. C'est noté dans le plan du frontend, question Q4.

@@ -13,7 +13,7 @@
     <app-skeleton class="h-52" />
   } @else if (nextUp(); as next) {
     <app-next-up-panel
-      [caption]="(next.live ? 'home.now' : 'home.next') | transloco"
+      [caption]="(toSign() ? 'home.signOpen' : next.live ? 'home.now' : 'home.next') | transloco"
       [live]="next.live"
       [name]="next.session.activity.name"
       [countdown]="next.countdown"
@@ -28,9 +28,27 @@
       "
       [details]="next.details"
     >
-      <a appButtonLink variant="outline" [routerLink]="['/sessions', next.session.id]">{{
-        'timetable.openSession' | transloco
-      }}</a>
+      <div class="flex flex-wrap gap-3">
+        @if (toSign()) {
+          <a appButtonLink variant="outline" routerLink="/sign">
+            <app-icon name="check-circle" size="small" />
+            {{ 'presence.sign.action' | transloco }}
+          </a>
+        }
+        @if (runsPresence()) {
+          <a
+            appButtonLink
+            variant="outline"
+            [routerLink]="['/sessions', next.session.id, 'presence']"
+          >
+            <app-icon name="check-square" size="small" />
+            {{ 'presence.sheet.run' | transloco }}
+          </a>
+        }
+        <a appButtonLink variant="outline" [routerLink]="['/sessions', next.session.id]">{{
+          'timetable.openSession' | transloco
+        }}</a>
+      </div>
     </app-next-up-panel>
     @if (openYear(); as year) {
       <p class="mt-3 flex items-center gap-2 text-content-muted">
@@ -85,6 +103,34 @@
   } @else {
     <app-skeleton class="h-52" />
   }
+  @if (checkFailure(); as failure) {
+    <app-rule-notice class="mt-8" [message]="failure.message ?? (failure.fallbackKey | transloco)">
+      <button appButton variant="outline" (click)="reloadCheck()">
+        {{ 'common.retry' | transloco }}
+      </button>
+    </app-rule-notice>
+  }
+  @if (toCheck().length > 0) {
+    <section class="mt-8" aria-labelledby="check-title">
+      <h2 class="font-title text-2xl font-semibold" id="check-title">
+        {{ 'home.toCheck' | transloco }}
+      </h2>
+      <p class="mb-3 text-content-muted">{{ 'home.toCheckHelp' | transloco }}</p>
+      <div class="grid gap-4 md:grid-cols-2">
+        @for (one of toCheck(); track one.session.id) {
+          <app-shortcut-card
+            icon="list-checks"
+            [link]="'/sessions/' + one.session.id + '/presence'"
+            [label]="one.session.activity.name"
+            [description]="
+              'home.until'
+                | transloco: { day: one.limit.day | localDate: 'full', time: one.limit.time }
+            "
+          />
+        }
+      </div>
+    </section>
+  }
   @if (childrenFailure(); as failure) {
     <app-rule-notice class="mt-8" [message]="failure.message ?? (failure.fallbackKey | transloco)">
       <button appButton variant="outline" (click)="reloadChildren()">
@@ -119,7 +165,55 @@
           [description]="'home.ownPathHelp' | transloco"
         />
       }
+      @if (ownPathLink()) {
+        <app-shortcut-card
+          icon="check-square"
+          link="/presence/me"
+          [label]="'presence.report.ownTitle' | transloco"
+          [description]="
+            ownPresence()
+              ? ('home.presenceHelp'
+                | transloco
+                  : {
+                      counted: ownPresence()?.countedHours | localNumber,
+                      total: ownPresence()?.sessionHours | localNumber,
+                    })
+              : ('home.presence' | transloco)
+          "
+        />
+      }
+      @if (isStaff()) {
+        <app-shortcut-card
+          icon="clock"
+          link="/hours/me"
+          [label]="'presence.hours.own' | transloco"
+          [description]="
+            ownHours()
+              ? ('home.hoursHelp'
+                | transloco
+                  : {
+                      done: ownHours()?.done | localNumber,
+                      planned: ownHours()?.planned | localNumber,
+                    })
+              : ('home.hours' | transloco)
+          "
+        />
+      }
+      @if (canViewPresence()) {
+        <app-shortcut-card
+          icon="check-square"
+          link="/presence"
+          [label]="'presence.classes.title' | transloco"
+          [description]="'home.classPresence' | transloco"
+        />
+      }
       @for (child of children(); track child.personId) {
+        <app-shortcut-card
+          icon="check-square"
+          [link]="'/presence/students/' + child.personId"
+          [label]="child | fullName"
+          [description]="'home.childPresence' | transloco"
+        />
         <app-shortcut-card
           icon="calendar-blank"
           [link]="'/timetable/students/' + child.personId"

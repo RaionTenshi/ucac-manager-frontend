@@ -1,0 +1,21 @@
+<ol class="flex flex-wrap justify-center gap-3" [attr.aria-label]="label()">
+  @for (one of cards(); track one.number) {
+    <li
+      class="flex min-w-32 flex-1 flex-col items-center gap-1 rounded-card border border-outline bg-surface p-4 text-center"
+    >
+      <app-icon size="large" [class]="one.color" [name]="one.look.icon" />
+      <span class="font-semibold">{{ one.look.key | transloco }}</span>
+      @if (one.time) {
+        <span class="tabular-nums">{{ 'presence.sign.at' | transloco: { time: one.time } }}</span>
+      }
+      @if (one.positionChecked) {
+        <span class="text-content-muted">{{
+          'presence.signature.positionChecked' | transloco
+        }}</span>
+      }
+      <span class="text-content-muted">{{
+        'teaching.hours.count' | transloco: { hours: one.hours | localNumber }
+      }}</span>
+    </li>
+  }
+</ol>

@@ -8,6 +8,7 @@ import {
   readString,
 } from '@core/http/services/response-reader';
 import { readName } from '@core/people/mappers/name-reader';
+import { knownText } from '@core/people/services/known-text';
 import { Labelled } from '../models/labelled';
 import { Person, PersonSummary, SEXES } from '../models/person';
 
@@ -33,7 +34,7 @@ export function toPerson(value: unknown): Person {
     ...readName(item),
     sex: readOptional(item, 'sex', readOneOf(SEXES)),
     birthDate: readOptional(item, 'birthDate', readString),
-    birthPlace: readOptional(item, 'birthPlace', readString),
+    birthPlace: knownText(readOptional(item, 'birthPlace', readString)),
     primaryEmail: readOptional(item, 'primaryEmail', readString),
     secondaryEmail: readOptional(item, 'secondaryEmail', readString),
     phone1: readOptional(item, 'phone1', readString),

@@ -23,7 +23,7 @@
               <span class="min-w-0 wrap-anywhere">
                 {{ unit.number }}
                 @for (module of unit.modules; track module.id) {
-                  <span class="block text-content-muted">{{ module | moduleTitle }}</span>
+                  <span class="block text-content-muted">{{ module | localTitle }}</span>
                 }
               </span>
             </label>

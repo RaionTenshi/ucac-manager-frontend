@@ -1,8 +1,8 @@
 import { schoolClockOf } from '@core/calendar/services/school-time';
 import {
-  InvalidResponseError,
   readItem,
   readList,
+  readMoment,
   readNumber,
   readOneOf,
   readOptional,
@@ -78,16 +78,9 @@ function toSignature(value: unknown): SessionSignature {
   };
   return {
     id: readNumber(item, 'id'),
+    number: readNumber(item, 'number'),
     hours: readNumber(item, 'hours'),
     from: timeOf('plannedStart'),
     to: timeOf('plannedEnd'),
   };
-}
-
-function readMoment(item: ReturnType<typeof readItem>, field: string): string {
-  const moment = readString(item, field);
-  if (Number.isNaN(Date.parse(moment))) {
-    throw new InvalidResponseError(`Le champ « ${field} » n'est pas une date.`);
-  }
-  return moment;
 }

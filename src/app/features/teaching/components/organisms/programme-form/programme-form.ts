@@ -19,6 +19,7 @@ import { compareLists } from '@shared/ui/molecules/change-comparison/compared-it
 import { FormField as LabelledField } from '@shared/ui/molecules/form-field/form-field';
 import { FormFooter } from '@shared/ui/molecules/form-footer/form-footer';
 import { RuleNotice } from '@shared/ui/molecules/rule-notice/rule-notice';
+import { LocalTitlePipe } from '@shared/pipes/local-title-pipe';
 import {
   FollowingSpecialty,
   ProgrammePlace,
@@ -26,7 +27,6 @@ import {
   Semester,
 } from '../../../models/programme-unit';
 import { TeachingUnit } from '../../../models/teaching-unit';
-import { ModuleTitlePipe } from '../../../pipes/module-title-pipe';
 import { UnitPicker } from '../../molecules/unit-picker/unit-picker';
 
 /** `add` : une UE et sa place. `move` : sa place. `replace` : une autre UE, à la même place. */
@@ -52,11 +52,11 @@ export interface ProgrammeFormValues {
     TranslocoPipe,
     UnitPicker,
   ],
-  providers: [ModuleTitlePipe],
+  providers: [LocalTitlePipe],
   templateUrl: './programme-form.html',
 })
 export class ProgrammeForm {
-  private readonly titles = inject(ModuleTitlePipe);
+  private readonly titles = inject(LocalTitlePipe);
 
   readonly change = input.required<ProgrammeChange>();
   /** L'UE déplacée ou remplacée. `null` pour un ajout. */

@@ -11,6 +11,9 @@ import { StudentPath } from '@core/progressions/services/student-path';
 import { toRouteId } from '@core/routing/route-id';
 import { minuteOf, SessionBlocks } from '@core/sessions/services/session-blocks';
 import { nextSessionOf } from '@core/sessions/services/session-timing';
+import { withStatuses } from '@core/presence/services/block-statuses';
+import { StudentReport } from '@core/presence/services/student-report';
+import { knownName } from '@core/people/services/known-text';
 import { Swipe } from '@shared/directives/swipe';
 import { FullNamePipe } from '@shared/pipes/full-name-pipe';
 import { LocalDatePipe } from '@shared/pipes/local-date-pipe';
@@ -33,7 +36,6 @@ import { WeekCanvas } from '@shared/ui/organisms/week-canvas/week-canvas';
 import { ContentPage } from '@shared/ui/templates/content-page/content-page';
 import { SessionFacts } from '../../components/organisms/session-facts/session-facts';
 import { classLanes } from '../../services/class-lanes';
-import { knownName } from '../../services/session-refusals';
 import { ownerText, readTimetableAddress, TimetableLayout } from '../../services/timetable-address';
 import { TimetableApi } from '../../services/timetable-api';
 import { TimetableOwners } from '../../services/timetable-owners';
@@ -163,8 +165,20 @@ export class Timetable {
     }),
   );
 
+  /** Un plus : sans cette lecture, une séance finie reste écrite « Tenue ». */
+  private readonly presenceList = inject(StudentReport).records(() => {
+    const [personId, yearId] = [this.owners.presenceOf(), this.owners.year()?.id];
+    const [from, to] = [this.week()[0] ?? this.day(), this.lastDay()];
+    return personId === null || yearId === undefined || from > this.today()
+      ? undefined
+      : { personId, yearId, from, to };
+  });
   protected readonly blocks = computed(() =>
-    this.blockMaker.of(this.sessions() ?? [], this.clock.now()),
+    withStatuses(
+      this.blockMaker.of(this.sessions() ?? [], this.clock.now()),
+      this.presenceList.items() ?? [],
+      (key) => this.text(key),
+    ),
   );
   protected readonly dayBlocks = computed(() =>
     this.blocks().filter((one) => one.day === this.day()),

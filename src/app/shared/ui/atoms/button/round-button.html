@@ -1,0 +1,7 @@
+@if (busy()) {
+  <span
+    class="absolute inset-0 animate-ripple rounded-full border-4 border-primary motion-reduce:hidden"
+    aria-hidden="true"
+  ></span>
+}
+<span class="relative flex flex-col items-center gap-2"><ng-content /></span>

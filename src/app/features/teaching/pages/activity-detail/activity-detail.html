@@ -93,7 +93,7 @@
             <div>
               <dt class="text-content-muted">{{ 'teaching.fields.module' | transloco }}</dt>
               <dd class="font-semibold wrap-anywhere">
-                {{ module.unitNumber }} · {{ module | moduleTitle }}
+                {{ module.unitNumber }} · {{ module | localTitle }}
               </dd>
             </div>
           }
@@ -130,7 +130,9 @@
           />
           <ul class="flex flex-col gap-3">
             @for (session of shownSessions(); track session.id) {
-              <li><app-session-card [session]="session" /></li>
+              <li>
+                <app-session-card [session]="session" [count]="counts().get(session.id) ?? null" />
+              </li>
             } @empty {
               <li>{{ 'sessions.noneInState' | transloco }}</li>
             }

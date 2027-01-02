@@ -52,6 +52,18 @@
             {{ 'timetable.open' | transloco }}
           </a>
         }
+        @if (canOpenPresence()) {
+          <a appTextLink class="mb-4" [routerLink]="['/presence/students', person.id]">
+            <app-icon name="check-square" size="small" />
+            {{ 'presence.report.open' | transloco }}
+          </a>
+        }
+        @if (hoursLink(); as link) {
+          <a appTextLink class="mb-4" [routerLink]="link.path" [queryParams]="link.query">
+            <app-icon name="clock" size="small" />
+            {{ 'presence.hours.open' | transloco }}
+          </a>
+        }
         @if (storyFailure(); as failure) {
           <app-error-state
             [message]="failure.message ?? (failure.fallbackKey | transloco)"

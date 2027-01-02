@@ -7,6 +7,7 @@ import {
   readOptional,
   readString,
 } from '@core/http/services/response-reader';
+import { readName } from '@core/people/mappers/name-reader';
 import { DEFAULT_LANGUAGE, isLanguage } from '@shared/models/language';
 import { CurrentUser, Situation } from '../models/current-user';
 import { toGrant } from './grant-mapper';
@@ -20,8 +21,7 @@ export function toCurrentUser(response: unknown): CurrentUser {
   return {
     accountId: readNumber(item, 'accountId'),
     personId: readNumber(item, 'personId'),
-    firstName: readOptional(item, 'firstName', readString),
-    lastName: readOptional(item, 'lastName', readString),
+    ...readName(item),
     email: readOptional(item, 'email', readString),
     language: isLanguage(language) ? language : DEFAULT_LANGUAGE,
     situations: readList(item['situations'], toSituation),

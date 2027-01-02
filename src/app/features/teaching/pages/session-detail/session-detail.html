@@ -13,6 +13,12 @@
     }}</app-status-chip>
   }
   <ng-container ngProjectAs="[actions]">
+    @if (presenceLink(); as link) {
+      <a appButtonLink [routerLink]="link.address">
+        <app-icon name="check-square" size="small" />
+        {{ link.key | transloco }}
+      </a>
+    }
     @if (actions(); as actions) {
       @if (actions.change) {
         <button appButton (click)="panel.open('change')">
@@ -98,7 +104,7 @@
           @if (session.activity.module; as module) {
             <div>
               <dt class="text-content-muted">{{ 'teaching.fields.module' | transloco }}</dt>
-              <dd class="font-semibold wrap-anywhere">{{ module | moduleTitle }}</dd>
+              <dd class="font-semibold wrap-anywhere">{{ module | localTitle }}</dd>
             </div>
           }
           <div>
@@ -178,9 +184,13 @@
     } @else {
       <app-reason-form
         [message]="reasonMessage()"
+        [reasonLabel]="'sessions.fields.reason' | transloco"
+        [reasonHint]="'sessions.hints.reason' | transloco"
+        [longest]="longestReason"
         [submitLabel]="panelTitle()"
+        [cancelLabel]="'common.close' | transloco"
         [saving]="panel.saving()"
-        [failure]="panel.failure()"
+        [refusal]="refusalText()"
         [blockedReason]="online() ? null : ('offline.action' | transloco)"
         (input)="panel.edited()"
         (abandon)="panel.requestClose()"

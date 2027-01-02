@@ -1,4 +1,3 @@
-import { CourseModule } from '../models/course-module';
 import { ProgrammeUnit, Semester } from '../models/programme-unit';
 import { TeachingUnit } from '../models/teaching-unit';
 
@@ -76,12 +75,4 @@ export function unitChoices(
   return catalogue
     .filter((unit) => !programme.some((one) => one.unitId === unit.id))
     .sort((a, b) => first(b) - first(a) || byNumber.compare(a.number, b.number));
-}
-
-/** Le titre d'un module dans la langue affichée. Sans titre anglais, le titre français reste. */
-export function moduleTitle(
-  module: Pick<CourseModule, 'title' | 'titleEn'>,
-  language: string,
-): string {
-  return language === 'en' ? (module.titleEn ?? module.title) : module.title;
 }

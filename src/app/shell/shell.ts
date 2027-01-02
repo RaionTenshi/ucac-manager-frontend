@@ -62,6 +62,16 @@ export class Shell {
         children: [],
       },
     ];
+    const presence = this.presenceLinks(text);
+    if (presence[0]) {
+      items.push({
+        label: text('navigation.presence'),
+        icon: 'check-square',
+        link: presence[0].link,
+        exact: false,
+        children: presence,
+      });
+    }
     const seesPeople =
       this.account.has(PERMISSIONS.viewStudents) || this.account.has(PERMISSIONS.viewStaff);
     if (seesPeople) {
@@ -164,6 +174,27 @@ export class Shell {
 
   protected dismissConfirmation(): void {
     this.confirmation.dismiss();
+  }
+
+  private presenceLinks(text: (key: string) => string): readonly NavigationLink[] {
+    const situations = this.account.user()?.situations ?? [];
+    return [
+      ...(situations.includes('STUDENT')
+        ? [
+            { label: text('presence.sign.menu'), link: '/sign', exact: false },
+            { label: text('presence.report.ownTitle'), link: '/presence/me', exact: false },
+          ]
+        : []),
+      ...(this.account.has(PERMISSIONS.viewPresence)
+        ? [{ label: text('presence.classes.menu'), link: '/presence', exact: true }]
+        : []),
+      ...(this.account.has(PERMISSIONS.viewHours)
+        ? [{ label: text('presence.hours.staff'), link: '/hours', exact: true }]
+        : []),
+      ...(situations.includes('STAFF')
+        ? [{ label: text('presence.hours.own'), link: '/hours/me', exact: false }]
+        : []),
+    ];
   }
 
   private teachingLinks(text: (key: string) => string): readonly NavigationLink[] {

@@ -304,7 +304,7 @@ The frame that every other module relies on.
 
 | Final status | Hours counted |
 |---|---|
-| Present | The full duration |
+| Present | The hours of the signatures that were opened: the full duration when all of them were |
 | Late | Only the hours of the signatures made |
 | Absent | None |
 | Justified | None, but not held against the student |

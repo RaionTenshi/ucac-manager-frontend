@@ -150,9 +150,9 @@ export class EmptyState {
 
 **Où le trouver ?**
 - `src/app/core/auth/services/current-account.ts`, ligne 25 : le service du compte.
-- `src/app/features/home/pages/home/home.ts`, ligne 55 : une page qui le demande.
+- `src/app/features/home/pages/home/home.ts`, ligne 41 : une page qui le demande.
 
-**Le code expliqué :** (`src/app/features/home/pages/home/home.ts`, à partir de la ligne 55)
+**Le code expliqué :** (`src/app/features/home/pages/home/home.ts`, à partir de la ligne 65)
 
 ```ts
 private readonly account = inject(CurrentAccount);
@@ -283,7 +283,7 @@ protected toggleSidebar(): void {
 - `src/app/shell/shell.ts`, ligne 42 : le nom dans le menu du profil.
 - `src/app/features/structure/pages/department-detail/department-detail.ts`, ligne 133 : qui est où cette année-là.
 
-**Le code expliqué :** (`src/app/features/home/pages/home/home.ts`, à partir de la ligne 101)
+**Le code expliqué :** (`src/app/features/home/pages/home/home.ts`, à partir de la ligne 131)
 
 ```ts
 protected readonly openYear = computed(() => {
@@ -409,7 +409,7 @@ effect(() => {
 **Pourquoi on en a besoin ici ?** La date « 2026-10-01 » doit devenir « 1 octobre 2026 » en français et « 1 October 2026 » en anglais.
 
 **Où le trouver ?**
-- `src/app/shared/pipes/local-date-pipe.ts`, ligne 23 : les dates.
+- `src/app/shared/pipes/local-date-pipe.ts`, ligne 31 : les dates.
 - `src/app/shared/pipes/field-error-pipe.ts`, ligne 33 : les erreurs de formulaire.
 
 **Le code expliqué :** (`src/app/shared/pipes/field-error-pipe.ts`, à partir de la ligne 36)

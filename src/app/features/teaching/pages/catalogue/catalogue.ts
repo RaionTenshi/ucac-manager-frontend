@@ -26,13 +26,13 @@ import { SegmentedBar } from '@shared/ui/molecules/segmented-bar/segmented-bar';
 import { ConfirmDialog } from '@shared/ui/organisms/confirm-dialog/confirm-dialog';
 import { FormPanel } from '@shared/ui/organisms/form-panel/form-panel';
 import { ContentPage } from '@shared/ui/templates/content-page/content-page';
+import { LocalTitlePipe } from '@shared/pipes/local-title-pipe';
 import { UnitCard } from '../../components/molecules/unit-card/unit-card';
 import { ModuleForm } from '../../components/organisms/module-form/module-form';
 import { UnitForm, UnitFormValues } from '../../components/organisms/unit-form/unit-form';
 import { VersionForm } from '../../components/organisms/version-form/version-form';
 import { CourseModule, CourseModuleValues } from '../../models/course-module';
 import { TeachingUnit } from '../../models/teaching-unit';
-import { ModuleTitlePipe } from '../../pipes/module-title-pipe';
 import { CatalogueView, readCatalogueAddress } from '../../services/catalogue-address';
 import { CourseModuleApi } from '../../services/course-module-api';
 import { TeachingUnitApi } from '../../services/teaching-unit-api';
@@ -59,7 +59,7 @@ const PAGE_LINES = 20;
     FormPanel,
     Icon,
     ModuleForm,
-    ModuleTitlePipe,
+    LocalTitlePipe,
     Pagination,
     RouterLink,
     RuleNotice,
@@ -72,7 +72,7 @@ const PAGE_LINES = 20;
     UnitForm,
     VersionForm,
   ],
-  providers: [ModuleTitlePipe],
+  providers: [LocalTitlePipe],
   templateUrl: './catalogue.html',
 })
 export class Catalogue {
@@ -83,7 +83,7 @@ export class Catalogue {
   private readonly transloco = inject(TranslocoService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
-  private readonly titles = inject(ModuleTitlePipe);
+  private readonly titles = inject(LocalTitlePipe);
 
   private readonly params = toSignal(this.route.queryParamMap);
   protected readonly address = computed(() => readCatalogueAddress(this.params()));

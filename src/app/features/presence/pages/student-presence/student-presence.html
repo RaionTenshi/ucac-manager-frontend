@@ -1,0 +1,153 @@
+<app-content-page
+  [title]="(isSelf() ? 'presence.report.ownTitle' : 'presence.report.title') | transloco"
+  [subtitle]="isSelf() ? null : name()"
+>
+  @if (parents().length > 0) {
+    <app-breadcrumb
+      [label]="'navigation.breadcrumb' | transloco"
+      [parents]="parents()"
+      [current]="name() ?? ('presence.report.title' | transloco)"
+    />
+  }
+  <div class="mb-6 flex flex-wrap items-end gap-4 empty:hidden">
+    @if (childOptions().length > 1) {
+      <app-choice-switch
+        [label]="'timetable.child' | transloco"
+        [options]="childOptions()"
+        [value]="shownChild()"
+        (choose)="chooseChild($event)"
+      />
+    }
+    @if (years().length > 1 && year(); as year) {
+      <app-form-field [label]="'presence.report.year' | transloco">
+        <select appSelectInput (change)="chooseYear($event)">
+          @for (one of years(); track one.id) {
+            <option [value]="one.id" [selected]="one.id === year.id">{{ one.name }}</option>
+          }
+        </select>
+      </app-form-field>
+    }
+  </div>
+
+  @if (failure(); as failure) {
+    <app-error-state
+      [message]="failure.message ?? (failure.fallbackKey | transloco)"
+      [retryLabel]="'common.retry' | transloco"
+      (retry)="reload()"
+    />
+  } @else if (nobody()) {
+    <app-empty-state icon="student" [message]="'presence.report.nobody' | transloco" />
+  } @else if (noYear()) {
+    <app-empty-state icon="calendar-blank" [message]="'home.noOpenYear' | transloco" />
+  } @else if (totals(); as totals) {
+    <app-big-figure
+      [label]="'presence.report.counted' | transloco"
+      [value]="'teaching.hours.count' | transloco: { hours: totals.countedHours | localNumber }"
+      [detail]="
+        'presence.report.onSessions' | transloco: { hours: totals.sessionHours | localNumber }
+      "
+    >
+      <p class="mt-4 text-lg">
+        @if (totals.rate === null) {
+          {{ 'presence.report.noRate' | transloco }}
+        } @else {
+          {{ 'presence.report.rate' | transloco: { rate: totals.rate | localNumber: 1 } }}
+        }
+      </p>
+    </app-big-figure>
+    <dl class="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-4">
+      @for (one of counts(); track one.look.key) {
+        <div class="rounded-card bg-surface p-3 text-center shadow-card">
+          <dt class="flex items-center justify-center gap-1">
+            <app-icon size="small" [name]="one.look.icon" />
+            {{ one.look.key | transloco }}
+          </dt>
+          <dd class="font-title text-3xl font-bold tabular-nums">{{ one.count }}</dd>
+        </div>
+      }
+      <div
+        class="col-span-3 rounded-card border border-dashed border-outline p-3 text-center sm:col-span-1"
+      >
+        <dt class="flex items-center justify-center gap-1">
+          <app-icon size="small" name="file-text" />
+          {{ 'presence.status.justified' | transloco }}
+        </dt>
+        <dd class="font-title text-3xl font-bold tabular-nums">{{ totals.justified }}</dd>
+      </div>
+    </dl>
+    <p class="mt-2 text-content-muted">{{ 'presence.report.justifiedHelp' | transloco }}</p>
+
+    @if (records(); as records) {
+      @if (records.length === 0) {
+        <app-empty-state
+          class="mt-6"
+          icon="calendar-blank"
+          [message]="'presence.report.empty' | transloco"
+        />
+      } @else {
+        <section class="mt-8" aria-labelledby="days-title">
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <h2 class="font-title text-2xl font-semibold" id="days-title">
+              {{ 'presence.report.days' | transloco }}
+            </h2>
+            <app-choice-switch
+              [label]="'presence.report.layout' | transloco"
+              [options]="layouts()"
+              [value]="layout()"
+              (choose)="chooseLayout($event)"
+            />
+          </div>
+          @if (layout() === 'calendar') {
+            <app-heat-calendar
+              [months]="months()"
+              [weekdays]="weekdays()"
+              [shownMonth]="month()"
+              [selectedDay]="day()"
+              [previousLabel]="'presence.report.previousMonth' | transloco"
+              [nextLabel]="'presence.report.nextMonth' | transloco"
+              [yearLabel]="'presence.report.months' | transloco"
+              (chooseMonth)="chooseMonth($event)"
+              (chooseDay)="chooseDay($event)"
+            />
+            <div class="mt-3 flex flex-wrap gap-x-6 gap-y-2">
+              <app-heat-legend
+                [least]="'presence.report.least' | transloco"
+                [most]="'presence.report.most' | transloco"
+              />
+              <p class="flex items-center gap-1 text-content-muted">
+                <app-icon name="x" size="small" />
+                {{ 'presence.report.absentMark' | transloco }}
+              </p>
+            </div>
+          }
+          <div aria-live="polite">
+            @if (day() && layout() === 'calendar') {
+              <h3 class="mt-6 font-title text-xl font-semibold">{{ day() | localDate: 'full' }}</h3>
+            } @else if (layout() === 'calendar') {
+              <p class="mt-6">{{ 'presence.report.chooseDay' | transloco }}</p>
+            }
+          </div>
+          <ul class="mt-3 grid items-start gap-3 md:grid-cols-2">
+            @for (record of shownRecords(); track record.sessionId) {
+              <li>
+                <app-record-card
+                  [record]="record"
+                  [day]="layout() === 'list' ? (record.day | localDate: 'full') : ''"
+                  [opened]="openedSession() === record.sessionId"
+                  [signatures]="signatures()"
+                  [problem]="signatureProblem()"
+                  (toggleSignatures)="toggle(record.sessionId)"
+                />
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    } @else {
+      <app-skeleton class="mt-8 h-96" />
+    }
+  } @else {
+    <app-skeleton class="h-44" />
+    <app-skeleton class="mt-8 h-96" />
+  }
+</app-content-page>

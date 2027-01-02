@@ -75,6 +75,13 @@
       translate: 0 0.5rem;
     }
   }
+  --animate-ripple: ripple 1.5s ease-out infinite;
+  @keyframes ripple {
+    to {
+      opacity: 0;
+      scale: 1.4;
+    }
+  }
   --animate-live: live 2s ease-in-out infinite;
   @keyframes live {
     50% {

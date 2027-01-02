@@ -21,10 +21,10 @@ import { TextInput } from '@shared/ui/atoms/text-input/text-input';
 import { FormField as LabelledField } from '@shared/ui/molecules/form-field/form-field';
 import { FormFooter } from '@shared/ui/molecules/form-footer/form-footer';
 import { RuleNotice } from '@shared/ui/molecules/rule-notice/rule-notice';
+import { LocalTitlePipe } from '@shared/pipes/local-title-pipe';
 import { Activity, ActivityValues } from '../../../models/activity';
 import { ActivityType } from '../../../models/activity-type';
 import { ProgrammeClass } from '../../../models/programme-class';
-import { ModuleTitlePipe } from '../../../pipes/module-title-pipe';
 import { ActivityChoices } from '../../../services/activity-choices';
 import { LONGEST_ACTIVITY_NAME, MOST_HOURS } from '../../../services/activity-limits';
 import { CompanyPicker } from '../company-picker/company-picker';
@@ -43,18 +43,18 @@ export type ActivityFormPart = 'who' | 'name' | 'all';
     FormFooter,
     Icon,
     LabelledField,
-    ModuleTitlePipe,
+    LocalTitlePipe,
     RuleNotice,
     SelectInput,
     Skeleton,
     TextInput,
     TranslocoPipe,
   ],
-  providers: [ModuleTitlePipe],
+  providers: [LocalTitlePipe],
   templateUrl: './activity-form.html',
 })
 export class ActivityForm {
-  private readonly titles = inject(ModuleTitlePipe);
+  private readonly titles = inject(LocalTitlePipe);
 
   readonly part = input.required<ActivityFormPart>();
   /** `null` pour une création. */

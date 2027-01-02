@@ -48,6 +48,15 @@ export function readBoolean(item: Item, field: string): boolean {
   return value;
 }
 
+/** Un moment précis, comme « 2027-01-12T08:00:00+01:00 ». */
+export function readMoment(item: Item, field: string): string {
+  const moment = readString(item, field);
+  if (Number.isNaN(Date.parse(moment))) {
+    throw new InvalidResponseError(`Le champ « ${field} » n'est pas une date.`);
+  }
+  return moment;
+}
+
 /** Pour un champ qui peut être vide ou absent : `readOptional(item, 'email', readString)`. */
 export function readOptional<T>(
   item: Item,

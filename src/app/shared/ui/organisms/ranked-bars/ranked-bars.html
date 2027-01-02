@@ -1,0 +1,32 @@
+<ol class="flex flex-col gap-3" [attr.aria-label]="label()">
+  @for (row of rows(); track row.id) {
+    <li class="rounded-card bg-surface p-4 shadow-card">
+      <div class="flex items-center justify-between gap-4">
+        @if (row.link; as link) {
+          <a
+            appTextLink
+            class="min-w-0 font-title text-lg wrap-anywhere"
+            [routerLink]="link.path"
+            [queryParams]="link.query"
+            >{{ row.label }}</a
+          >
+        } @else {
+          <span class="min-w-0 font-title text-lg font-semibold wrap-anywhere">{{
+            row.label
+          }}</span>
+        }
+        <span class="shrink-0 font-title text-xl font-bold">{{ row.valueText }}</span>
+      </div>
+      @if (row.percent !== null) {
+        <app-progress-bar
+          class="my-2"
+          [value]="row.percent"
+          [max]="100"
+          [label]="row.label"
+          [valueText]="row.valueText"
+        />
+      }
+      <p class="text-content-muted">{{ row.detail }}</p>
+    </li>
+  }
+</ol>

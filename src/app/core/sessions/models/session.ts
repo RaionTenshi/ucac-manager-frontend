@@ -23,6 +23,8 @@ export interface SessionHost extends PersonName {
 /** Une signature prévue, et les heures qu'elle vaut (PRS-01). */
 export interface SessionSignature {
   readonly id: number;
+  /** Sa place dans la séance, à partir de 1. */
+  readonly number: number;
   readonly hours: number;
   /** Seulement quand l'étudiant signe seul : « 08:00 ». */
   readonly from: string | null;
